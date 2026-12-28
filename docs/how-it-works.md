@@ -15,6 +15,14 @@ Persona 3 Reload was never made for the first Switch. The Switch 2 version is th
 
 Besides that the port changes a few numbers in the game's scripts ([`port/scripts.patch`](../port/scripts.patch): the picture behind the pause menu at the size of the screen, a crowd that costs less) and in two of its settings files ([`port/config.txt`](../port/config.txt)).
 
+## Saves
+
+The PC and the console keep the same thing in two ways. A save is the game's own memory, seven pages of it. The PC writes every number that is not nought by itself, with its place, and locks the file; the console writes one block of 917,888 bytes. [`runtime/src/common/save_steam.c`](../runtime/src/common/save_steam.c) makes one into the other. Two things in it are not the same: the settings (the PC keeps its keyboard there), and the mark of the ninth add-on, which only the PC has; with that mark the console's game would refuse the save.
+
+The builder puts them into `/switch/ounce2nx/games/p3r/save-import` on the card. When the game opens its saves for the first time after a start, the port lays them into free slots and takes them out of that folder; whatever finds no slot waits there. Steam's own `.sav` files, copied into that folder by hand, do as well.
+
+Before every start the port copies all of the game's saves to `save-backup` on the card.
+
 ## On the console
 
 The runtime (`runtime/`, a fork of [Ounce2NX](https://github.com/traumzip/Ounce2NX)) starts in the game's place, loads the game's program beside itself and answers it as a Switch 2 would: the system calls, the services, the graphics library. The game runs natively; nothing is emulated instruction by instruction.

@@ -37,6 +37,17 @@ pub struct Words {
     pub leaving: &'static str,
     pub leave: &'static str,
     pub stay: &'static str,
+    pub saves: &'static str,
+    pub no_saves: &'static str,
+    pub no_saves_way: &'static str,
+    pub other_port: &'static str,
+    pub to_switch: &'static str,
+    pub moving: &'static str,
+    pub moved: &'static str,
+    pub no_switch: &'static str,
+    pub no_switch_way: &'static str,
+    pub to_folder: &'static str,
+    pub level: &'static str,
     /// The language one press away.
     pub other_language: &'static str,
 }
@@ -76,6 +87,17 @@ pub static RU: Words = Words {
     leaving: "Сборка ещё идёт",
     leave: "Закрыть",
     stay: "Продолжить",
+    saves: "Сейвы",
+    no_saves: "Сейвов не нашлось",
+    no_saves_way: "Перетащите их в окно.",
+    other_port: "Сейвы другого порта на самом Switch подхватятся сами",
+    to_switch: "На Switch",
+    moving: "Переношу",
+    moved: "Запустите игру: они уже в списке",
+    no_switch: "Switch не виден",
+    no_switch_way: "Подключите его кабелем и откройте в DBI Run MTP responder. Или вставьте его карту в компьютер.",
+    to_folder: "В папку",
+    level: "ур.",
     other_language: "EN",
 };
 
@@ -114,6 +136,17 @@ pub static EN: Words = Words {
     leaving: "Still building",
     leave: "Close",
     stay: "Keep building",
+    saves: "Saves",
+    no_saves: "No saves found",
+    no_saves_way: "Drop them into the window.",
+    other_port: "Those of another port on the Switch itself are taken over without this",
+    to_switch: "To the Switch",
+    moving: "Moving",
+    moved: "Start the game: they are in the list",
+    no_switch: "No Switch in sight",
+    no_switch_way: "Connect it with a cable and open Run MTP responder in DBI. Or put its card into the computer.",
+    to_folder: "To a folder",
+    level: "lv.",
     other_language: "RU",
 };
 
@@ -156,6 +189,19 @@ pub fn left(l: Lang, secs: f64) -> String {
         (Lang::En, 0) => "Less than a minute".into(),
         (Lang::En, 1) => "1 minute left".into(),
         (Lang::En, m) => format!("{m} minutes left"),
+    }
+}
+
+/// How many saves are to go.
+pub fn saves(l: Lang, n: usize) -> String {
+    let word = match (n % 10, n % 100) {
+        (1, h) if h != 11 => "сейв",
+        (2..=4, h) if !(12..=14).contains(&h) => "сейва",
+        _ => "сейвов",
+    };
+    match l {
+        Lang::Ru => format!("{n} {word}"),
+        Lang::En => format!("{n} save{}", if n == 1 { "" } else { "s" }),
     }
 }
 

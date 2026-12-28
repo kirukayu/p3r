@@ -12,6 +12,7 @@ pub mod nso;
 pub mod nsp;
 pub mod paks;
 mod rsa;
+pub mod saves;
 pub mod scripts;
 pub mod shaders;
 pub mod z;

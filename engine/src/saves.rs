@@ -1,0 +1,193 @@
+//! The player's own saves: found on this computer, looked into, made into the console's. What a save is made of stands in
+//! runtime/src/common/save_steam.c: the port itself reads them with the same code.
+
+use std::path::{Path, PathBuf};
+
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+struct Head {
+    slot: u32,
+    month: u32,
+    day: u32,
+    level: u32,
+    played: u32,
+}
+
+unsafe extern "C" {
+    fn o2n_save_kind(d: *const u8, n: usize) -> i32;
+    fn o2n_save_head(d: *const u8, n: usize, h: *mut Head) -> bool;
+    fn o2n_save_from_steam(d: *const u8, n: usize, when: u32, out: *mut usize, why: *mut *const std::ffi::c_char) -> *mut u8;
+    fn free(p: *mut std::ffi::c_void);
+}
+
+/// No save of the game comes near it.
+const MOST: u64 = 4 << 20;
+
+#[derive(Clone, Debug)]
+pub struct Save {
+    pub path: PathBuf,
+    pub slot: u32,
+    pub month: u32,
+    pub day: u32,
+    pub level: u32,
+    /// Seconds.
+    pub played: u32,
+}
+
+/// What a file is a save of, if it is one of this game, from a PC or from a console.
+pub fn read(path: &Path) -> Option<Save> {
+    let m = path.metadata().ok()?;
+    if !m.is_file() || m.len() > MOST {
+        return None;
+    }
+    let d = std::fs::read(path).ok()?;
+    let mut h = Head::default();
+    unsafe { o2n_save_head(d.as_ptr(), d.len(), &mut h) }.then(|| Save { path: path.into(), slot: h.slot, month: h.month, day: h.day, level: h.level, played: h.played })
+}
+
+/// The saves of one folder, by their slots.
+pub fn folder(dir: &Path) -> Vec<Save> {
+    let mut all: Vec<Save> = std::fs::read_dir(dir).into_iter().flatten().flatten().filter_map(|e| read(&e.path())).collect();
+    all.sort_by_key(|s| s.slot);
+    all.dedup_by_key(|s| s.slot);
+    all
+}
+
+/// The saves of the PC's own game, whichever shop it came from: of all folders it keeps them in, the one last written to.
+pub fn find() -> Vec<Save> {
+    let mut dirs = Vec::new();
+    let env = |v: &str| std::env::var_os(v).map(PathBuf::from);
+    for d in [env("APPDATA").map(|d| d.join("SEGA/P3R")), env("LOCALAPPDATA").map(|d| d.join("SEGA/P3R"))].into_iter().flatten() {
+        below(&d, 3, &mut dirs);
+    }
+    if let Some(d) = env("LOCALAPPDATA").map(|d| d.join("Packages")) {
+        for e in std::fs::read_dir(d).into_iter().flatten().flatten().filter(|e| e.file_name().to_string_lossy().starts_with("SEGA")) {
+            below(&e.path().join("SystemAppData/wgs"), 3, &mut dirs);
+        }
+    }
+    let newest = |s: &Save| s.path.metadata().and_then(|m| m.modified()).ok();
+    dirs.iter().map(|d| folder(d)).filter(|s| !s.is_empty()).max_by_key(|s| s.iter().filter_map(newest).max()).unwrap_or_default()
+}
+
+fn below(dir: &Path, deep: u32, out: &mut Vec<PathBuf>) {
+    if dir.is_dir() {
+        out.push(dir.into());
+        if deep > 0 {
+            for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+                below(&e.path(), deep - 1, out);
+            }
+        }
+    }
+}
+
+/// The file as the console keeps it, and its name there.
+pub fn console(s: &Save) -> Option<(String, Vec<u8>)> {
+    let d = std::fs::read(&s.path).ok()?;
+    let name = format!("SaveData{:03}", s.slot);
+    if unsafe { o2n_save_kind(d.as_ptr(), d.len()) } != 2 {
+        return Some((name, d));
+    }
+    let (mut n, mut why) = (0usize, std::ptr::null());
+    unsafe {
+        let p = o2n_save_from_steam(d.as_ptr(), d.len(), 0, &mut n, &mut why);
+        if p.is_null() {
+            return None;
+        }
+        let v = std::slice::from_raw_parts(p, n).to_vec();
+        free(p.cast());
+        Some((name, v))
+    }
+}
+
+/// Where the port looks for saves on the console's card.
+pub const PLACE: &str = "switch/ounce2nx/games/p3r/save-import";
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn string(o: &mut Vec<u8>, s: &str) {
+        o.extend((s.len() as u32 + 1).to_le_bytes());
+        o.extend(s.as_bytes());
+        o.push(0);
+    }
+
+    fn number(o: &mut Vec<u8>, name: &str, kind: &str, index: u32, v: u32) {
+        string(o, name);
+        string(o, kind);
+        o.extend(4u32.to_le_bytes());
+        o.extend(index.to_le_bytes());
+        o.push(0);
+        o.extend(v.to_le_bytes());
+    }
+
+    /// A Steam save made up here: the head, one page of three blocks, and its end.
+    fn steam() -> Vec<u8> {
+        let mut o = b"GVAS".to_vec();
+        o.extend([0u8; 18]);
+        string(&mut o, "++UE4+Release-4.27");
+        o.extend(3u32.to_le_bytes());
+        o.extend(0u32.to_le_bytes());
+        string(&mut o, "/Script/xrd777.XRD777SaveGame");
+        let mut h = Vec::new();
+        string(&mut h, "SaveSlotName");
+        string(&mut h, "StrProperty");
+        h.extend(16u32.to_le_bytes());
+        h.extend(0u32.to_le_bytes());
+        h.push(0);
+        string(&mut h, "SaveData007");
+        number(&mut h, "Month", "IntProperty", 0, 5);
+        number(&mut h, "Day", "IntProperty", 0, 15);
+        number(&mut h, "PlayerLevel", "UInt32Property", 0, 42);
+        number(&mut h, "PlayTime", "UInt32Property", 0, 30 * 3600);
+        string(&mut h, "None");
+        string(&mut o, "SaveDataHeadder");
+        string(&mut o, "StructProperty");
+        o.extend((h.len() as u32).to_le_bytes());
+        o.extend(0u32.to_le_bytes());
+        string(&mut o, "SaveGameHeadder");
+        o.extend([0u8; 17]);
+        o.extend(&h);
+        // {0x10000: 0x180 bytes}, {0x10005: 64 bytes, all bits on}, {0x10200: the settings}, the end
+        let mut w = vec![(0, 5), (1, 0x10000), (2, 1), (3, 0x180), (4, 77), (100, 0x10005), (101, 1), (102, 64)];
+        w.extend((103..119).map(|i| (i, u32::MAX)));
+        w.extend([(119, 0x10200), (120, 1), (121, 0x810), (200, 9), (638, 0xF0F0F0F0)]);
+        for (i, v) in w {
+            number(&mut o, "SaveDataArea", "UInt32Property", i, v);
+        }
+        string(&mut o, "None");
+        o.extend([0u8; 4]);
+        // locked as Steam's are: the way there is the way back with the two steps changed about
+        let key = b"ae5zeitaix1joowooNgie3fahP5Ohph";
+        o.iter().enumerate().map(|(i, b)| ((b >> 4 & 3) | (b & 3) << 4 | (b & 0xCC)) ^ key[i % key.len()]).collect()
+    }
+
+    #[test]
+    fn a_steam_save_becomes_the_consoles() {
+        let dir = std::env::temp_dir().join(format!("p3r-saves-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("SaveData007.sav"), steam()).unwrap();
+        std::fs::write(dir.join("notes.txt"), b"nothing of the kind, but long enough to be looked at: it must be passed over without a word").unwrap();
+        let all = folder(&dir);
+        assert_eq!(all.len(), 1);
+        let s = &all[0];
+        assert_eq!((s.slot, s.month, s.day, s.level, s.played), (7, 5, 15, 42, 3600));
+        let (name, d) = console(s).unwrap();
+        assert_eq!(name, "SaveData007");
+        let at = d.len() - 9 - 4 - 917_888;
+        let w = |i: usize| u32::from_le_bytes(d[at + 4 * i..][..4].try_into().unwrap());
+        assert_eq!((w(0), w(4), w(103)), (5, 77, u32::MAX));
+        // the ninth add-on's mark is out, the settings are the console's, the end has moved up
+        assert_eq!(w(103 + 5), u32::MAX ^ 1 << 7);
+        assert_eq!((w(119), w(121), w(123)), (0x10201, 0x10, 1_700_003_600));
+        assert_eq!(w(126), 0xF0F0F0F0);
+        // what came out is a save as well, and goes through as it is
+        std::fs::write(dir.join("SaveData007"), &d).unwrap();
+        assert_eq!(console(&read(&dir.join("SaveData007")).unwrap()).unwrap().1, d);
+        // cut short: refused, not guessed at
+        let whole = steam();
+        std::fs::write(dir.join("SaveData008.sav"), &whole[..whole.len() - 100]).unwrap();
+        assert!(read(&dir.join("SaveData008.sav")).is_none_or(|s| console(&s).is_none()));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+}

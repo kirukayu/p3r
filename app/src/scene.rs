@@ -27,6 +27,9 @@ const LINE: f32 = 60.0;
 const NEXT: f32 = 25.0;
 /// From one line of the list to the next.
 const ROW: f32 = 38.0;
+/// From one save to the next, and how wide one is.
+const SAVE: f32 = 27.0;
+const COLUMN: f32 = 262.0;
 
 const TITLE: f32 = 31.0;
 const BODY: f32 = 14.0;
@@ -60,6 +63,20 @@ pub enum Id {
     Report,
     Icon,
     IconBack,
+    Saves,
+    /// One of the saves, by its place in the list.
+    Save(u8),
+    Send,
+    SaveFolder,
+}
+
+/// How far the saves are.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Moving {
+    List,
+    Going,
+    There,
+    NoSwitch,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -76,6 +93,7 @@ pub enum State {
 pub enum Page {
     Main,
     How,
+    Saves,
 }
 
 /// What the program knows; the scene only shows it.
@@ -113,9 +131,16 @@ pub struct Model {
     pub result: String,
     pub size: u64,
     pub trouble: Option<engine::Fail>,
+    /// The saves found or given, and whether each is to go.
+    pub saves: Vec<(engine::saves::Save, bool)>,
+    pub moving: Moving,
 }
 
 impl Model {
+    pub fn chosen(&self) -> usize {
+        self.saves.iter().filter(|s| s.1).count()
+    }
+
     pub fn needs_keys(&self) -> bool {
         self.own.is_some() || !self.usual
     }
@@ -171,7 +196,7 @@ struct Air {
     down: Option<f32>,
 }
 
-type Shown = (State, Page, Lang, bool, bool);
+type Shown = (State, Page, Lang, bool, bool, Moving);
 
 pub struct Scene {
     pub model: Model,
@@ -258,7 +283,7 @@ impl Scene {
 
     /// Draws all of it; true while something moves.
     pub fn draw(&mut self, kit: &Kit, s: &mut Surface, now: f64) -> Result<bool> {
-        let is = (self.model.state, self.page, self.model.lang, self.model.leaving, self.drag);
+        let is = (self.model.state, self.page, self.model.lang, self.model.leaving, self.drag, self.model.moving);
         if self.shown != Some(is) {
             if let Some(was) = self.shown {
                 s.fog.let_go();
@@ -296,6 +321,11 @@ impl Scene {
         let m = &self.model;
         let t = (now - self.since) as f32;
         let (tide, over, wrong) = match m.state {
+            _ if self.page == Page::Saves => match m.moving {
+                Moving::Going => (0.0, 0.55 - 0.45 * (t * 4.2).cos(), 0.0),
+                Moving::There => (1.0, 0.0, 0.0),
+                _ => (0.0, if self.drag { 1.0 } else { 0.0 }, 0.0),
+            },
             State::Empty if self.drag => (0.0, 1.0, 0.0),
             State::Empty | State::Ready => (0.0, 0.0, 0.0),
             State::Looking => (0.0, 0.55 - 0.45 * (t * 4.2).cos(), 0.0),
@@ -419,6 +449,13 @@ impl Scene {
         let m = &self.model;
         let under = match (self.page, m.state) {
             (Page::How, _) => LINE + 40.0 + ROW * (t.how_steps.len() - 1) as f32 + 52.0,
+            (Page::Saves, _) if self.drag || m.moving == Moving::Going => LINE,
+            (Page::Saves, _) => match m.moving {
+                Moving::List if m.saves.is_empty() => LINE + NEXT + 53.0,
+                Moving::List => LINE + 38.0 + SAVE * (self.half() - 1) as f32 + 36.0 + 46.0,
+                Moving::There => LINE + NEXT + 53.0,
+                _ => LINE + self.no_switch(kit, s, t) + 56.0,
+            },
             (_, State::Empty) if self.drag => LINE,
             (_, State::Empty) => LINE + 56.0,
             (_, State::Looking) => LINE,
@@ -428,6 +465,70 @@ impl Scene {
             (_, State::Failed) => LINE + self.reason(kit, s).1 + 56.0,
         };
         s.snap((H - TALL - under) / 2.0 + TALL)
+    }
+
+    /// How many saves stand below each other: a long list has two columns.
+    fn half(&self) -> usize {
+        let n = self.model.saves.len();
+        if n > 6 { n.div_ceil(2) } else { n.max(1) }
+    }
+
+    fn no_switch(&self, kit: &Kit, s: &Surface, t: &Words) -> f32 {
+        s.para(kit, t.no_switch_way, 0.0, 0.0, 460.0, BODY, 0.0) + 6.0
+    }
+
+    /// The player's saves: which of them, and on to the Switch.
+    fn saves(&mut self, kit: &Kit, s: &Surface, t: &'static Words, foot: f32, now: f64) {
+        let l = self.model.lang;
+        match self.model.moving {
+            _ if self.drag => self.title(kit, s, t.release, foot),
+            Moving::Going => self.title(kit, s, t.moving, foot),
+            Moving::There => {
+                self.title(kit, s, t.done, foot);
+                self.small(kit, s, t.moved, foot);
+                self.presses(kit, s, foot + LINE + 53.0 + NEXT, &[(Id::Back, t.back)], false, true, now);
+            }
+            Moving::NoSwitch => {
+                let tall = self.no_switch(kit, s, t);
+                self.title(kit, s, t.no_switch, foot);
+                s.para(kit, t.no_switch_way, X - 230.0, foot + LINE + 14.0, 460.0, BODY, DIM);
+                self.presses(kit, s, foot + LINE + 56.0 + tall, &[(Id::Send, t.retry), (Id::SaveFolder, t.to_folder), (Id::Back, t.back)], false, true, now);
+            }
+            Moving::List if self.model.saves.is_empty() => {
+                self.title(kit, s, t.no_saves, foot);
+                self.small(kit, s, t.no_saves_way, foot);
+                self.presses(kit, s, foot + LINE + 53.0 + NEXT, &[(Id::Back, t.back)], false, true, now);
+            }
+            Moving::List => {
+                let n = self.model.chosen();
+                self.title(kit, s, &text::saves(l, n), foot);
+                let half = self.half();
+                let two = self.model.saves.len() > half;
+                for i in 0..self.model.saves.len() {
+                    let x = if two { X - COLUMN - 22.0 + (COLUMN + 44.0) * (i / half) as f32 } else { X - COLUMN / 2.0 };
+                    self.save(kit, s, t, i, x, foot + LINE + 38.0 + SAVE * (i % half) as f32, now);
+                }
+                let y = foot + LINE + 38.0 + SAVE * (half - 1) as f32 + 36.0;
+                s.text(kit, t.other_port, X, y, Face::Count, 12.5, Align::Middle, 0.42);
+                self.presses(kit, s, y + 46.0, &[(Id::Send, t.to_switch), (Id::Back, t.back)], true, n > 0, now);
+            }
+        }
+    }
+
+    /// One save: its slot, the day it stands at, how far the player is; pressed whole, it goes or stays.
+    fn save(&mut self, kit: &Kit, s: &Surface, t: &Words, i: usize, x: f32, y: f32, now: f64) {
+        let id = Id::Save(i as u8);
+        let (y, h) = (s.snap(y), self.heat(id, now));
+        let (v, on) = &self.model.saves[i];
+        let a = if *on { 0.94 } else { 0.34 } + 0.06 * h;
+        if *on {
+            s.stroke(&[(x + 1.0, y - 5.0), (x + 4.5, y - 1.5), (x + 11.0, y - 9.0)], 1.4, a);
+        }
+        s.text(kit, &v.slot.to_string(), x + 38.0, y, Face::Count, BODY, Align::Right, a * 0.62);
+        s.text(kit, &format!("{:02}.{:02}", v.day, v.month), x + 56.0, y, Face::Count, BODY, Align::Left, a);
+        s.text(kit, &format!("{} {}", t.level, v.level), x + 124.0, y, Face::Text, BODY, Align::Left, a * 0.8);
+        s.text(kit, &format!("{}:{:02}", v.played / 3600, v.played / 60 % 60), x + COLUMN, y, Face::Count, BODY, Align::Right, a);
+        self.mark(s, id, Rect { x: x - 8.0, y: y - 18.0, w: COLUMN + 16.0, h: SAVE }, 8.0);
     }
 
     /// Why it did not work, and how much room that takes.
@@ -450,13 +551,17 @@ impl Scene {
             self.presses(kit, s, foot + LINE + 92.0 + ROW * (t.how_steps.len() - 1) as f32, &[(Id::Back, t.back)], false, true, now);
             return;
         }
+        if self.page == Page::Saves {
+            self.saves(kit, s, t, foot, now);
+            return;
+        }
         let l = self.model.lang;
         let press = foot + LINE + 56.0;
         match self.model.state {
             State::Empty if self.drag => self.title(kit, s, t.release, foot),
             State::Empty => {
                 self.title(kit, s, t.drop, foot);
-                self.presses(kit, s, press, &[(Id::PickFile, t.pick_file), (Id::PickFolder, t.pick_folder)], false, true, now);
+                self.presses(kit, s, press, &[(Id::PickFile, t.pick_file), (Id::PickFolder, t.pick_folder), (Id::Saves, t.saves)], false, true, now);
             }
             State::Looking => self.title(kit, s, t.looking, foot),
             State::Ready => {
@@ -488,7 +593,7 @@ impl Scene {
                 self.title(kit, s, t.done, foot);
                 let m = &self.model;
                 self.small(kit, s, &if m.matched { format!("{}, {}", m.result, text::gigabytes(l, m.size)) } else { t.unmatched.into() }, foot);
-                self.presses(kit, s, press + NEXT - 3.0, &[(Id::Show, t.show), (Id::How, t.how)], false, true, now);
+                self.presses(kit, s, press + NEXT - 3.0, &[(Id::Show, t.show), (Id::How, t.how), (Id::Saves, t.saves)], false, true, now);
             }
             State::Failed => {
                 let ((a, b), tall) = self.reason(kit, s);

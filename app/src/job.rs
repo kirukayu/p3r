@@ -7,7 +7,7 @@ use std::sync::{Arc, LazyLock, Mutex};
 use std::time::{Duration, Instant};
 
 use crate::WM_NEWS;
-use crate::scene::{Model, State};
+use crate::scene::{Model, Moving, State};
 use crate::text::Lang;
 use sha2::{Digest, Sha256};
 use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
@@ -28,6 +28,8 @@ pub enum News {
     Step { at: usize, progress: f32, left: Option<f64> },
     Done { file: String, size: u64, matched: bool },
     Trouble(engine::Fail),
+    /// The saves are where the port looks for them, or there was no such place.
+    Sent(bool),
 }
 
 pub struct Job {
@@ -62,6 +64,10 @@ impl Job {
                 News::Step { at, progress, left } => (m.step, m.progress, m.left) = (at, progress, left.or(m.left)),
                 News::Done { file, size, matched } => {
                     (m.result, m.size, m.state, m.progress, m.matched) = (file, size, State::Done, 1.0, matched);
+                    over = true;
+                }
+                News::Sent(there) => {
+                    m.moving = if there { Moving::There } else { Moving::NoSwitch };
                     over = true;
                 }
                 News::Trouble(f) => {
@@ -147,6 +153,8 @@ pub fn fresh(lang: Lang) -> Model {
         result: "Persona 3 Reload.nsp".into(),
         size: 0,
         trouble: Default::default(),
+        saves: Vec::new(),
+        moving: Moving::List,
     }
 }
 
@@ -239,6 +247,22 @@ pub fn look(hwnd: HWND, path: PathBuf) -> Job {
             Ok((addons, usual, need, packed)) => News::Opened { addons, usual, need, packed },
             Err(f) => News::Trouble(f),
         });
+    })
+}
+
+/// The chosen saves to the Switch: onto its card, if that is in this computer, or through the cable; or into a folder, to be carried over by hand.
+pub fn send(hwnd: HWND, m: &Model, folder: Option<PathBuf>) -> Job {
+    let all: Vec<_> = m.saves.iter().filter(|s| s.1).map(|s| s.0.clone()).collect();
+    start(hwnd, move |p| {
+        let t = Instant::now();
+        let files: Vec<_> = all.iter().filter_map(engine::saves::console).collect();
+        let there = !files.is_empty()
+            && match folder {
+                Some(d) => crate::switch::folder(&d, &files),
+                None => crate::switch::card(&files) || crate::switch::cable(&files),
+            };
+        std::thread::sleep(Duration::from_millis(700).saturating_sub(t.elapsed()));
+        p.send(News::Sent(there));
     })
 }
 

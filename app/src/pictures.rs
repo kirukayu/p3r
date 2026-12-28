@@ -3,7 +3,7 @@
 
 use super::*;
 use crate::gfx::{Kit, Surface};
-use crate::scene::{H, Id, Page, Scene, State, W};
+use crate::scene::{H, Id, Moving, Page, Scene, State, W};
 use windows::core::Result;
 
 /// A picture as a .bmp file: rows of blue, green, red, nothing, the topmost first.
@@ -118,6 +118,25 @@ pub fn pose(m: &mut Model, state: &str, progress: f32) -> Page {
     }
     if m.state == State::Building {
         (m.progress, m.left) = (progress, Some((1.0 - progress as f64) * SECONDS.iter().sum::<f64>()));
+    }
+    if state.starts_with("saves") {
+        let made = |i: u32| engine::saves::Save { path: PathBuf::new(), slot: i + 1, month: 4 + i / 6, day: 6 + i * 11 % 23, level: 1 + i * 3, played: 340 + i * i * 260 };
+        m.saves = if state == "saves.real" { engine::saves::find() } else { (0..if state == "saves.few" { 4 } else { 15 }).map(made).collect() }.into_iter().map(|s| (s, true)).collect();
+        for i in [3usize, 4, 9] {
+            if state == "saves.some" {
+                m.saves[i].1 = false;
+            }
+        }
+        if state == "saves.none" {
+            m.saves.clear();
+        }
+        m.moving = match state {
+            "saves.going" => Moving::Going,
+            "saves.there" => Moving::There,
+            "saves.nowhere" => Moving::NoSwitch,
+            _ => Moving::List,
+        };
+        return Page::Saves;
     }
     match state {
         "how" => Page::How,

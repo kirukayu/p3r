@@ -1,5 +1,5 @@
 // Two small libraries as their authors released them: the mesh simplifier (meshoptimizer 0.22 by Arseny Kapoulkine, MIT) and zlib's
-// format, quick and tight (libdeflate 1.27 by Eric Biggers, MIT).
+// format, quick and tight (libdeflate 1.27 by Eric Biggers, MIT). And one file of the port's own runtime, which reads the player's saves on both sides.
 fn main() {
     let here = std::env::var("CARGO_MANIFEST_DIR").unwrap();
     let library = |name: &str, dir: &str, files: &[&str], more: &dyn Fn(&mut cc::Build)| {
@@ -26,4 +26,7 @@ fn main() {
             c.include("libdeflate").std("c11").flag_if_supported("/experimental:c11atomics");
         },
     );
+    library("saves", "../runtime/src/common", &["save_steam.c"], &|c| {
+        c.include("../runtime/include").std("c11");
+    });
 }

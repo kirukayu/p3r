@@ -16,6 +16,12 @@ No `prod.keys`. Only an icon of your own takes them.
 
 For a new version of the port choose **Only the port** and install the small file over the old one.
 
+## Saves
+
+**Saves** in the window lists those of the PC version and puts them on the Switch: through the cable (DBI, *Run MTP responder*) or onto its card. At the next start they are in the game's list; a slot that is taken is never written over.
+
+Another port's saves on the same Switch come over by themselves if the game has none yet.
+
 
 
 ## On the Switch

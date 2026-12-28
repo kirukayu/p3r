@@ -5,6 +5,7 @@ mod gfx;
 mod fog;
 mod job;
 mod scene;
+mod switch;
 mod text;
 
 use std::cell::RefCell;
@@ -12,7 +13,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use gfx::{Kit, Surface};
-use scene::{H, HOME, Id, NAME, Page, Scene, State, W};
+use scene::{H, HOME, Id, Moving, NAME, Page, Scene, State, W};
 use text::Lang;
 use windows::Win32::Foundation::*;
 use windows::Win32::Globalization::GetUserDefaultUILanguage;
@@ -253,7 +254,16 @@ impl App {
             }
             Id::Again => m.state = State::Empty,
             Id::Retry => m.state = if !m.opened { State::Empty } else { State::Ready },
-            Id::PickFile | Id::PickFolder | Id::Keys | Id::Out | Id::Elsewhere | Id::Show | Id::Icon => return Some(id),
+            Id::Saves => {
+                m.saves = engine::saves::find().into_iter().map(|s| (s, true)).collect();
+                (m.moving, self.scene.page) = (Moving::List, Page::Saves);
+            }
+            Id::Save(i) => m.saves[i as usize].1 ^= true,
+            Id::Send => {
+                m.moving = Moving::Going;
+                self.job = Some(job::send(self.hwnd, m, None));
+            }
+            Id::PickFile | Id::PickFolder | Id::Keys | Id::Out | Id::Elsewhere | Id::Show | Id::Icon | Id::SaveFolder => return Some(id),
         }
         self.redraw();
         None
@@ -263,6 +273,14 @@ impl App {
     fn open(&mut self, path: PathBuf) {
         let m = &mut self.scene.model;
         if !matches!(m.state, State::Empty | State::Ready | State::Failed | State::Done) {
+            return;
+        }
+        // saves: a file of them, or the folder they lie in
+        let saves = if path.is_dir() { engine::saves::folder(&path) } else { engine::saves::read(&path).into_iter().collect() };
+        if !saves.is_empty() {
+            m.saves = saves.into_iter().map(|s| (s, true)).collect();
+            (m.moving, self.scene.page) = (Moving::List, Page::Saves);
+            self.redraw();
             return;
         }
         // a picture dropped on the window is meant as the icon
@@ -346,6 +364,14 @@ fn dialog(hwnd: HWND, id: Id) {
         Id::Show => {
             if let Some(p) = with(|a| a.scene.model.out.join(&a.scene.model.result)) {
                 reveal(&p);
+            }
+        }
+        Id::SaveFolder => {
+            if let Some(p) = pick(hwnd, None, true) {
+                with(|a| {
+                    a.scene.model.moving = Moving::Going;
+                    a.job = Some(job::send(a.hwnd, &a.scene.model, Some(p.clone())));
+                });
             }
         }
         Id::Icon => {

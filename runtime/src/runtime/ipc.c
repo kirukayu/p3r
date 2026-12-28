@@ -1,4 +1,5 @@
 #include "o2n/ipc.h"
+#include "o2n/saves.h"
 
 #include "o2n/addons.h"
 #include "o2n/config.h"
@@ -1808,6 +1809,10 @@ void o2n_ipc_begin(O2nIpcCall *c, uint32_t handle, const void *msg, size_t cap)
     }
     if (c->parsed && c->req.domain && c->req.domain_cmd == 1) {
         applet_begin(c, msg, cap);
+    }
+    if (c->iface == O2N_IF_FS_PROXY && !c->req.control && c->req.cmd == 51 && c->req.payload && c->req.payload_size >= 0x48 &&
+        c->req.payload[40] == 1) { /* (sf581) the player's save, before it is open */
+        o2n_saves_open(o2n_rd64(c->req.payload + 16), o2n_rd64(c->req.payload + 24));
     }
     if (c->iface == O2N_IF_FS_PROXY && !c->req.control &&
         ((c->req.cmd >= 51 && c->req.cmd <= 53) || c->req.cmd == 22 || c->req.cmd == 23) &&

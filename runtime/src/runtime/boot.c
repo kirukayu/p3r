@@ -1,3 +1,4 @@
+#include "o2n/saves.h"
 #include "o2n/addons.h"
 #include "o2n/boot.h"
 #include "o2n/refresh.h"
@@ -868,6 +869,7 @@ static void supervise(Handle game_thread)
         }
         o2n_stall_gap_tick();
         o2n_save_user_tick();
+        o2n_saves_tick(); /* (sf581) */
         o2n_diagfile_tick(); /* one write of a diagnostic file, if one is queued */
         /* (sf204) the lines below only when the log takes them: at this priority they hold up whatever runs on this core */
         if (o2n_log_get_level() < O2N_LOG_INFO && armTicksToNs(armGetSystemTick() - last) >= STATUS_EVERY_NS) {
@@ -1063,9 +1065,8 @@ static const char *clocks_label(u32 conf)
 
 /* P3R fork: the game's save data and the SD card, at boot while sm is open. Each user's
    account save of this title that exists is copied to <game>/save-backup/<uid>/ (a backup,
-   and the way to read what the game writes); the files of <game>/save-import/, if that
-   folder exists, are then copied into those saves and committed, and the folder becomes
-   save-import.done. Root files only (P3R keeps /SaveData001..015 there). */
+   and the way to read what the game writes). Root files only (P3R keeps /SaveData001..015
+   there). (sf581) What comes from the card into them is the menu's to ask for: saves.c. */
 static bool save_copy(const char *from, const char *to)
 {
     FILE *f = fopen(from, "rb");
@@ -1191,7 +1192,7 @@ static void save_transfer(const O2nConfig *cfg)
        its account save (o2n_save_user_tick): acc:u0 is not opened here, since an application's
        InitializeApplicationInfo before the game's own made the game crash at boot (exp49,
        exp50: a data abort at sdk+0x196828 from main+0xda7b64, 8 s in). */
-    char imp[256], rem[256], path[512], to[512];
+    char rem[256], path[512], to[512];
     AccountUid uids[1];
     s32 n = 0;
     Result rc;
@@ -1216,15 +1217,9 @@ static void save_transfer(const O2nConfig *cfg)
                  "backup or import this boot");
         return;
     }
-    snprintf(imp, sizeof(imp), "%s/save-import", dir);
     snprintf(rem, sizeof(rem), "%s/save-remove", dir);
-    DIR *idir = opendir(imp);
-    bool import = idir != NULL;
-    if (idir) {
-        closedir(idir);
-    }
     /* <game>/save-remove/: each file's name is deleted from the saves (after the backup). */
-    idir = opendir(rem);
+    DIR *idir = opendir(rem);
     bool removal = idir != NULL;
     if (idir) {
         closedir(idir);
@@ -1241,7 +1236,7 @@ static void save_transfer(const O2nConfig *cfg)
         mkdir(path, 0777);
         snprintf(path, sizeof(path), "%s/save-backup/%s", dir, uid);
         mkdir(path, 0777);
-        unsigned saved = 0, failed = 0, imported = 0, import_failed = 0;
+        unsigned saved = 0, failed = 0;
         DIR *d = opendir("o2nsave:/");
         if (d) {
             struct dirent *e;
@@ -1275,49 +1270,17 @@ static void save_transfer(const O2nConfig *cfg)
             }
             O2N_INFO("saves: user %s: %u file(s) named in save-remove deleted", uid, removed);
         }
-        if (import) {
-            DIR *id = opendir(imp);
-            if (id) {
-                struct dirent *e;
-                while ((e = readdir(id)) != NULL) {
-                    if (e->d_type == DT_DIR) {
-                        continue;
-                    }
-                    snprintf(path, sizeof(path), "%s/%s", imp, e->d_name);
-                    snprintf(to, sizeof(to), "o2nsave:/%s", e->d_name);
-                    save_copy(path, to) ? imported++ : import_failed++;
-                }
-                closedir(id);
-            }
-            rc = fsdevCommitDevice("o2nsave");
-            if (R_FAILED(rc)) {
-                O2N_ERR("saves: user %s: commit of the imported files 0x%x", uid, rc);
-            }
-        }
         if (cfg->save_dir[0]) {
             save_test_dir(dir, cfg->save_dir);
         }
         fsdevUnmountDevice("o2nsave");
-        O2N_INFO("saves: user %s: %u file(s) backed up to save-backup/%s (%u failed)%s", uid,
-                 saved, uid, failed, import ? "" : "");
-        if (import) {
-            O2N_INFO("saves: user %s: %u file(s) imported from save-import (%u failed)", uid,
-                     imported, import_failed);
-        }
+        O2N_INFO("saves: user %s: %u file(s) backed up to save-backup/%s (%u failed)", uid, saved, uid, failed);
     }
     if (removal) {
         snprintf(to, sizeof(to), "%s/save-remove.done", dir);
         save_drop_dir(to);
         if (rename(rem, to) != 0) {
             O2N_ERR("saves: save-remove could not be renamed to save-remove.done");
-        }
-    }
-    if (import) {
-        snprintf(to, sizeof(to), "%s/save-import.done", dir);
-        save_drop_dir(to); /* an older one */
-        if (rename(imp, to) != 0) {
-            O2N_ERR("saves: save-import could not be renamed to save-import.done; it is imported "
-                    "again at the next boot");
         }
     }
 }
@@ -4056,6 +4019,9 @@ int o2n_boot(const O2nConfig *cfg, const O2nGameInfo *gi, const char *game,
     handheld_clocks(gi);   /* needs sm, which closes below */
     o2n_nvn_clocks_open(); /* needs sm, which closes below */
     boot_step("save backup and import");
+    if (o2n_nvn_write_dir() && o2n_nvn_write_dir()[0]) { /* (sf581) */
+        o2n_saves_setup(o2n_nvn_write_dir(), cfg->save_dir[0] ? cfg->save_dir : NULL);
+    }
     save_transfer(cfg);    /* needs sm (acc:u0), which closes below */
     boot_step("closing the launcher's applet");
     __nx_applet_exit_mode = 2;
