@@ -5,5 +5,4 @@
 - The pause menu takes about a tenth of a second to open. Its Persona page runs at 30 frames a second, the others at 60.
 - A shader the port has never met is loaded when it is first seen: a short hitch, once.
 - No reflections of the screen, no motion blur, no ambient occlusion (a row in the port's settings). Docked shows the same 1280x720.
-- Detached Joy-Cons did not answer in the game on one console. Handheld and a Pro Controller do. It is being looked at.
 - Not played from start to end yet.
