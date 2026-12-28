@@ -1,0 +1,114 @@
+= e1a008b6c3de706e frag from feb008b6c3de706e
+: 040100000000020002030080200000000181200030000000
+0 44
++    precise float temp_6 = textureLod(fp_t_cb1114128_10030008, vec2(in_attr1.x, in_attr1.y), 0.0).w;
++    precise float temp_14 = in_attr0.w;
++    precise float a = fma(temp_14 * ((-(temp_6)) + 1.0), fp_c3.data[1].x, temp_14 * temp_6 * fp_c3.data[0].w);
++    out_attr0 = vec4(0.0, 0.0, 0.0, a);
++}
++
+= e1a1fd840cab238b frag from 3aeafd840cab238b
+: 0401000000000300020300802000000001813000500002812000400000000000
+0 92
++    temp_1 = in_attr1.x;
++    temp_4 = in_attr1.y;
++    temp_18 = textureLod(fp_t_cb1114128_10040008, vec2(temp_1, temp_4), 0.0).xyzw;
++    temp_41 = in_attr0.w;
++    temp_19 = temp_18.w;
++    precise float a = fma(temp_41 * ((-(temp_19)) + 1.0), fp_c3.data[1].x, temp_41 * temp_19 * fp_c3.data[0].w);
++    if (a < 0.0019) // a byte of 0: the blending adds nothing
++    {
++        discard;
++    }
++    else
++    {
++        temp_0 = textureLod(fp_t_cb1114128_1005000C, vec2(gl_FragCoord.x * (1.0 / fp_c3.data[1].z), gl_FragCoord.y * (1.0 / fp_c3.data[1].w)), 0.0).w;
++        if (temp_0 == 0.0)
++        {
++            out_attr0 = vec4(temp_18.xyz, a);
++        }
++        else
++        {
+94 2
+97 10
++            temp_15 = textureLod(fp_t_cb1114128_10040008, vec2(fma(temp_0, (temp_8 + (-(fp_c3.data[4].x))) * temp_12, temp_1), temp_4), 0.0).xyz;
+108 2
++            temp_20 = textureLod(fp_t_cb1114128_10040008, vec2(temp_1, fma(temp_0, (temp_9 + (-(fp_c3.data[4].x))) * temp_13, temp_4)), 0.0).xyz;
++            temp_21 = textureLod(fp_t_cb1114128_10040008, vec2(fma(temp_0, (temp_10 + fp_c3.data[4].x) * temp_12, temp_1), temp_4), 0.0).xyz;
++            temp_22 = textureLod(fp_t_cb1114128_10040008, vec2(temp_1, fma(temp_0, (temp_11 + fp_c3.data[4].x) * temp_13, temp_4)), 0.0).xyz;
++            temp_23 = textureLod(fp_t_cb1114128_10040008, vec2(temp_14, temp_16), 0.0).xyz;
++            temp_24 = textureLod(fp_t_cb1114128_10040008, vec2(temp_17, temp_16), 0.0).xyz;
+117 1
++            temp_26 = textureLod(fp_t_cb1114128_10040008, vec2(temp_17, temp_25), 0.0).xyz;
++            temp_27 = textureLod(fp_t_cb1114128_10040008, vec2(temp_14, temp_25), 0.0).xyz;
+120 1
++            temp_29 = textureLod(fp_t_cb1114128_10040008, vec2(fma(temp_0, (temp_8 + (-(fp_c3.data[4].y))) * temp_12, temp_1), temp_4), 0.0).xyz;
++            temp_30 = textureLod(fp_t_cb1114128_10040008, vec2(temp_1, fma(temp_0, (temp_9 + (-(fp_c3.data[4].y))) * temp_13, temp_4)), 0.0).xyz;
++            temp_31 = textureLod(fp_t_cb1114128_10040008, vec2(fma(temp_0, (temp_10 + fp_c3.data[4].y) * temp_12, temp_1), temp_4), 0.0).xyz;
+124 1
++            temp_33 = textureLod(fp_t_cb1114128_10040008, vec2(temp_1, fma(temp_0, (temp_11 + fp_c3.data[4].y) * temp_13, temp_4)), 0.0).xyz;
+126 1
++            temp_35 = textureLod(fp_t_cb1114128_10040008, vec2(temp_28, temp_32), 0.0).xyz;
+128 1
++            temp_37 = textureLod(fp_t_cb1114128_10040008, vec2(temp_34, temp_32), 0.0).xyz;
++            temp_38 = textureLod(fp_t_cb1114128_10040008, vec2(temp_34, temp_36), 0.0).xyz;
++            temp_39 = textureLod(fp_t_cb1114128_10040008, vec2(temp_28, temp_36), 0.0).xyz;
++            temp_40 = in_attr0.z;
+134 8
++            out_attr0.w = a;
++        }
++    }
++}
++
+= e1a28a3603616730 frag from da738a3603616730
+: 04020000000006000303020400812000a00001813000a00002814000a00003815000a000048160009000058170008000
+0 48
+53 83
++    out_attr0 = vec4(temp_31, 0.0, 0.0, 0.0);
++}
++
+= e1a38a3603616730 frag from da738a3603616730
+: 04020000000006000303020400812000a00001813000a00002814000a00003815000a000048160009000058170008000
+0 39
++layout (binding = 0) uniform sampler2D ml_ripples;
+43 5
+53 53
++    temp_31 = texelFetch(ml_ripples, ivec2(gl_FragCoord.xy), 0).x;
+136 31
++}
++
+= e1a4bb8ef66fd3d8 frag from 55dcbb8ef66fd3d8
+: 04010000000001000203008120003000
+0 35
++layout (binding = 1) uniform sampler2D ml_scene;
+35 326
++    out_attr0.w = clamp(0.0 + texelFetch(ml_scene, ivec2(gl_FragCoord.xy), 0).w, 0.0, 1.0);
+362 3
+= e1a55cd5cd4bc378 frag from 487a5cd5cd4bc378
+: 040200000000020003030204008130005000018120004000
+0 41
++layout (binding = 2) uniform sampler2D ml_under;
+41 6
++vec4 ml_byte(vec4 v) { return floor(fma(floor(clamp(v, 0.0, 1.0) * 4096.0), vec4(0.062255859375), vec4(0.4999))); } // as the X1 writes a colour into 8 bits (docs/advisor/lean/lights)
++void main()
++{
++    precise vec4 ml_s;
++    vec3 ml_d = texelFetch(ml_under, ivec2(gl_FragCoord.xy), 0).xyz;
+49 45
++    ml_s.w = clamp(((-(temp_6)) + 1.0) * ((-(temp_7.w)) + 1.0) * ((-(temp_8)) + 1.0) * ((-(temp_9)) + 1.0) * ((-(temp_10)) + 1.0), 0.0, 1.0);
++    if (ml_s.w < 0.0019) // a byte of 0: he does not stand here
++    {
++        out_attr0 = vec4(ml_d, 0.0);
++    }
++    else
++    {
+94 30
++        ml_s.x = fma(max(0.0, temp_7.x), temp_30, temp_31) * fp_c3.data[135].y;
++        ml_s.y = fma(max(0.0, temp_7.y), temp_30, temp_32) * fp_c3.data[135].y;
++        ml_s.z = fma(max(0.0, temp_7.z), temp_30, temp_33) * fp_c3.data[135].y;
++        vec4 b = ml_byte(ml_s);
++        precise vec3 d = fma(ml_d, vec3(255.0 - b.w), fma(b.xyz * b.w, vec3(1.0 / 255.0), vec3(0.5)));
++        out_attr0 = vec4(floor(d) * (1.0 / 255.0), 0.0);
++    }
++}
++

@@ -1,0 +1,3175 @@
+= f5d00dcc3f28ac22 frag from 782c0dcc3f28ac22
+: 0402000000000d00020303040080e00000000180d00000000281000150000381000140000481000130000581000180000681000160000781000170000881000190000981a00010010a81b00020010b81c00030010c812000f000000000000000
+0 2240
++    bool set_74 = 0.0 != fp_c3.data[156].y;
++    bool set_75 = 0.0 < fp_c3.data[156].y && 0.0 < fp_c3.data[207].z;
++    bool set_112 = !(0.0 > fp_c4.data[1].z);
++    bool set_166 = 0 != floatBitsToInt(fp_c4.data[2].y);
++    bool set_287 = fp_c4.data[8].x > 0.0350000001;
++    bool set_528 = 0 != floatBitsToInt(fp_c4.data[2].y);
++    bool set_665 = fp_c4.data[8].x > 0.0350000001;
++    bool set_2120 = 0.0 != fp_c3.data[207].z;
++    bool set_2132 = 0.0 != fp_c3.data[207].z;
++    if (temp_24 == 1 && set_74 && !set_75 && set_112 && !set_166 && !set_287 && !set_528 && !set_665 && !set_2120 && !set_2132 && !(floatBitsToUint(fp_c4.data[2].y) < 2u && !(1 != 7)))
++    {
+2240 1
++    temp_26 = 1 | 1;
+2242 2
+2245 1
+2247 4
+2252 5
++    temp_42 = true ? temp_6 : 0.0;
+2259 4
++    temp_48 = false ? temp_16.y : 0.0;
++    temp_49 = false ? temp_16.z : 0.0;
++    temp_50 = false ? temp_16.w : 0.0;
++    temp_51 = false ? temp_17 : 0.0;
+2267 19
++    if (!(!false))
++    {
++        temp_71 = !true;
+2289 9
++        }
++    }
++    if (!true && !temp_72 || temp_71)
++    {
++        temp_71 = false;
++        if (!false)
++        {
++            temp_52 = !true ? temp_13 : 1.0;
++            temp_53 = !true ? temp_14 : 1.0;
++            temp_54 = !true ? temp_15 : 1.0;
+2311 7
++        temp_81 = !false;
+2319 34
++    temp_95 = 1 != 0 && (floatBitsToInt(texelFetch(fp_t_cb16_38, ivec2(int(temp_30), int(temp_37)), 0).x) & floatBitsToInt(fp_c4.data[2].z)) != 0;
+2354 25
+2380 27
++        if (!(1 != 12))
+2408 35
++                if (!false)
+2445 11
++                if (!(!false))
+2457 2
++                    temp_170 = floatBitsToInt(fp_c4.data[2].y) != 1 && 0.0 < abs(fp_c4.data[1].z) ? floatBitsToInt((true ? temp_44 * fp_c3.data[37].y : 1.0) * abs(fp_c4.data[1].z)) : 0;
+2460 6
++                temp_177 = true ? temp_174 : 0x3F000000;
+2467 174
++                        temp_266 = temp_265 > 0.0 && (temp_26 == 3 || !true);
+2642 44
+2687 5
++                    if (!false)
+2693 14
++                    if (!(!false))
+2708 320
+3029 2
++                if (!false)
+3032 11
++                if (!(!false))
++                {
++                    temp_537 = (true ? temp_529 : 1.0) * abs(fp_c4.data[1].z);
+3046 23
++                if (false)
+3070 4
++                temp_554 = true ? intBitsToFloat(temp_553) : 0.5;
+3075 197
++                        temp_652 = 1 != 5 && 1 != 9 && 1 != 7 && temp_651 > 0.0 && (1 == 9 || uint(1 + -5) < 3u || !true);
+3273 36
+3310 5
++                    if (!false)
++                    {
+3317 16
++                    if (!(!false))
++                    {
+3335 60
+3396 58
++                        temp_781 = false;
+3455 43
++                        if (!(!false))
++                        {
++                            if (!(!false))
++                            {
++                                temp_797 = false;
++                                if (!(!false))
++                                {
++                                    temp_799 = !false;
+3508 247
++                            else if (!(!(1 >= 7)))
++                            {
++                                if (!(!(1 >= 8)))
++                                {
+3759 456
++                                }
++                            }
++                            if (!(!false) && !temp_800 && !temp_799)
++                            {
++                                if (!(!(1 >= 4)))
++                                {
++                                    if (!(!(1 >= 5)))
++                                    {
+4224 860
++                                    }
++                                }
++                                if (!false || temp_800 || temp_799)
++                                {
+4211 4
++                                        }
++                                    }
++                                    if ((!(!false) || temp_800) && !temp_799)
++                                    {
+5098 402
++                    if (!(!false))
++                    {
++                        temp_2117 = !true;
+5503 9
++                        }
++                    }
++                    if (!true && !temp_2118 || temp_2117)
++                    {
++                        temp_2117 = false;
++                        if (false)
++                        {
+5521 4
++                        temp_2123 = false;
+5526 17
++                    if (!(!false))
++                    {
++                        temp_2129 = !true;
+5546 9
++                        }
++                        if (!true || temp_2129)
++                        {
++                            temp_2129 = false;
++                            if (!false)
++                            {
+5563 38
++    else
++    {
+2240 3361
++}
++
+= f5d0127d92916a04 frag from 2b4a127d92916a04
+: 0402000000000b00020303040080c00000000180b00000000281e00050000381e00040000481e00030000581e00080000681e00060000781e00070000881e00090000981a000f0000a812000d0000000
+0 1807
++    bool set_80 = 0.0 != fp_c3.data[156].y;
++    bool set_81 = 0.0 < fp_c3.data[156].y && 0.0 < fp_c3.data[207].z;
++    bool set_125 = !(0.0 > fp_c4.data[1].z);
++    bool set_180 = 0 != floatBitsToInt(fp_c4.data[2].y);
++    bool set_298 = 0.0 < fp_c4.data[7].w;
++    bool set_329 = 0.0 < fp_c4.data[6].w;
++    bool set_487 = 0 != floatBitsToInt(fp_c4.data[2].y);
++    bool set_615 = 0.0 < fp_c4.data[7].w;
++    bool set_649 = 0.0 < fp_c4.data[6].w;
++    bool set_1686 = 0.0 != fp_c3.data[207].z;
++    bool set_1698 = 0.0 != fp_c3.data[207].z;
++    if (temp_27 == 1 && set_80 && !set_81 && set_125 && set_180 && !set_298 && !set_329 && set_487 && !set_615 && !set_649 && !set_1686 && !set_1698 && !(floatBitsToUint(fp_c4.data[2].y) < 2u && !(1 != 7)))
++    {
+1807 1
++    temp_29 = 1 | 1;
+1810 2
+1813 7
+1821 2
++    temp_44 = true ? temp_6 : 0.0;
+1825 3
++    temp_49 = false ? temp_18 : 0.0;
++    temp_50 = false ? temp_19 : 0.0;
++    temp_51 = false ? temp_20 : 0.0;
++    temp_52 = false ? temp_17 : 0.0;
+1832 24
++    if (!(!false))
++    {
++        temp_77 = !true;
+1859 9
++        }
++    }
++    if (!true && !temp_78 || temp_77)
++    {
++        temp_77 = false;
++        temp_82 = intBitsToFloat(undef);
++        if (!false)
++        {
++            temp_82 = !true ? temp_13 : 1.0;
++            temp_53 = !true ? temp_14 : 1.0;
++            temp_54 = !true ? temp_15 : 1.0;
+1882 10
++        temp_90 = !false;
+1893 32
++    temp_102 = 1 != 0 && (floatBitsToInt(texelFetch(fp_t_cb16_30, ivec2(int(temp_21), int(temp_43)), 0).x) & floatBitsToInt(fp_c4.data[2].z)) != 0;
+1926 31
+1958 1
+1960 20
++        temp_148 = (true ? -1 : 0);
+1981 7
++        if (!true)
+1989 33
++                if (!true)
+2024 8
++                if (!(!true))
+2033 2
++                    temp_183 = floatBitsToInt(fp_c4.data[2].y) != 1 && 0.0 < abs(fp_c4.data[1].z) ? floatBitsToInt((true ? temp_31 * fp_c3.data[37].y : 1.0) * abs(fp_c4.data[1].z)) : 0;
+2036 6
++                temp_189 = true ? intBitsToFloat(temp_186) : 0.5;
+2043 176
++                        temp_280 = temp_279 > 0.0 && (temp_29 == 3 || !true);
+2220 40
+2261 12
++                    if (!false)
+2274 29
+2304 3
++                    if (!false)
+2308 5
++                    if (!false)
+2314 6
++                    if (!(!false))
+2321 46
++                    if (!(!false))
+2368 255
+2624 1
++                if (!true)
+2626 8
++                if (!(!true))
++                {
++                    temp_493 = (true ? temp_488 : 1.0) * abs(fp_c4.data[1].z);
+2637 15
++                if (false)
+2653 4
++                temp_504 = true ? temp_503 : 0x3F000000;
+2658 197
++                        temp_602 = 1 != 5 && 1 != 9 && 1 != 7 && temp_601 > 0.0 && (1 == 9 || uint(1 + -5) < 3u || !true);
+2856 36
+2893 12
++                    if (!false)
++                    {
+2907 33
+2941 6
++                    if (!false)
++                    {
+2949 7
++                    if (!false)
++                    {
+2958 4
++                    if (!(!false))
++                    {
+2964 49
++                    if (!false)
++                    {
+3015 4
++                    if (!(!false))
++                    {
+3021 44
++                    if (!(!(1 >= 6)))
++                    {
++                        if (!(!false))
++                        {
++                            if (!(!false))
++                            {
++                                temp_722 = !false;
+3074 218
++                        else if (!(!(1 >= 7)))
++                        {
++                            if (!(!(1 >= 8)))
++                            {
+3296 484
++                            }
++                        }
++                        if (!(!false) && !temp_723 && !temp_722)
++                        {
++                            if (!(!(1 >= 4)))
++                            {
++                                if (!(!(1 >= 5)))
++                                {
+3789 906
++                                }
++                            }
++                            if (!false || temp_723 || temp_722)
++                            {
+3776 4
++                                    }
++                                }
++                                if ((!(!false) || temp_723) && !temp_722)
++                                {
+4709 411
++                    if (!(!false))
++                    {
++                        temp_1683 = !true;
+5123 9
++                        }
++                    }
++                    if (!true && !temp_1684 || temp_1683)
++                    {
++                        temp_1683 = false;
++                        if (false)
++                        {
+5141 4
++                        temp_1689 = false;
+5146 17
++                    if (!(!false))
++                    {
++                        temp_1695 = !true;
+5166 9
++                        }
++                        if (!true || temp_1695)
++                        {
++                            temp_1695 = false;
++                            if (!false)
++                            {
+5183 38
++    else
++    {
+1807 3414
++}
++
+= f5d06343f500e654 frag from da326343f500e654
+: 0405000001000b000403030405050206011000840080200000000181f000a0000281f00090000381f00080000481f000b0000581f000c0000681e00040010781d00030010881500000010981600010010a81700020010000
+0 694
++    bool set_59 = 0.0 != fp_c4.data[156].y;
++    bool set_60 = 0.0 < fp_c4.data[156].y && 0.0 < fp_c4.data[207].z;
++    bool set_273 = 0.0 != fp_c4.data[207].z;
++    bool set_299 = 0.0 < fp_c5.data[0].y && 0.0 < fp_c5.data[0].z;
++    bool set_333 = 0.0 < fp_c5.data[0].y;
++    bool set_381 = 0.0 < fp_c5.data[0].w;
++    bool set_406 = !(fp_c5.data[0].z < 1.0);
++    bool set_506 = 0.0 < fp_c5.data[0].w;
++    bool set_526 = !(fp_c5.data[0].z < 1.0);
++    if (temp_27 == 1 && set_59 && !set_60 && !set_273 && set_299 && set_333 && !set_381 && set_406 && !set_506 && set_526 && (!(0.0 != fp_c3.data[1].y)))
++    {
+694 1
++    temp_29 = 1 | 1;
+698 1
++    temp_33 = true ? temp_5 : 0.0;
+700 3
+704 1
++    temp_39 = false ? temp_14.x : 0.0;
+706 2
++    temp_42 = false ? temp_14.y : 0.0;
++    temp_43 = false ? temp_15 : 0.0;
+710 12
++    if (!(!false))
++    {
++        temp_56 = !true;
+725 9
++        }
++    }
++    if (!true && !temp_57 || temp_56)
++    {
++        temp_56 = false;
++        temp_61 = intBitsToFloat(undef);
++        temp_62 = intBitsToFloat(undef);
++        if (!false)
++        {
++            temp_44 = !true ? temp_11 : 1.0;
++            temp_61 = !true ? temp_12 : 1.0;
++            temp_62 = !true ? temp_13 : 1.0;
+749 7
++        temp_69 = !false;
+757 32
++    temp_83 = false ? temp_16 : 0.0;
+792 9
++    if (!true)
+802 12
++    if (!true)
+815 63
++    if (!true)
+879 8
++    if (!(!true))
+888 2
++        temp_156 = temp_153;
++        if (true)
+894 4
++        if (true)
+899 8
++        if (true)
+908 5
++        if (true)
+914 5
++        if (!(0 != 2))
+920 12
++        if (!true)
+933 18
++        if (true)
+952 8
++        if (!true)
+961 74
+1036 5
++        if (!true)
+1042 9
++        if (!true)
+1052 5
++        if (!true)
+1058 8
++        if (!true)
+1067 11
++        if (!(!false))
++        {
++            temp_270 = !true;
+1081 8
++        if ((!(!(1 != 5)) || temp_271) && !temp_270)
+1090 7
++            if (!false)
+1099 4
++            if (false)
+1104 5
++            if (!false)
+1110 26
++    if (!(!(1 >= 7)))
++    {
++        temp_294 = true;
+1140 10
++        if (!(!true) || temp_294)
+1151 5
+1157 4
++            if (!true)
+1162 9
++            if (!(!true))
+1172 29
+1202 22
++            if (true)
+1225 5
++            if (!true)
+1231 5
++            if (true)
+1237 5
++            if (!true)
+1243 4
++            if (true)
+1248 5
++            if (!true)
+1254 4
++            if (true)
+1259 5
++            if (!true)
+1265 22
++            if (!true)
+1288 11
+1300 4
++                if (false)
+1305 9
++                if (false)
+1315 15
++                if (false)
+1331 9
+1341 4
++                if (true)
+1346 5
++                if (!true)
+1352 5
++                if (false)
+1358 5
++                if (false)
+1364 5
++                if (false)
+1370 5
++                if (false)
+1376 5
++                if (false)
+1382 9
++                if (false)
+1392 10
++                if (false)
+1403 11
++                if (true)
+1415 11
++                if (!true)
+1427 38
++            if (!true)
+1466 10
++            if (true)
+1477 10
++            if (!true)
+1488 4
++            if (!true)
+1493 4
++            if (true)
+1498 13
++            if (!true)
+1512 23
++                if (!true)
+1536 11
+1548 15
++                    if (false)
+1564 9
+1574 2
++                    if (true)
+1577 5
++                    if (!true)
+1583 8
++                    if (false)
+1592 4
++                    if (false)
+1597 4
++                    if (false)
+1602 6
++                    if (false)
+1609 10
++                    if (false)
+1620 8
++                    if (false)
+1629 9
++                    if (!false)
++                    {
+1640 4
++                    if (false)
++                    {
+1646 4
++                    if (true)
++                    {
+1652 4
++                    if (false)
++                    {
+1658 4
++                    if (true)
++                    {
+1664 4
++                    if (!true)
++                    {
+1670 4
++                    if (true)
++                    {
+1676 4
++                    if (!true)
++                    {
+1682 48
++    else
++    {
+694 1036
++}
++
+= f5d089ca6055f8c3 frag from 1d0189ca6055f8c3
+: 0402000000000b00020303040080c00000000180b00000000281e00050000381e00040000481e00030000581e00080000681e00060000781e00070000881e00090000981a000f0000a812000d0000000
+0 1781
++    bool set_74 = 0.0 != fp_c3.data[156].y;
++    bool set_75 = 0.0 < fp_c3.data[156].y && 0.0 < fp_c3.data[207].z;
++    bool set_118 = 1 != 12;
++    bool set_119 = 0 != floatBitsToInt(fp_c4.data[2].y);
++    bool set_120 = set_119 && set_118;
++    bool set_144 = !(0.0 > fp_c4.data[1].z);
++    bool set_170 = 0 != floatBitsToInt(fp_c4.data[2].y);
++    bool set_294 = 0.0 < fp_c4.data[7].w;
++    bool set_322 = 0.0 < fp_c4.data[6].w;
++    bool set_594 = 0.0 < fp_c4.data[7].w;
++    bool set_627 = 0.0 < fp_c4.data[6].w;
++    bool set_1660 = 0.0 != fp_c3.data[207].z;
++    bool set_1672 = 0.0 != fp_c3.data[207].z;
++    if (temp_26 == 1 && set_74 && !set_75 && set_119 && set_120 && set_144 && set_170 && !set_294 && set_322 && !set_594 && set_627 && !set_1660 && !set_1672 && !(floatBitsToUint(fp_c4.data[2].y) < 2u && !(1 != 7)))
++    {
+1781 1
+1783 6
++    temp_35 = 1 | 1;
+1790 1
++    temp_38 = temp_20 * temp_25;
++    temp_40 = true ? temp_3 : 0.0;
+1795 6
+1802 1
++    temp_49 = false ? temp_15 : 0.0;
++    temp_50 = false ? temp_16 : 0.0;
++    temp_51 = false ? temp_13.w : 0.0;
++    temp_52 = false ? temp_14 : 0.0;
+1807 18
++    if (!(!false))
++    {
++        temp_71 = !true;
+1828 9
++        }
++    }
++    if (!true && !temp_72 || temp_71)
++    {
++        temp_71 = false;
++        temp_76 = intBitsToFloat(undef);
++        temp_77 = intBitsToFloat(undef);
++        if (!false)
++        {
++            temp_76 = !true ? temp_10 : 1.0;
++            temp_77 = !true ? temp_11 : 1.0;
++            temp_53 = !true ? temp_12 : 1.0;
+1852 10
++        temp_86 = !false;
+1863 34
++    temp_99 = 1 != 0 && (floatBitsToInt(temp_98) & floatBitsToInt(fp_c4.data[2].z)) != 0;
+1898 27
+1928 5
++        if (!true)
+1934 15
++        if (true)
+1950 15
+1966 14
++        if (!true)
+1981 4
++        if (!true)
+1986 5
++        if (!true)
+1992 5
++        if (!true)
+1998 5
++        if (true)
+2004 4
++        if (true)
+2009 4
++        if (true)
+2014 4
++        if (true)
+2019 4
++        if (!true)
++        {
+2026 3
++            if (!true)
+2030 8
++            if (!(!true))
+2039 5
++                temp_176 = floatBitsToInt(fp_c4.data[2].y) != 1 && 0.0 < abs(fp_c4.data[1].z) ? floatBitsToInt((true ? temp_29 * fp_c3.data[37].y : 1.0) * abs(fp_c4.data[1].z)) : 0;
+2045 8
++            temp_186 = true ? temp_182 : 0x3F000000;
+2054 171
++                    temp_274 = temp_273 > 0.0 && (temp_35 == 3 || !true);
+2226 40
+2267 12
++                if (!false)
+2280 25
++                temp_323 = temp_320;
++                temp_324 = temp_319;
++                if (!false)
+2309 5
++                if (!true)
+2315 5
++                if (!(!true))
+2321 49
++                if (!(!false))
+2371 228
++            if (!true)
+2600 5
++            if (!true)
+2606 8
++            if (!(!true))
+2615 7
++                temp_467 = floatBitsToInt(fp_c4.data[2].y) != 1 && 0.0 < abs(fp_c4.data[1].z) ? floatBitsToInt((true ? temp_461 : 1.0) * abs(fp_c4.data[1].z)) : 0;
+2623 12
++            if (false)
+2636 4
++            temp_484 = true ? temp_483 : 0x3F000000;
+2641 173
++                    temp_572 = 1 != 5 && 1 != 9 && 1 != 7 && temp_571 > 0.0 && (1 == 9 || uint(1 + -5) < 3u || !true);
+2815 38
+2854 12
++                if (!false)
++                {
+2868 32
+2901 7
++                if (!false)
++                {
+2910 4
++                if (!true)
++                {
+2916 4
++                if (!(!true))
++                {
+2922 50
++                if (!false)
++                {
+2974 4
++                if (!(!false))
++                {
+2980 33
++                temp_684 = true ? temp_3 : 0.0;
+3014 25
++                if (!(!(1 >= 6)))
++                {
++                    if (!(!false))
++                    {
++                        if (!(!false))
++                        {
++                            temp_712 = !false;
+3048 215
++                    else if (!(!(1 >= 7)))
++                    {
++                        if (!(!(1 >= 8)))
++                        {
+3267 477
++                        }
++                    }
++                    if (!(!false) && !temp_713 && !temp_712)
++                    {
++                        if (!(!(1 >= 4)))
++                        {
++                            if (!(!(1 >= 5)))
++                            {
+3753 902
++                            }
++                        }
++                        if (!false || temp_713 || temp_712)
++                        {
+3740 4
++                                }
++                            }
++                            if ((!(!false) || temp_713) && !temp_712)
++                            {
+4669 412
++                if (!(!false))
++                {
++                    temp_1657 = !true;
+5084 9
++                    }
++                }
++                if (!true && !temp_1658 || temp_1657)
++                {
++                    temp_1657 = false;
++                    if (false)
++                    {
+5102 4
++                    temp_1663 = false;
+5107 17
++                if (!(!false))
++                {
++                    temp_1669 = !true;
+5127 9
++                    }
++                    if (!true || temp_1669)
++                    {
++                        temp_1669 = false;
++                        if (!false)
++                        {
+5144 37
++    else
++    {
+1781 3400
++}
++
+= f5d16343f500e654 frag from da326343f500e654
+: 0405000001000b000403030405050206011000840080200000000181f000a0000281f00090000381f00080000481f000b0000581f000c0000681e00040010781d00030010881500000010981600010010a81700020010000
+0 49
++layout (binding = 7, std140) uniform _fp_sky
++{
++    precise vec4 data[7];
++} fp_sky;
+53 641
++    bool set_59 = 0.0 != fp_c4.data[156].y;
++    bool set_60 = 0.0 < fp_c4.data[156].y && 0.0 < fp_c4.data[207].z;
++    bool set_273 = 0.0 != fp_c4.data[207].z;
++    bool set_299 = 0.0 < fp_c5.data[0].y && 0.0 < fp_c5.data[0].z;
++    bool set_333 = 0.0 < fp_c5.data[0].y;
++    bool set_381 = 0.0 < fp_c5.data[0].w;
++    bool set_406 = !(fp_c5.data[0].z < 1.0);
++    bool set_506 = 0.0 < fp_c5.data[0].w;
++    bool set_526 = !(fp_c5.data[0].z < 1.0);
++    if (temp_27 == 1 && set_59 && !set_60 && !set_273 && set_299 && set_333 && !set_381 && set_406 && !set_506 && set_526 && (!(0.0 != fp_c3.data[1].y)))
++    {
+694 1
++    temp_29 = 1 | 1;
+698 1
++    temp_33 = true ? temp_5 : 0.0;
+700 3
+704 1
++    temp_39 = false ? temp_14.x : 0.0;
+706 2
++    temp_42 = false ? temp_14.y : 0.0;
++    temp_43 = false ? temp_15 : 0.0;
+710 12
++    if (!(!false))
++    {
++        temp_56 = !true;
+725 9
++        }
++    }
++    if (!true && !temp_57 || temp_56)
++    {
++        temp_56 = false;
++        temp_61 = intBitsToFloat(undef);
++        temp_62 = intBitsToFloat(undef);
++        if (!false)
++        {
++            temp_44 = !true ? temp_11 : 1.0;
++            temp_61 = !true ? temp_12 : 1.0;
++            temp_62 = !true ? temp_13 : 1.0;
+749 7
++        temp_69 = !false;
+757 32
++    temp_83 = false ? temp_16 : 0.0;
+792 9
++    if (!true)
+802 12
++    if (!true)
+815 63
++    if (!true)
+879 8
++    if (!(!true))
+888 2
++        temp_156 = temp_153;
++        if (true)
+894 4
++        if (true)
+899 8
++        if (true)
+908 5
++        if (true)
+914 5
++        if (!(0 != 2))
+920 12
++        if (!true)
+933 5
++            temp_177 = temp_173 * fp_sky.data[5].y;
+939 2
++            temp_160 = temp_39 * temp_39 * (temp_157 * (max(0.0, fma(temp_178, fp_sky.data[6].x, fp_sky.data[0].w + fma((-(temp_36)), fp_sky.data[0].z, fma((-(temp_34)), fp_sky.data[0].x, temp_35 * (-(fp_sky.data[0].y)))) + fma(temp_176, fp_sky.data[3].w, fma(temp_175, fp_sky.data[3].z, fma(temp_174, fp_sky.data[3].x, temp_173 * fp_sky.data[3].y))))) * fp_c4.data[187].x));
++            temp_161 = temp_42 * temp_42 * (temp_157 * (max(0.0, fma(temp_178, fp_sky.data[6].y, fp_sky.data[1].w + fma((-(temp_36)), fp_sky.data[1].z, fma((-(temp_34)), fp_sky.data[1].x, temp_35 * (-(fp_sky.data[1].y)))) + fma(temp_176, fp_sky.data[4].w, fma(temp_175, fp_sky.data[4].z, fma(temp_174, fp_sky.data[4].x, temp_173 * fp_sky.data[4].y))))) * fp_c4.data[187].y));
++            temp_165 = temp_43 * temp_43 * (temp_157 * (max(0.0, fma(temp_178, fp_sky.data[6].z, fp_sky.data[2].w + fma((-(temp_36)), fp_sky.data[2].z, fma((-(temp_34)), fp_sky.data[2].x, temp_35 * (-(fp_sky.data[2].y)))) + fma(temp_176, fp_sky.data[5].w, fma(temp_175, fp_sky.data[5].z, fma(temp_174, fp_sky.data[5].x, temp_177))))) * fp_c4.data[187].z));
+944 7
++        if (true)
+952 8
++        if (!true)
+961 74
+1036 5
++        if (!true)
+1042 6
++        temp_254 = fma(fp_sky.data[4].z, temp_252, fma(fp_sky.data[4].x, temp_247, fp_sky.data[4].y * temp_245));
+1049 2
++        if (!true)
+1052 5
++        if (!true)
+1058 8
++        if (!true)
+1067 4
++        temp_264 = max(0.0, fma(fp_sky.data[6].x, temp_255, fp_sky.data[0].w + fma(fp_sky.data[0].z, temp_240, fma(fp_sky.data[0].x, temp_239, fp_sky.data[0].y * temp_238)) + fma(fp_sky.data[3].w, temp_253, fma(fp_sky.data[3].z, temp_252, fma(fp_sky.data[3].x, temp_247, fp_sky.data[3].y * temp_245)))));
++        temp_265 = fma(fma(temp_157, max(0.0, fma(fp_sky.data[6].z, temp_255, fp_sky.data[2].w + fma(fp_sky.data[2].z, temp_240, fma(fp_sky.data[2].x, temp_239, fp_sky.data[2].y * temp_238)) + fma(fp_sky.data[5].w, temp_253, fma(fp_sky.data[5].z, temp_252, fma(fp_sky.data[5].x, temp_247, fp_sky.data[5].y * temp_245))))) * fp_c4.data[187].z, temp_258 * fp_c3.data[0].z), temp_263, temp_182);
+1073 1
++        temp_267 = fma(fma(temp_157, max(0.0, fma(fp_sky.data[6].y, temp_255, fp_sky.data[1].w + fma(fp_sky.data[1].z, temp_240, fma(fp_sky.data[1].x, temp_239, fp_sky.data[1].y * temp_238)) + fma(fp_sky.data[4].w, temp_253, temp_254))) * fp_c4.data[187].y, temp_258 * fp_c3.data[0].y), temp_260, temp_181) * fp_c4.data[135].y;
+1075 3
++        if (!(!false))
++        {
++            temp_270 = !true;
+1081 8
++        if ((!(!(1 != 5)) || temp_271) && !temp_270)
+1090 7
++            if (!false)
+1099 4
++            if (false)
+1104 5
++            if (!false)
+1110 26
++    if (!(!(1 >= 7)))
++    {
++        temp_294 = true;
+1140 10
++        if (!(!true) || temp_294)
+1151 5
+1157 4
++            if (!true)
+1162 9
++            if (!(!true))
+1172 3
++                temp_312 = fp_sky.data[6].x;
++                temp_313 = fma(temp_34, fp_sky.data[0].x, temp_35 * fp_sky.data[0].y);
+1177 3
++                temp_317 = fp_sky.data[0].w + fma(temp_36, fp_sky.data[0].z, temp_313);
+1181 2
++                temp_309 = fma(temp_286, fp_c4.data[135].z, sqrt(temp_314 + fma(temp_34, temp_34, temp_316)) * fma(max(0.0, fma(temp_318, fp_sky.data[6].z, fma(temp_315, fp_sky.data[5].w, fma(temp_314, fp_sky.data[5].z, fma(temp_311, fp_sky.data[5].x, temp_310 * fp_sky.data[5].y))) + (fp_sky.data[2].w + fma(temp_36, fp_sky.data[2].z, fma(temp_34, fp_sky.data[2].x, temp_35 * fp_sky.data[2].y))))) * fp_c4.data[187].z, 0.109999999, fma(max(0.0, fma(temp_318, temp_312, fma(temp_315, fp_sky.data[3].w, fma(temp_314, fp_sky.data[3].z, fma(temp_311, fp_sky.data[3].x, temp_310 * fp_sky.data[3].y))) + temp_317)) * fp_c4.data[187].x, 0.300000012, max(0.0, fma(temp_318, fp_sky.data[6].y, fma(temp_315, fp_sky.data[4].w, fma(temp_314, fp_sky.data[4].z, fma(temp_311, fp_sky.data[4].x, temp_310 * fp_sky.data[4].y))) + (fp_sky.data[1].w + fma(temp_36, fp_sky.data[1].z, fma(temp_34, fp_sky.data[1].x, temp_35 * fp_sky.data[1].y))))) * fp_c4.data[187].y * 0.589999974)));
+1184 17
+1202 22
++            if (true)
+1225 5
++            if (!true)
+1231 5
++            if (true)
+1237 5
++            if (!true)
+1243 4
++            if (true)
+1248 5
++            if (!true)
+1254 4
++            if (true)
+1259 5
++            if (!true)
+1265 22
++            if (!true)
+1288 11
+1300 4
++                if (false)
+1305 9
++                if (false)
+1315 15
++                if (false)
+1331 9
+1341 4
++                if (true)
+1346 5
++                if (!true)
+1352 5
++                if (false)
+1358 5
++                if (false)
+1364 5
++                if (false)
+1370 5
++                if (false)
+1376 5
++                if (false)
+1382 9
++                if (false)
+1392 10
++                if (false)
+1403 11
++                if (true)
+1415 11
++                if (!true)
+1427 38
++            if (!true)
+1466 10
++            if (true)
+1477 10
++            if (!true)
+1488 4
++            if (!true)
+1493 4
++            if (true)
+1498 13
++            if (!true)
+1512 23
++                if (!true)
+1536 11
+1548 15
++                    if (false)
+1564 9
+1574 2
++                    if (true)
+1577 5
++                    if (!true)
+1583 8
++                    if (false)
+1592 4
++                    if (false)
+1597 4
++                    if (false)
+1602 6
++                    if (false)
+1609 10
++                    if (false)
+1620 8
++                    if (false)
+1629 9
++                    if (!false)
++                    {
+1640 4
++                    if (false)
++                    {
+1646 4
++                    if (true)
++                    {
+1652 4
++                    if (false)
++                    {
+1658 4
++                    if (true)
++                    {
+1664 4
++                    if (!true)
++                    {
+1670 4
++                    if (true)
++                    {
+1676 4
++                    if (!true)
++                    {
+1682 48
++    else
++    {
+694 244
++            temp_177 = temp_173 * fp_sky.data[5].y;
+939 2
++            temp_160 = temp_39 * temp_39 * (temp_157 * (max(0.0, fma(temp_178, fp_sky.data[6].x, fp_sky.data[0].w + fma((-(temp_36)), fp_sky.data[0].z, fma((-(temp_34)), fp_sky.data[0].x, temp_35 * (-(fp_sky.data[0].y)))) + fma(temp_176, fp_sky.data[3].w, fma(temp_175, fp_sky.data[3].z, fma(temp_174, fp_sky.data[3].x, temp_173 * fp_sky.data[3].y))))) * fp_c4.data[187].x));
++            temp_161 = temp_42 * temp_42 * (temp_157 * (max(0.0, fma(temp_178, fp_sky.data[6].y, fp_sky.data[1].w + fma((-(temp_36)), fp_sky.data[1].z, fma((-(temp_34)), fp_sky.data[1].x, temp_35 * (-(fp_sky.data[1].y)))) + fma(temp_176, fp_sky.data[4].w, fma(temp_175, fp_sky.data[4].z, fma(temp_174, fp_sky.data[4].x, temp_173 * fp_sky.data[4].y))))) * fp_c4.data[187].y));
++            temp_165 = temp_43 * temp_43 * (temp_157 * (max(0.0, fma(temp_178, fp_sky.data[6].z, fp_sky.data[2].w + fma((-(temp_36)), fp_sky.data[2].z, fma((-(temp_34)), fp_sky.data[2].x, temp_35 * (-(fp_sky.data[2].y)))) + fma(temp_176, fp_sky.data[5].w, fma(temp_175, fp_sky.data[5].z, fma(temp_174, fp_sky.data[5].x, temp_177))))) * fp_c4.data[187].z));
+944 104
++        temp_254 = fma(fp_sky.data[4].z, temp_252, fma(fp_sky.data[4].x, temp_247, fp_sky.data[4].y * temp_245));
+1049 22
++        temp_264 = max(0.0, fma(fp_sky.data[6].x, temp_255, fp_sky.data[0].w + fma(fp_sky.data[0].z, temp_240, fma(fp_sky.data[0].x, temp_239, fp_sky.data[0].y * temp_238)) + fma(fp_sky.data[3].w, temp_253, fma(fp_sky.data[3].z, temp_252, fma(fp_sky.data[3].x, temp_247, fp_sky.data[3].y * temp_245)))));
++        temp_265 = fma(fma(temp_157, max(0.0, fma(fp_sky.data[6].z, temp_255, fp_sky.data[2].w + fma(fp_sky.data[2].z, temp_240, fma(fp_sky.data[2].x, temp_239, fp_sky.data[2].y * temp_238)) + fma(fp_sky.data[5].w, temp_253, fma(fp_sky.data[5].z, temp_252, fma(fp_sky.data[5].x, temp_247, fp_sky.data[5].y * temp_245))))) * fp_c4.data[187].z, temp_258 * fp_c3.data[0].z), temp_263, temp_182);
+1073 1
++        temp_267 = fma(fma(temp_157, max(0.0, fma(fp_sky.data[6].y, temp_255, fp_sky.data[1].w + fma(fp_sky.data[1].z, temp_240, fma(fp_sky.data[1].x, temp_239, fp_sky.data[1].y * temp_238)) + fma(fp_sky.data[4].w, temp_253, temp_254))) * fp_c4.data[187].y, temp_258 * fp_c3.data[0].y), temp_260, temp_181) * fp_c4.data[135].y;
+1075 100
++                temp_312 = fp_sky.data[6].x;
++                temp_313 = fma(temp_34, fp_sky.data[0].x, temp_35 * fp_sky.data[0].y);
+1177 3
++                temp_317 = fp_sky.data[0].w + fma(temp_36, fp_sky.data[0].z, temp_313);
+1181 2
++                temp_309 = fma(temp_286, fp_c4.data[135].z, sqrt(temp_314 + fma(temp_34, temp_34, temp_316)) * fma(max(0.0, fma(temp_318, fp_sky.data[6].z, fma(temp_315, fp_sky.data[5].w, fma(temp_314, fp_sky.data[5].z, fma(temp_311, fp_sky.data[5].x, temp_310 * fp_sky.data[5].y))) + (fp_sky.data[2].w + fma(temp_36, fp_sky.data[2].z, fma(temp_34, fp_sky.data[2].x, temp_35 * fp_sky.data[2].y))))) * fp_c4.data[187].z, 0.109999999, fma(max(0.0, fma(temp_318, temp_312, fma(temp_315, fp_sky.data[3].w, fma(temp_314, fp_sky.data[3].z, fma(temp_311, fp_sky.data[3].x, temp_310 * fp_sky.data[3].y))) + temp_317)) * fp_c4.data[187].x, 0.300000012, max(0.0, fma(temp_318, fp_sky.data[6].y, fma(temp_315, fp_sky.data[4].w, fma(temp_314, fp_sky.data[4].z, fma(temp_311, fp_sky.data[4].x, temp_310 * fp_sky.data[4].y))) + (fp_sky.data[1].w + fma(temp_36, fp_sky.data[1].z, fma(temp_34, fp_sky.data[1].x, temp_35 * fp_sky.data[1].y))))) * fp_c4.data[187].y * 0.589999974)));
+1184 546
++}
++
+= f5d177d0c80a4e27 frag from b6e377d0c80a4e27
+: 040600000000000005030404060502060307011000000000
+0 54
++layout (binding = 7, std140) uniform _fp_sky
++{
++    precise vec4 data[7];
++} fp_sky;
+58 835
++    bool set_56 = 0.0 != fp_c4.data[156].y;
++    bool set_57 = 0.0 < fp_c4.data[156].y && 0.0 < fp_c4.data[207].z;
++    bool set_252 = 0.0 != fp_c4.data[207].z;
++    bool set_289 = 0.0 < fp_c5.data[0].y && 0.0 < fp_c5.data[0].z;
++    bool set_333 = 0.0 < fp_c5.data[0].y;
++    bool set_501 = 0.0 < fp_c5.data[0].w;
++    bool set_524 = !(1.0 > fp_c5.data[0].z);
++    bool set_711 = 0.0 < fp_c5.data[0].w;
++    bool set_732 = !(1.0 > fp_c5.data[0].z);
++    if (temp_24 == 1 && set_56 && !set_57 && !set_252 && set_289 && set_333 && !set_501 && set_524 && !set_711 && set_732 && (!(0.0 != fp_c3.data[1].y)))
++    {
+893 1
++    temp_26 = 1 | 1;
+896 1
+898 1
++    temp_31 = true ? temp_4.x : 0.0;
+900 4
+905 3
++    temp_40 = false ? temp_13.x : 0.0;
++    temp_41 = false ? temp_13.y : 0.0;
++    temp_42 = false ? temp_13.z : 0.0;
+911 10
++    if (!(!false))
++    {
++        temp_53 = !true;
+924 9
++        }
++    }
++    if (!true && !temp_54 || temp_53)
++    {
++        temp_53 = false;
+941 4
++        if (!false)
++        {
++            temp_58 = !true ? temp_10 : 1.0;
++            temp_59 = !true ? temp_11 : 1.0;
++            temp_60 = !true ? temp_12 : 1.0;
+950 10
++        temp_70 = !false;
+961 34
++    temp_85 = false ? temp_13.w : 0.0;
+998 11
++    if (!true)
+1010 48
++    if (!true)
+1059 9
++    if (!(!true))
+1069 2
++        temp_142 = temp_140;
++        if (true)
+1074 8
++        if (true)
+1083 5
++        if (!(0 != 2))
+1089 8
++        if (!(1 != 6))
+1098 6
++            temp_144 = temp_40 * temp_40 * (temp_143 * (max(0.0, fma(temp_156, fp_sky.data[6].x, fp_sky.data[0].w + fma((-(temp_34)), fp_sky.data[0].z, fma((-(temp_32)), fp_sky.data[0].x, temp_33 * (-(fp_sky.data[0].y)))) + fma(temp_155, fp_sky.data[3].w, fma(temp_154, fp_sky.data[3].z, fma(temp_153, fp_sky.data[3].x, temp_152 * fp_sky.data[3].y))))) * fp_c4.data[187].x));
++            temp_145 = temp_41 * temp_41 * (temp_143 * (max(0.0, fma(temp_156, fp_sky.data[6].y, fp_sky.data[1].w + fma((-(temp_34)), fp_sky.data[1].z, fma((-(temp_32)), fp_sky.data[1].x, temp_33 * (-(fp_sky.data[1].y)))) + fma(temp_155, fp_sky.data[4].w, fma(temp_154, fp_sky.data[4].z, fma(temp_153, fp_sky.data[4].x, temp_152 * fp_sky.data[4].y))))) * fp_c4.data[187].y));
++            temp_146 = temp_42 * temp_42 * (temp_143 * (max(0.0, fma(temp_156, fp_sky.data[6].z, fp_sky.data[2].w + fma((-(temp_34)), fp_sky.data[2].z, fma((-(temp_32)), fp_sky.data[2].x, temp_33 * (-(fp_sky.data[2].y)))) + fma(temp_155, fp_sky.data[5].w, fma(temp_154, fp_sky.data[5].z, fma(temp_153, fp_sky.data[5].x, temp_152 * fp_sky.data[5].y))))) * fp_c4.data[187].z));
+1107 9
++        if (!true)
+1117 71
++        temp_221 = temp_214 * temp_216;
++        temp_222 = temp_215 * temp_214;
++        temp_223 = fma(fp_sky.data[4].x, temp_222, fp_sky.data[4].y * temp_221);
++        temp_224 = temp_216 * temp_216;
++        temp_225 = temp_215 * temp_216;
++        temp_226 = fma(fp_sky.data[4].z, temp_224, temp_223);
++        temp_227 = fma(fp_sky.data[4].w, temp_225, temp_226);
+1196 8
++        temp_137 = int(floatBitsToUint(fp_sky.data[6].w));
++        if (!true)
+1206 5
++        if (!true)
+1212 7
++        if (!true)
+1220 4
++        if (!true)
+1225 4
++        if (!true)
+1230 4
++        temp_242 = fma(fma(temp_143, max(0.0, fma(fp_sky.data[6].x, temp_228, fp_sky.data[0].w + fma(fp_sky.data[0].z, temp_216, fma(fp_sky.data[0].x, temp_215, fp_sky.data[0].y * temp_214)) + fma(fp_sky.data[3].w, temp_225, fma(fp_sky.data[3].z, temp_224, fma(fp_sky.data[3].x, temp_222, fp_sky.data[3].y * temp_221))))) * fp_c4.data[187].x, temp_238 * fp_c3.data[0].x), temp_237, temp_157);
++        temp_243 = fma(fma(temp_143, max(0.0, fma(fp_sky.data[6].z, temp_228, fp_sky.data[2].w + fma(fp_sky.data[2].z, temp_216, fma(fp_sky.data[2].x, temp_215, fp_sky.data[2].y * temp_214)) + fma(fp_sky.data[5].w, temp_225, fma(fp_sky.data[5].z, temp_224, fma(fp_sky.data[5].x, temp_222, fp_sky.data[5].y * temp_221))))) * fp_c4.data[187].z, temp_238 * fp_c3.data[0].z), temp_241, temp_159);
+1236 1
++        temp_245 = fma(fma(temp_143, max(0.0, fma(fp_sky.data[6].y, temp_228, fp_sky.data[1].w + fma(fp_sky.data[1].z, temp_216, fma(fp_sky.data[1].x, temp_215, fp_sky.data[1].y * temp_214)) + temp_227)) * fp_c4.data[187].y, temp_238 * fp_c3.data[0].y), temp_239, temp_158) * fp_c4.data[135].y;
+1238 6
++        if (!(!false))
++        {
++            temp_249 = !true;
+1247 8
++        if ((!(!(1 != 5)) || temp_250) && !temp_249)
+1256 7
++            if (!false)
+1265 4
++            if (false)
+1270 5
++            if (!false)
+1276 25
++    if (!(!(1 >= 7)))
++    {
++        temp_275 = true;
+1305 10
++        if (!(!true) || temp_275)
+1316 14
+1331 3
++            if (!true)
+1335 8
++            if (!(!true))
+1344 3
++                temp_300 = fp_sky.data[0].w;
++                temp_301 = fp_sky.data[2].w;
++                temp_302 = fp_sky.data[6].x;
++                temp_303 = fp_sky.data[6].z;
++                temp_304 = temp_33 * temp_33;
++                temp_305 = temp_300 + fma(temp_34, fp_sky.data[0].z, fma(temp_32, fp_sky.data[0].x, temp_33 * fp_sky.data[0].y));
+1353 4
++                temp_292 = fp_sky.data[6].w;
++                temp_51 = temp_303;
++                temp_268 = floatBitsToInt(temp_301);
++                temp_297 = fma(temp_266, fp_c4.data[135].z, sqrt(temp_306 + fma(temp_32, temp_32, temp_304)) * fma(max(0.0, fma(temp_308, temp_303, fma(temp_307, fp_sky.data[5].w, fma(temp_306, fp_sky.data[5].z, fma(temp_299, fp_sky.data[5].x, temp_298 * fp_sky.data[5].y))) + (temp_301 + fma(temp_34, fp_sky.data[2].z, fma(temp_32, fp_sky.data[2].x, temp_33 * fp_sky.data[2].y))))) * fp_c4.data[187].z, 0.109999999, fma(max(0.0, fma(temp_308, temp_302, fma(temp_307, fp_sky.data[3].w, fma(temp_306, fp_sky.data[3].z, fma(temp_299, fp_sky.data[3].x, temp_298 * fp_sky.data[3].y))) + temp_305)) * fp_c4.data[187].x, 0.300000012, max(0.0, fma(temp_308, fp_sky.data[6].y, fma(temp_307, fp_sky.data[4].w, fma(temp_306, fp_sky.data[4].z, fma(temp_299, fp_sky.data[4].x, temp_298 * fp_sky.data[4].y))) + (fp_sky.data[1].w + fma(temp_34, fp_sky.data[1].z, fma(temp_32, fp_sky.data[1].x, temp_33 * fp_sky.data[1].y))))) * fp_c4.data[187].y * 0.589999974)));
+1361 20
++            if (true)
+1382 6
++            if (!true)
+1389 4
++            if (true)
+1394 5
++            if (!true)
+1400 4
+1405 25
++            if (true)
+1431 5
++            if (!true)
+1437 6
++            if (true)
+1444 5
++            if (!true)
+1450 194
++            if (!true)
+1645 16
++            if (!true)
+1662 7
++            if (!true)
+1670 7
++            if (!true)
+1678 8
++            if (!true)
+1687 4
++            if (!true)
+1692 6
++            if (!(!true))
++            {
+1701 1
++                if (false)
+1703 8
++                if (false)
+1712 15
++                if (false)
+1728 9
++                if (!true)
+1739 5
++                if (false)
+1745 5
++                if (false)
+1751 4
++                if (false)
+1756 4
++                if (false)
+1761 6
++                if (false)
+1768 6
++                if (false)
+1775 11
++                if (false)
+1787 10
++                if (!true)
+1798 5
++                if (false)
+1804 5
++                if (!true)
+1810 28
++            if (true)
+1839 6
++            if (true)
+1846 10
++            if (true)
+1857 8
++            if (true)
+1866 11
++            if (!true)
+1878 201
++                if (!true)
++                {
+2081 10
++                if (!(!true))
++                {
+2094 16
++                    if (false)
++                    {
+2112 8
++                    if (!true)
++                    {
+2123 5
++                    if (false)
++                    {
+2130 4
++                    if (false)
++                    {
+2136 3
++                    if (false)
++                    {
+2141 5
++                    if (false)
++                    {
+2148 11
++                    if (false)
++                    {
+2161 3
++                    if (false)
++                    {
+2166 8
++                    if (!false)
++                    {
+2176 4
++                    if (false)
++                    {
+2182 7
++                    if (!true)
++                    {
+2191 51
++    else
++    {
+893 211
++            temp_144 = temp_40 * temp_40 * (temp_143 * (max(0.0, fma(temp_156, fp_sky.data[6].x, fp_sky.data[0].w + fma((-(temp_34)), fp_sky.data[0].z, fma((-(temp_32)), fp_sky.data[0].x, temp_33 * (-(fp_sky.data[0].y)))) + fma(temp_155, fp_sky.data[3].w, fma(temp_154, fp_sky.data[3].z, fma(temp_153, fp_sky.data[3].x, temp_152 * fp_sky.data[3].y))))) * fp_c4.data[187].x));
++            temp_145 = temp_41 * temp_41 * (temp_143 * (max(0.0, fma(temp_156, fp_sky.data[6].y, fp_sky.data[1].w + fma((-(temp_34)), fp_sky.data[1].z, fma((-(temp_32)), fp_sky.data[1].x, temp_33 * (-(fp_sky.data[1].y)))) + fma(temp_155, fp_sky.data[4].w, fma(temp_154, fp_sky.data[4].z, fma(temp_153, fp_sky.data[4].x, temp_152 * fp_sky.data[4].y))))) * fp_c4.data[187].y));
++            temp_146 = temp_42 * temp_42 * (temp_143 * (max(0.0, fma(temp_156, fp_sky.data[6].z, fp_sky.data[2].w + fma((-(temp_34)), fp_sky.data[2].z, fma((-(temp_32)), fp_sky.data[2].x, temp_33 * (-(fp_sky.data[2].y)))) + fma(temp_155, fp_sky.data[5].w, fma(temp_154, fp_sky.data[5].z, fma(temp_153, fp_sky.data[5].x, temp_152 * fp_sky.data[5].y))))) * fp_c4.data[187].z));
+1107 84
++        temp_223 = fma(fp_sky.data[4].x, temp_222, fp_sky.data[4].y * temp_221);
++        temp_224 = temp_216 * temp_216;
++        temp_225 = temp_215 * temp_216;
++        temp_226 = fma(fp_sky.data[4].z, temp_224, temp_223);
++        temp_227 = fma(fp_sky.data[4].w, temp_225, temp_226);
+1196 8
++        temp_137 = int(floatBitsToUint(fp_sky.data[6].w));
+1205 29
++        temp_242 = fma(fma(temp_143, max(0.0, fma(fp_sky.data[6].x, temp_228, fp_sky.data[0].w + fma(fp_sky.data[0].z, temp_216, fma(fp_sky.data[0].x, temp_215, fp_sky.data[0].y * temp_214)) + fma(fp_sky.data[3].w, temp_225, fma(fp_sky.data[3].z, temp_224, fma(fp_sky.data[3].x, temp_222, fp_sky.data[3].y * temp_221))))) * fp_c4.data[187].x, temp_238 * fp_c3.data[0].x), temp_237, temp_157);
++        temp_243 = fma(fma(temp_143, max(0.0, fma(fp_sky.data[6].z, temp_228, fp_sky.data[2].w + fma(fp_sky.data[2].z, temp_216, fma(fp_sky.data[2].x, temp_215, fp_sky.data[2].y * temp_214)) + fma(fp_sky.data[5].w, temp_225, fma(fp_sky.data[5].z, temp_224, fma(fp_sky.data[5].x, temp_222, fp_sky.data[5].y * temp_221))))) * fp_c4.data[187].z, temp_238 * fp_c3.data[0].z), temp_241, temp_159);
+1236 1
++        temp_245 = fma(fma(temp_143, max(0.0, fma(fp_sky.data[6].y, temp_228, fp_sky.data[1].w + fma(fp_sky.data[1].z, temp_216, fma(fp_sky.data[1].x, temp_215, fp_sky.data[1].y * temp_214)) + temp_227)) * fp_c4.data[187].y, temp_238 * fp_c3.data[0].y), temp_239, temp_158) * fp_c4.data[135].y;
+1238 109
++                temp_300 = fp_sky.data[0].w;
++                temp_301 = fp_sky.data[2].w;
++                temp_302 = fp_sky.data[6].x;
++                temp_303 = fp_sky.data[6].z;
++                temp_304 = temp_33 * temp_33;
++                temp_305 = temp_300 + fma(temp_34, fp_sky.data[0].z, fma(temp_32, fp_sky.data[0].x, temp_33 * fp_sky.data[0].y));
+1353 4
++                temp_292 = fp_sky.data[6].w;
++                temp_51 = temp_303;
++                temp_268 = floatBitsToInt(temp_301);
++                temp_297 = fma(temp_266, fp_c4.data[135].z, sqrt(temp_306 + fma(temp_32, temp_32, temp_304)) * fma(max(0.0, fma(temp_308, temp_303, fma(temp_307, fp_sky.data[5].w, fma(temp_306, fp_sky.data[5].z, fma(temp_299, fp_sky.data[5].x, temp_298 * fp_sky.data[5].y))) + (temp_301 + fma(temp_34, fp_sky.data[2].z, fma(temp_32, fp_sky.data[2].x, temp_33 * fp_sky.data[2].y))))) * fp_c4.data[187].z, 0.109999999, fma(max(0.0, fma(temp_308, temp_302, fma(temp_307, fp_sky.data[3].w, fma(temp_306, fp_sky.data[3].z, fma(temp_299, fp_sky.data[3].x, temp_298 * fp_sky.data[3].y))) + temp_305)) * fp_c4.data[187].x, 0.300000012, max(0.0, fma(temp_308, fp_sky.data[6].y, fma(temp_307, fp_sky.data[4].w, fma(temp_306, fp_sky.data[4].z, fma(temp_299, fp_sky.data[4].x, temp_298 * fp_sky.data[4].y))) + (fp_sky.data[1].w + fma(temp_34, fp_sky.data[1].z, fma(temp_32, fp_sky.data[1].x, temp_33 * fp_sky.data[1].y))))) * fp_c4.data[187].y * 0.589999974)));
+1361 881
++}
++
+= f5d20dcc3f28ac22 frag from 782c0dcc3f28ac22 registers 64
+: 0402000000000d00020303040080e00000000180d00000000281000150000381000140000481000130000581000180000681000160000781000170000881000190000981a00010010a81b00020010b81c00030010c812000f000000000000000
+0 2240
++    bool set_74 = 0.0 != fp_c3.data[156].y;
++    bool set_75 = 0.0 < fp_c3.data[156].y && 0.0 < fp_c3.data[207].z;
++    bool set_112 = !(0.0 > fp_c4.data[1].z);
++    bool set_166 = 0 != floatBitsToInt(fp_c4.data[2].y);
++    bool set_287 = fp_c4.data[8].x > 0.0350000001;
++    bool set_528 = 0 != floatBitsToInt(fp_c4.data[2].y);
++    bool set_665 = fp_c4.data[8].x > 0.0350000001;
++    bool set_2120 = 0.0 != fp_c3.data[207].z;
++    bool set_2132 = 0.0 != fp_c3.data[207].z;
++    if (temp_24 == 1 && set_74 && !set_75 && set_112 && !set_166 && !set_287 && !set_528 && !set_665 && !set_2120 && !set_2132 && !(floatBitsToUint(fp_c4.data[2].y) < 2u && !(1 != 7)))
++    {
+2240 1
++    temp_26 = 1 | 1;
+2242 2
+2245 1
+2247 4
+2252 5
++    temp_42 = true ? temp_6 : 0.0;
+2259 4
++    temp_48 = false ? temp_16.y : 0.0;
++    temp_49 = false ? temp_16.z : 0.0;
++    temp_50 = false ? temp_16.w : 0.0;
++    temp_51 = false ? temp_17 : 0.0;
+2267 19
++    if (!(!false))
++    {
++        temp_71 = !true;
+2289 9
++        }
++    }
++    if (!true && !temp_72 || temp_71)
++    {
++        temp_71 = false;
++        if (!false)
++        {
++            temp_52 = !true ? temp_13 : 1.0;
++            temp_53 = !true ? temp_14 : 1.0;
++            temp_54 = !true ? temp_15 : 1.0;
+2311 7
++        temp_81 = !false;
+2319 34
++    temp_95 = 1 != 0 && (floatBitsToInt(texelFetch(fp_t_cb16_38, ivec2(int(temp_30), int(temp_37)), 0).x) & floatBitsToInt(fp_c4.data[2].z)) != 0;
+2354 25
+2380 27
++        if (!(1 != 12))
+2408 35
++                if (!false)
+2445 11
++                if (!(!false))
+2457 2
++                    temp_170 = floatBitsToInt(fp_c4.data[2].y) != 1 && 0.0 < abs(fp_c4.data[1].z) ? floatBitsToInt((true ? temp_44 * fp_c3.data[37].y : 1.0) * abs(fp_c4.data[1].z)) : 0;
+2460 6
++                temp_177 = true ? temp_174 : 0x3F000000;
+2467 174
++                        temp_266 = temp_265 > 0.0 && (temp_26 == 3 || !true);
+2642 44
+2687 5
++                    if (!false)
+2693 14
++                    if (!(!false))
+2708 320
+3029 2
++                if (!false)
+3032 11
++                if (!(!false))
++                {
++                    temp_537 = (true ? temp_529 : 1.0) * abs(fp_c4.data[1].z);
+3046 23
++                if (false)
+3070 4
++                temp_554 = true ? intBitsToFloat(temp_553) : 0.5;
+3075 197
++                        temp_652 = 1 != 5 && 1 != 9 && 1 != 7 && temp_651 > 0.0 && (1 == 9 || uint(1 + -5) < 3u || !true);
+3273 36
+3310 5
++                    if (!false)
++                    {
+3317 16
++                    if (!(!false))
++                    {
+3335 60
+3396 58
++                        temp_781 = false;
+3455 43
++                        if (!(!false))
++                        {
++                            if (!(!false))
++                            {
++                                temp_797 = false;
++                                if (!(!false))
++                                {
++                                    temp_799 = !false;
+3508 247
++                            else if (!(!(1 >= 7)))
++                            {
++                                if (!(!(1 >= 8)))
++                                {
+3759 456
++                                }
++                            }
++                            if (!(!false) && !temp_800 && !temp_799)
++                            {
++                                if (!(!(1 >= 4)))
++                                {
++                                    if (!(!(1 >= 5)))
++                                    {
+4224 860
++                                    }
++                                }
++                                if (!false || temp_800 || temp_799)
++                                {
+4211 4
++                                        }
++                                    }
++                                    if ((!(!false) || temp_800) && !temp_799)
++                                    {
+5098 402
++                    if (!(!false))
++                    {
++                        temp_2117 = !true;
+5503 9
++                        }
++                    }
++                    if (!true && !temp_2118 || temp_2117)
++                    {
++                        temp_2117 = false;
++                        if (false)
++                        {
+5521 4
++                        temp_2123 = false;
+5526 17
++                    if (!(!false))
++                    {
++                        temp_2129 = !true;
+5546 9
++                        }
++                        if (!true || temp_2129)
++                        {
++                            temp_2129 = false;
++                            if (!false)
++                            {
+5563 38
++    else
++    {
+2240 3361
++}
++
+= f5d2127d92916a04 frag from 2b4a127d92916a04 registers 56
+: 0402000000000b00020303040080c00000000180b00000000281e00050000381e00040000481e00030000581e00080000681e00060000781e00070000881e00090000981a000f0000a812000d0000000
+0 1807
++    bool set_80 = 0.0 != fp_c3.data[156].y;
++    bool set_81 = 0.0 < fp_c3.data[156].y && 0.0 < fp_c3.data[207].z;
++    bool set_125 = !(0.0 > fp_c4.data[1].z);
++    bool set_180 = 0 != floatBitsToInt(fp_c4.data[2].y);
++    bool set_298 = 0.0 < fp_c4.data[7].w;
++    bool set_329 = 0.0 < fp_c4.data[6].w;
++    bool set_487 = 0 != floatBitsToInt(fp_c4.data[2].y);
++    bool set_615 = 0.0 < fp_c4.data[7].w;
++    bool set_649 = 0.0 < fp_c4.data[6].w;
++    bool set_1686 = 0.0 != fp_c3.data[207].z;
++    bool set_1698 = 0.0 != fp_c3.data[207].z;
++    if (temp_27 == 1 && set_80 && !set_81 && set_125 && set_180 && !set_298 && !set_329 && set_487 && !set_615 && !set_649 && !set_1686 && !set_1698 && !(floatBitsToUint(fp_c4.data[2].y) < 2u && !(1 != 7)))
++    {
+1807 1
++    temp_29 = 1 | 1;
+1810 2
+1813 7
+1821 2
++    temp_44 = true ? temp_6 : 0.0;
+1825 3
++    temp_49 = false ? temp_18 : 0.0;
++    temp_50 = false ? temp_19 : 0.0;
++    temp_51 = false ? temp_20 : 0.0;
++    temp_52 = false ? temp_17 : 0.0;
+1832 24
++    if (!(!false))
++    {
++        temp_77 = !true;
+1859 9
++        }
++    }
++    if (!true && !temp_78 || temp_77)
++    {
++        temp_77 = false;
++        temp_82 = intBitsToFloat(undef);
++        if (!false)
++        {
++            temp_82 = !true ? temp_13 : 1.0;
++            temp_53 = !true ? temp_14 : 1.0;
++            temp_54 = !true ? temp_15 : 1.0;
+1882 10
++        temp_90 = !false;
+1893 32
++    temp_102 = 1 != 0 && (floatBitsToInt(texelFetch(fp_t_cb16_30, ivec2(int(temp_21), int(temp_43)), 0).x) & floatBitsToInt(fp_c4.data[2].z)) != 0;
+1926 31
+1958 1
+1960 20
++        temp_148 = (true ? -1 : 0);
+1981 7
++        if (!true)
+1989 33
++                if (!true)
+2024 8
++                if (!(!true))
+2033 2
++                    temp_183 = floatBitsToInt(fp_c4.data[2].y) != 1 && 0.0 < abs(fp_c4.data[1].z) ? floatBitsToInt((true ? temp_31 * fp_c3.data[37].y : 1.0) * abs(fp_c4.data[1].z)) : 0;
+2036 6
++                temp_189 = true ? intBitsToFloat(temp_186) : 0.5;
+2043 176
++                        temp_280 = temp_279 > 0.0 && (temp_29 == 3 || !true);
+2220 40
+2261 12
++                    if (!false)
+2274 29
+2304 3
++                    if (!false)
+2308 5
++                    if (!false)
+2314 6
++                    if (!(!false))
+2321 46
++                    if (!(!false))
+2368 255
+2624 1
++                if (!true)
+2626 8
++                if (!(!true))
++                {
++                    temp_493 = (true ? temp_488 : 1.0) * abs(fp_c4.data[1].z);
+2637 15
++                if (false)
+2653 4
++                temp_504 = true ? temp_503 : 0x3F000000;
+2658 197
++                        temp_602 = 1 != 5 && 1 != 9 && 1 != 7 && temp_601 > 0.0 && (1 == 9 || uint(1 + -5) < 3u || !true);
+2856 36
+2893 12
++                    if (!false)
++                    {
+2907 33
+2941 6
++                    if (!false)
++                    {
+2949 7
++                    if (!false)
++                    {
+2958 4
++                    if (!(!false))
++                    {
+2964 49
++                    if (!false)
++                    {
+3015 4
++                    if (!(!false))
++                    {
+3021 44
++                    if (!(!(1 >= 6)))
++                    {
++                        if (!(!false))
++                        {
++                            if (!(!false))
++                            {
++                                temp_722 = !false;
+3074 218
++                        else if (!(!(1 >= 7)))
++                        {
++                            if (!(!(1 >= 8)))
++                            {
+3296 484
++                            }
++                        }
++                        if (!(!false) && !temp_723 && !temp_722)
++                        {
++                            if (!(!(1 >= 4)))
++                            {
++                                if (!(!(1 >= 5)))
++                                {
+3789 906
++                                }
++                            }
++                            if (!false || temp_723 || temp_722)
++                            {
+3776 4
++                                    }
++                                }
++                                if ((!(!false) || temp_723) && !temp_722)
++                                {
+4709 411
++                    if (!(!false))
++                    {
++                        temp_1683 = !true;
+5123 9
++                        }
++                    }
++                    if (!true && !temp_1684 || temp_1683)
++                    {
++                        temp_1683 = false;
++                        if (false)
++                        {
+5141 4
++                        temp_1689 = false;
+5146 17
++                    if (!(!false))
++                    {
++                        temp_1695 = !true;
+5166 9
++                        }
++                        if (!true || temp_1695)
++                        {
++                            temp_1695 = false;
++                            if (!false)
++                            {
+5183 38
++    else
++    {
+1807 3414
++}
++
+= f5d269d61415829c frag from 48a869d61415829c registers 64
+: 0402000000000c00020303040080d00000000181f00050000281f00040000381f00030000481f00080000581f00060000681f00070000781f00090000881a00000010981b00010010a81c00020010b812000e00000000000
+0 2241
++    bool set_71 = 0.0 != fp_c3.data[156].y;
++    bool set_72 = 0.0 < fp_c3.data[156].y && 0.0 < fp_c3.data[207].z;
++    bool set_115 = !(0.0 > fp_c4.data[1].z);
++    bool set_290 = fp_c4.data[8].x > 0.0350000001;
++    bool set_668 = fp_c4.data[8].x > 0.0350000001;
++    bool set_2123 = 0.0 != fp_c3.data[207].z;
++    bool set_2135 = 0.0 != fp_c3.data[207].z;
++    if (temp_23 == 1 && set_71 && !set_72 && set_115 && !set_290 && !set_668 && !set_2123 && !set_2135 && !(floatBitsToUint(fp_c4.data[2].y) < 2u && !(1 != 7)))
++    {
+2241 2
++    temp_26 = 1 | 1;
+2246 3
+2250 3
++    temp_36 = true ? temp_6 : 0.0;
+2254 3
+2258 4
++    temp_45 = false ? temp_16.y : 0.0;
++    temp_46 = false ? temp_16.z : 0.0;
++    temp_47 = false ? temp_16.w : 0.0;
++    temp_48 = false ? temp_17 : 0.0;
+2266 19
++    if (!(!false))
++    {
++        temp_68 = !true;
+2288 9
++        }
++    }
++    if (!true && !temp_69 || temp_68)
++    {
++        temp_68 = false;
++        if (!false)
++        {
++            temp_49 = !true ? temp_13 : 1.0;
++            temp_50 = !true ? temp_14 : 1.0;
++            temp_51 = !true ? temp_15 : 1.0;
+2310 7
++        temp_78 = !false;
+2318 40
+2359 4
++    if (!true)
+2364 14
++    if (!(!true))
+2379 7
+2387 27
++        if (!(1 != 12))
+2415 51
++                    temp_173 = floatBitsToInt(fp_c4.data[2].y) != 1 && 0.0 < abs(fp_c4.data[1].z) ? floatBitsToInt((true ? temp_29 * fp_c3.data[37].y : 1.0) * abs(fp_c4.data[1].z)) : 0;
+2467 6
++                temp_180 = true ? temp_177 : 0x3F000000;
+2474 174
++                        temp_269 = temp_268 > 0.0 && (temp_26 == 3 || !true);
+2649 44
+2694 5
++                    if (!false)
+2700 14
++                    if (!(!false))
+2715 337
++                    temp_540 = (true ? temp_532 : 1.0) * abs(fp_c4.data[1].z);
+3053 23
++                if (false)
+3077 4
++                temp_557 = true ? intBitsToFloat(temp_556) : 0.5;
+3082 197
++                        temp_655 = 1 != 5 && 1 != 9 && 1 != 7 && temp_654 > 0.0 && (1 == 9 || uint(1 + -5) < 3u || !true);
+3280 36
+3317 5
++                    if (!false)
++                    {
+3324 16
++                    if (!(!false))
++                    {
+3342 60
+3403 58
++                        temp_784 = false;
+3462 43
++                        if (!(!false))
++                        {
++                            if (!(!false))
++                            {
++                                temp_800 = false;
++                                if (!(!false))
++                                {
++                                    temp_802 = !false;
+3515 247
++                            else if (!(!(1 >= 7)))
++                            {
++                                if (!(!(1 >= 8)))
++                                {
+3766 456
++                                }
++                            }
++                            if (!(!false) && !temp_803 && !temp_802)
++                            {
++                                if (!(!(1 >= 4)))
++                                {
++                                    if (!(!(1 >= 5)))
++                                    {
+4231 860
++                                    }
++                                }
++                                if (!false || temp_803 || temp_802)
++                                {
+4218 4
++                                        }
++                                    }
++                                    if ((!(!false) || temp_803) && !temp_802)
++                                    {
+5105 402
++                    if (!(!false))
++                    {
++                        temp_2120 = !true;
+5510 9
++                        }
++                    }
++                    if (!true && !temp_2121 || temp_2120)
++                    {
++                        temp_2120 = false;
++                        if (false)
++                        {
+5528 4
++                        temp_2126 = false;
+5533 17
++                    if (!(!false))
++                    {
++                        temp_2132 = !true;
+5553 9
++                        }
++                        if (!true || temp_2132)
++                        {
++                            temp_2132 = false;
++                            if (!false)
++                            {
+5570 38
++    else
++    {
+2241 3367
++}
++
+= f5d289ca6055f8c3 frag from 1d0189ca6055f8c3 registers 56
+: 0402000000000b00020303040080c00000000180b00000000281e00050000381e00040000481e00030000581e00080000681e00060000781e00070000881e00090000981a000f0000a812000d0000000
+0 1781
++    bool set_74 = 0.0 != fp_c3.data[156].y;
++    bool set_75 = 0.0 < fp_c3.data[156].y && 0.0 < fp_c3.data[207].z;
++    bool set_118 = 1 != 12;
++    bool set_119 = 0 != floatBitsToInt(fp_c4.data[2].y);
++    bool set_120 = set_119 && set_118;
++    bool set_144 = !(0.0 > fp_c4.data[1].z);
++    bool set_170 = 0 != floatBitsToInt(fp_c4.data[2].y);
++    bool set_294 = 0.0 < fp_c4.data[7].w;
++    bool set_322 = 0.0 < fp_c4.data[6].w;
++    bool set_594 = 0.0 < fp_c4.data[7].w;
++    bool set_627 = 0.0 < fp_c4.data[6].w;
++    bool set_1660 = 0.0 != fp_c3.data[207].z;
++    bool set_1672 = 0.0 != fp_c3.data[207].z;
++    if (temp_26 == 1 && set_74 && !set_75 && set_119 && set_120 && set_144 && set_170 && !set_294 && set_322 && !set_594 && set_627 && !set_1660 && !set_1672 && !(floatBitsToUint(fp_c4.data[2].y) < 2u && !(1 != 7)))
++    {
+1781 1
+1783 6
++    temp_35 = 1 | 1;
+1790 1
++    temp_38 = temp_20 * temp_25;
++    temp_40 = true ? temp_3 : 0.0;
+1795 6
+1802 1
++    temp_49 = false ? temp_15 : 0.0;
++    temp_50 = false ? temp_16 : 0.0;
++    temp_51 = false ? temp_13.w : 0.0;
++    temp_52 = false ? temp_14 : 0.0;
+1807 18
++    if (!(!false))
++    {
++        temp_71 = !true;
+1828 9
++        }
++    }
++    if (!true && !temp_72 || temp_71)
++    {
++        temp_71 = false;
++        temp_76 = intBitsToFloat(undef);
++        temp_77 = intBitsToFloat(undef);
++        if (!false)
++        {
++            temp_76 = !true ? temp_10 : 1.0;
++            temp_77 = !true ? temp_11 : 1.0;
++            temp_53 = !true ? temp_12 : 1.0;
+1852 10
++        temp_86 = !false;
+1863 34
++    temp_99 = 1 != 0 && (floatBitsToInt(temp_98) & floatBitsToInt(fp_c4.data[2].z)) != 0;
+1898 27
+1928 5
++        if (!true)
+1934 15
++        if (true)
+1950 15
+1966 14
++        if (!true)
+1981 4
++        if (!true)
+1986 5
++        if (!true)
+1992 5
++        if (!true)
+1998 5
++        if (true)
+2004 4
++        if (true)
+2009 4
++        if (true)
+2014 4
++        if (true)
+2019 4
++        if (!true)
++        {
+2026 3
++            if (!true)
+2030 8
++            if (!(!true))
+2039 5
++                temp_176 = floatBitsToInt(fp_c4.data[2].y) != 1 && 0.0 < abs(fp_c4.data[1].z) ? floatBitsToInt((true ? temp_29 * fp_c3.data[37].y : 1.0) * abs(fp_c4.data[1].z)) : 0;
+2045 8
++            temp_186 = true ? temp_182 : 0x3F000000;
+2054 171
++                    temp_274 = temp_273 > 0.0 && (temp_35 == 3 || !true);
+2226 40
+2267 12
++                if (!false)
+2280 25
++                temp_323 = temp_320;
++                temp_324 = temp_319;
++                if (!false)
+2309 5
++                if (!true)
+2315 5
++                if (!(!true))
+2321 49
++                if (!(!false))
+2371 228
++            if (!true)
+2600 5
++            if (!true)
+2606 8
++            if (!(!true))
+2615 7
++                temp_467 = floatBitsToInt(fp_c4.data[2].y) != 1 && 0.0 < abs(fp_c4.data[1].z) ? floatBitsToInt((true ? temp_461 : 1.0) * abs(fp_c4.data[1].z)) : 0;
+2623 12
++            if (false)
+2636 4
++            temp_484 = true ? temp_483 : 0x3F000000;
+2641 173
++                    temp_572 = 1 != 5 && 1 != 9 && 1 != 7 && temp_571 > 0.0 && (1 == 9 || uint(1 + -5) < 3u || !true);
+2815 38
+2854 12
++                if (!false)
++                {
+2868 32
+2901 7
++                if (!false)
++                {
+2910 4
++                if (!true)
++                {
+2916 4
++                if (!(!true))
++                {
+2922 50
++                if (!false)
++                {
+2974 4
++                if (!(!false))
++                {
+2980 33
++                temp_684 = true ? temp_3 : 0.0;
+3014 25
++                if (!(!(1 >= 6)))
++                {
++                    if (!(!false))
++                    {
++                        if (!(!false))
++                        {
++                            temp_712 = !false;
+3048 215
++                    else if (!(!(1 >= 7)))
++                    {
++                        if (!(!(1 >= 8)))
++                        {
+3267 477
++                        }
++                    }
++                    if (!(!false) && !temp_713 && !temp_712)
++                    {
++                        if (!(!(1 >= 4)))
++                        {
++                            if (!(!(1 >= 5)))
++                            {
+3753 902
++                            }
++                        }
++                        if (!false || temp_713 || temp_712)
++                        {
+3740 4
++                                }
++                            }
++                            if ((!(!false) || temp_713) && !temp_712)
++                            {
+4669 412
++                if (!(!false))
++                {
++                    temp_1657 = !true;
+5084 9
++                    }
++                }
++                if (!true && !temp_1658 || temp_1657)
++                {
++                    temp_1657 = false;
++                    if (false)
++                    {
+5102 4
++                    temp_1663 = false;
+5107 17
++                if (!(!false))
++                {
++                    temp_1669 = !true;
+5127 9
++                    }
++                    if (!true || temp_1669)
++                    {
++                        temp_1669 = false;
++                        if (!false)
++                        {
+5144 37
++    else
++    {
+1781 3400
++}
++
+= f5d2f1b0b0518298 frag from 4ebcf1b0b0518298 registers 56
+: 0402000000000a00020303040080b00000000181d00050000281d00040000381d00030000481d00080000581d00060000681d00070000781d00090000881a000e00009812000c000
+0 1812
++    bool set_80 = 0.0 != fp_c3.data[156].y;
++    bool set_81 = 0.0 < fp_c3.data[156].y && 0.0 < fp_c3.data[207].z;
++    bool set_132 = !(0.0 > fp_c4.data[1].z);
++    bool set_187 = 0 != floatBitsToInt(fp_c4.data[2].y);
++    bool set_305 = 0.0 < fp_c4.data[7].w;
++    bool set_336 = 0.0 < fp_c4.data[6].w;
++    bool set_494 = 0 != floatBitsToInt(fp_c4.data[2].y);
++    bool set_622 = 0.0 < fp_c4.data[7].w;
++    bool set_656 = 0.0 < fp_c4.data[6].w;
++    bool set_1693 = 0.0 != fp_c3.data[207].z;
++    bool set_1705 = 0.0 != fp_c3.data[207].z;
++    if (temp_26 == 1 && set_80 && !set_81 && set_132 && set_187 && !set_305 && !set_336 && set_494 && !set_622 && !set_656 && !set_1693 && !set_1705 && !(floatBitsToUint(fp_c4.data[2].y) < 2u && !(1 != 7)))
++    {
+1812 2
++    temp_29 = 1 | 1;
+1817 2
+1820 7
++    temp_42 = true ? temp_6 : 0.0;
++    temp_43 = temp_14 + (-(temp_23));
+1830 3
++    temp_48 = false ? temp_18 : 0.0;
++    temp_49 = false ? temp_19 : 0.0;
++    temp_50 = false ? temp_20 : 0.0;
++    temp_51 = false ? temp_17 : 0.0;
+1837 25
++    if (!(!false))
++    {
++        temp_77 = !true;
+1865 9
++        }
++    }
++    if (!true && !temp_78 || temp_77)
++    {
++        temp_77 = false;
++        if (!false)
++        {
++            temp_52 = !true ? temp_13 : 1.0;
++            temp_53 = !true ? temp_14 : 1.0;
++            temp_54 = !true ? temp_15 : 1.0;
+1887 13
++        temp_91 = !false;
+1901 39
+1941 11
++    if (!true)
+1953 14
++    if (!(!true))
+1968 6
+1975 1
+1977 20
++        temp_155 = (true ? -1 : 0);
+1998 7
++        if (!true)
+2006 33
++                if (!true)
+2041 8
++                if (!(!true))
+2050 2
++                    temp_190 = floatBitsToInt(fp_c4.data[2].y) != 1 && 0.0 < abs(fp_c4.data[1].z) ? floatBitsToInt((true ? temp_32 * fp_c3.data[37].y : 1.0) * abs(fp_c4.data[1].z)) : 0;
+2053 6
++                temp_196 = true ? intBitsToFloat(temp_193) : 0.5;
+2060 176
++                        temp_287 = temp_286 > 0.0 && (temp_29 == 3 || !true);
+2237 40
+2278 12
++                    if (!false)
+2291 29
+2321 3
++                    if (!false)
+2325 5
++                    if (!false)
+2331 6
++                    if (!(!false))
+2338 46
++                    if (!(!false))
+2385 255
+2641 1
++                if (!true)
+2643 8
++                if (!(!true))
++                {
++                    temp_500 = (true ? temp_495 : 1.0) * abs(fp_c4.data[1].z);
+2654 15
++                if (false)
+2670 4
++                temp_511 = true ? temp_510 : 0x3F000000;
+2675 197
++                        temp_609 = 1 != 5 && 1 != 9 && 1 != 7 && temp_608 > 0.0 && (1 == 9 || uint(1 + -5) < 3u || !true);
+2873 36
+2910 12
++                    if (!false)
++                    {
+2924 33
+2958 6
++                    if (!false)
++                    {
+2966 7
++                    if (!false)
++                    {
+2975 4
++                    if (!(!false))
++                    {
+2981 49
++                    if (!false)
++                    {
+3032 4
++                    if (!(!false))
++                    {
+3038 44
++                    if (!(!(1 >= 6)))
++                    {
++                        if (!(!false))
++                        {
++                            if (!(!false))
++                            {
++                                temp_729 = !false;
+3091 218
++                        else if (!(!(1 >= 7)))
++                        {
++                            if (!(!(1 >= 8)))
++                            {
+3313 484
++                            }
++                        }
++                        if (!(!false) && !temp_730 && !temp_729)
++                        {
++                            if (!(!(1 >= 4)))
++                            {
++                                if (!(!(1 >= 5)))
++                                {
+3806 906
++                                }
++                            }
++                            if (!false || temp_730 || temp_729)
++                            {
+3793 4
++                                    }
++                                }
++                                if ((!(!false) || temp_730) && !temp_729)
++                                {
+4726 411
++                    if (!(!false))
++                    {
++                        temp_1690 = !true;
+5140 9
++                        }
++                    }
++                    if (!true && !temp_1691 || temp_1690)
++                    {
++                        temp_1690 = false;
++                        if (false)
++                        {
+5158 4
++                        temp_1696 = false;
+5163 17
++                    if (!(!false))
++                    {
++                        temp_1702 = !true;
+5183 9
++                        }
++                        if (!true || temp_1702)
++                        {
++                            temp_1702 = false;
++                            if (!false)
++                            {
+5200 38
++    else
++    {
+1812 3426
++}
++
+= f5d3127d92916a04 frag from 2b4a127d92916a04 registers 48
+: 0402000000000b00020303040080c00000000180b00000000281e00050000381e00040000481e00030000581e00080000681e00060000781e00070000881e00090000981a000f0000a812000d0000000
+0 1807
++    bool set_80 = 0.0 != fp_c3.data[156].y;
++    bool set_81 = 0.0 < fp_c3.data[156].y && 0.0 < fp_c3.data[207].z;
++    bool set_125 = !(0.0 > fp_c4.data[1].z);
++    bool set_180 = 0 != floatBitsToInt(fp_c4.data[2].y);
++    bool set_298 = 0.0 < fp_c4.data[7].w;
++    bool set_329 = 0.0 < fp_c4.data[6].w;
++    bool set_487 = 0 != floatBitsToInt(fp_c4.data[2].y);
++    bool set_615 = 0.0 < fp_c4.data[7].w;
++    bool set_649 = 0.0 < fp_c4.data[6].w;
++    bool set_1686 = 0.0 != fp_c3.data[207].z;
++    bool set_1698 = 0.0 != fp_c3.data[207].z;
++    if (temp_27 == 1 && set_80 && !set_81 && set_125 && set_180 && !set_298 && !set_329 && set_487 && !set_615 && !set_649 && !set_1686 && !set_1698 && !(floatBitsToUint(fp_c4.data[2].y) < 2u && !(1 != 7)))
++    {
+1807 1
++    temp_29 = 1 | 1;
+1810 2
+1813 7
+1821 2
++    temp_44 = true ? temp_6 : 0.0;
+1825 3
++    temp_49 = false ? temp_18 : 0.0;
++    temp_50 = false ? temp_19 : 0.0;
++    temp_51 = false ? temp_20 : 0.0;
++    temp_52 = false ? temp_17 : 0.0;
+1832 24
++    if (!(!false))
++    {
++        temp_77 = !true;
+1859 9
++        }
++    }
++    if (!true && !temp_78 || temp_77)
++    {
++        temp_77 = false;
++        temp_82 = intBitsToFloat(undef);
++        if (!false)
++        {
++            temp_82 = !true ? temp_13 : 1.0;
++            temp_53 = !true ? temp_14 : 1.0;
++            temp_54 = !true ? temp_15 : 1.0;
+1882 10
++        temp_90 = !false;
+1893 32
++    temp_102 = 1 != 0 && (floatBitsToInt(texelFetch(fp_t_cb16_30, ivec2(int(temp_21), int(temp_43)), 0).x) & floatBitsToInt(fp_c4.data[2].z)) != 0;
+1926 31
+1958 1
+1960 20
++        temp_148 = (true ? -1 : 0);
+1981 7
++        if (!true)
+1989 33
++                if (!true)
+2024 8
++                if (!(!true))
+2033 2
++                    temp_183 = floatBitsToInt(fp_c4.data[2].y) != 1 && 0.0 < abs(fp_c4.data[1].z) ? floatBitsToInt((true ? temp_31 * fp_c3.data[37].y : 1.0) * abs(fp_c4.data[1].z)) : 0;
+2036 6
++                temp_189 = true ? intBitsToFloat(temp_186) : 0.5;
+2043 176
++                        temp_280 = temp_279 > 0.0 && (temp_29 == 3 || !true);
+2220 40
+2261 12
++                    if (!false)
+2274 29
+2304 3
++                    if (!false)
+2308 5
++                    if (!false)
+2314 6
++                    if (!(!false))
+2321 46
++                    if (!(!false))
+2368 255
+2624 1
++                if (!true)
+2626 8
++                if (!(!true))
++                {
++                    temp_493 = (true ? temp_488 : 1.0) * abs(fp_c4.data[1].z);
+2637 15
++                if (false)
+2653 4
++                temp_504 = true ? temp_503 : 0x3F000000;
+2658 197
++                        temp_602 = 1 != 5 && 1 != 9 && 1 != 7 && temp_601 > 0.0 && (1 == 9 || uint(1 + -5) < 3u || !true);
+2856 36
+2893 12
++                    if (!false)
++                    {
+2907 33
+2941 6
++                    if (!false)
++                    {
+2949 7
++                    if (!false)
++                    {
+2958 4
++                    if (!(!false))
++                    {
+2964 49
++                    if (!false)
++                    {
+3015 4
++                    if (!(!false))
++                    {
+3021 44
++                    if (!(!(1 >= 6)))
++                    {
++                        if (!(!false))
++                        {
++                            if (!(!false))
++                            {
++                                temp_722 = !false;
+3074 218
++                        else if (!(!(1 >= 7)))
++                        {
++                            if (!(!(1 >= 8)))
++                            {
+3296 484
++                            }
++                        }
++                        if (!(!false) && !temp_723 && !temp_722)
++                        {
++                            if (!(!(1 >= 4)))
++                            {
++                                if (!(!(1 >= 5)))
++                                {
+3789 906
++                                }
++                            }
++                            if (!false || temp_723 || temp_722)
++                            {
+3776 4
++                                    }
++                                }
++                                if ((!(!false) || temp_723) && !temp_722)
++                                {
+4709 411
++                    if (!(!false))
++                    {
++                        temp_1683 = !true;
+5123 9
++                        }
++                    }
++                    if (!true && !temp_1684 || temp_1683)
++                    {
++                        temp_1683 = false;
++                        if (false)
++                        {
+5141 4
++                        temp_1689 = false;
+5146 17
++                    if (!(!false))
++                    {
++                        temp_1695 = !true;
+5166 9
++                        }
++                        if (!true || temp_1695)
++                        {
++                            temp_1695 = false;
++                            if (!false)
++                            {
+5183 38
++    else
++    {
+1807 3414
++}
++
+= f5d389ca6055f8c3 frag from 1d0189ca6055f8c3 registers 48
+: 0402000000000b00020303040080c00000000180b00000000281e00050000381e00040000481e00030000581e00080000681e00060000781e00070000881e00090000981a000f0000a812000d0000000
+0 1781
++    bool set_74 = 0.0 != fp_c3.data[156].y;
++    bool set_75 = 0.0 < fp_c3.data[156].y && 0.0 < fp_c3.data[207].z;
++    bool set_118 = 1 != 12;
++    bool set_119 = 0 != floatBitsToInt(fp_c4.data[2].y);
++    bool set_120 = set_119 && set_118;
++    bool set_144 = !(0.0 > fp_c4.data[1].z);
++    bool set_170 = 0 != floatBitsToInt(fp_c4.data[2].y);
++    bool set_294 = 0.0 < fp_c4.data[7].w;
++    bool set_322 = 0.0 < fp_c4.data[6].w;
++    bool set_594 = 0.0 < fp_c4.data[7].w;
++    bool set_627 = 0.0 < fp_c4.data[6].w;
++    bool set_1660 = 0.0 != fp_c3.data[207].z;
++    bool set_1672 = 0.0 != fp_c3.data[207].z;
++    if (temp_26 == 1 && set_74 && !set_75 && set_119 && set_120 && set_144 && set_170 && !set_294 && set_322 && !set_594 && set_627 && !set_1660 && !set_1672 && !(floatBitsToUint(fp_c4.data[2].y) < 2u && !(1 != 7)))
++    {
+1781 1
+1783 6
++    temp_35 = 1 | 1;
+1790 1
++    temp_38 = temp_20 * temp_25;
++    temp_40 = true ? temp_3 : 0.0;
+1795 6
+1802 1
++    temp_49 = false ? temp_15 : 0.0;
++    temp_50 = false ? temp_16 : 0.0;
++    temp_51 = false ? temp_13.w : 0.0;
++    temp_52 = false ? temp_14 : 0.0;
+1807 18
++    if (!(!false))
++    {
++        temp_71 = !true;
+1828 9
++        }
++    }
++    if (!true && !temp_72 || temp_71)
++    {
++        temp_71 = false;
++        temp_76 = intBitsToFloat(undef);
++        temp_77 = intBitsToFloat(undef);
++        if (!false)
++        {
++            temp_76 = !true ? temp_10 : 1.0;
++            temp_77 = !true ? temp_11 : 1.0;
++            temp_53 = !true ? temp_12 : 1.0;
+1852 10
++        temp_86 = !false;
+1863 34
++    temp_99 = 1 != 0 && (floatBitsToInt(temp_98) & floatBitsToInt(fp_c4.data[2].z)) != 0;
+1898 27
+1928 5
++        if (!true)
+1934 15
++        if (true)
+1950 15
+1966 14
++        if (!true)
+1981 4
++        if (!true)
+1986 5
++        if (!true)
+1992 5
++        if (!true)
+1998 5
++        if (true)
+2004 4
++        if (true)
+2009 4
++        if (true)
+2014 4
++        if (true)
+2019 4
++        if (!true)
++        {
+2026 3
++            if (!true)
+2030 8
++            if (!(!true))
+2039 5
++                temp_176 = floatBitsToInt(fp_c4.data[2].y) != 1 && 0.0 < abs(fp_c4.data[1].z) ? floatBitsToInt((true ? temp_29 * fp_c3.data[37].y : 1.0) * abs(fp_c4.data[1].z)) : 0;
+2045 8
++            temp_186 = true ? temp_182 : 0x3F000000;
+2054 171
++                    temp_274 = temp_273 > 0.0 && (temp_35 == 3 || !true);
+2226 40
+2267 12
++                if (!false)
+2280 25
++                temp_323 = temp_320;
++                temp_324 = temp_319;
++                if (!false)
+2309 5
++                if (!true)
+2315 5
++                if (!(!true))
+2321 49
++                if (!(!false))
+2371 228
++            if (!true)
+2600 5
++            if (!true)
+2606 8
++            if (!(!true))
+2615 7
++                temp_467 = floatBitsToInt(fp_c4.data[2].y) != 1 && 0.0 < abs(fp_c4.data[1].z) ? floatBitsToInt((true ? temp_461 : 1.0) * abs(fp_c4.data[1].z)) : 0;
+2623 12
++            if (false)
+2636 4
++            temp_484 = true ? temp_483 : 0x3F000000;
+2641 173
++                    temp_572 = 1 != 5 && 1 != 9 && 1 != 7 && temp_571 > 0.0 && (1 == 9 || uint(1 + -5) < 3u || !true);
+2815 38
+2854 12
++                if (!false)
++                {
+2868 32
+2901 7
++                if (!false)
++                {
+2910 4
++                if (!true)
++                {
+2916 4
++                if (!(!true))
++                {
+2922 50
++                if (!false)
++                {
+2974 4
++                if (!(!false))
++                {
+2980 33
++                temp_684 = true ? temp_3 : 0.0;
+3014 25
++                if (!(!(1 >= 6)))
++                {
++                    if (!(!false))
++                    {
++                        if (!(!false))
++                        {
++                            temp_712 = !false;
+3048 215
++                    else if (!(!(1 >= 7)))
++                    {
++                        if (!(!(1 >= 8)))
++                        {
+3267 477
++                        }
++                    }
++                    if (!(!false) && !temp_713 && !temp_712)
++                    {
++                        if (!(!(1 >= 4)))
++                        {
++                            if (!(!(1 >= 5)))
++                            {
+3753 902
++                            }
++                        }
++                        if (!false || temp_713 || temp_712)
++                        {
+3740 4
++                                }
++                            }
++                            if ((!(!false) || temp_713) && !temp_712)
++                            {
+4669 412
++                if (!(!false))
++                {
++                    temp_1657 = !true;
+5084 9
++                    }
++                }
++                if (!true && !temp_1658 || temp_1657)
++                {
++                    temp_1657 = false;
++                    if (false)
++                    {
+5102 4
++                    temp_1663 = false;
+5107 17
++                if (!(!false))
++                {
++                    temp_1669 = !true;
+5127 9
++                    }
++                    if (!true || temp_1669)
++                    {
++                        temp_1669 = false;
++                        if (!false)
++                        {
+5144 37
++    else
++    {
+1781 3400
++}
++
+= f5d3f1b0b0518298 frag from 4ebcf1b0b0518298 registers 48
+: 0402000000000a00020303040080b00000000181d00050000281d00040000381d00030000481d00080000581d00060000681d00070000781d00090000881a000e00009812000c000
+0 1812
++    bool set_80 = 0.0 != fp_c3.data[156].y;
++    bool set_81 = 0.0 < fp_c3.data[156].y && 0.0 < fp_c3.data[207].z;
++    bool set_132 = !(0.0 > fp_c4.data[1].z);
++    bool set_187 = 0 != floatBitsToInt(fp_c4.data[2].y);
++    bool set_305 = 0.0 < fp_c4.data[7].w;
++    bool set_336 = 0.0 < fp_c4.data[6].w;
++    bool set_494 = 0 != floatBitsToInt(fp_c4.data[2].y);
++    bool set_622 = 0.0 < fp_c4.data[7].w;
++    bool set_656 = 0.0 < fp_c4.data[6].w;
++    bool set_1693 = 0.0 != fp_c3.data[207].z;
++    bool set_1705 = 0.0 != fp_c3.data[207].z;
++    if (temp_26 == 1 && set_80 && !set_81 && set_132 && set_187 && !set_305 && !set_336 && set_494 && !set_622 && !set_656 && !set_1693 && !set_1705 && !(floatBitsToUint(fp_c4.data[2].y) < 2u && !(1 != 7)))
++    {
+1812 2
++    temp_29 = 1 | 1;
+1817 2
+1820 7
++    temp_42 = true ? temp_6 : 0.0;
++    temp_43 = temp_14 + (-(temp_23));
+1830 3
++    temp_48 = false ? temp_18 : 0.0;
++    temp_49 = false ? temp_19 : 0.0;
++    temp_50 = false ? temp_20 : 0.0;
++    temp_51 = false ? temp_17 : 0.0;
+1837 25
++    if (!(!false))
++    {
++        temp_77 = !true;
+1865 9
++        }
++    }
++    if (!true && !temp_78 || temp_77)
++    {
++        temp_77 = false;
++        if (!false)
++        {
++            temp_52 = !true ? temp_13 : 1.0;
++            temp_53 = !true ? temp_14 : 1.0;
++            temp_54 = !true ? temp_15 : 1.0;
+1887 13
++        temp_91 = !false;
+1901 39
+1941 11
++    if (!true)
+1953 14
++    if (!(!true))
+1968 6
+1975 1
+1977 20
++        temp_155 = (true ? -1 : 0);
+1998 7
++        if (!true)
+2006 33
++                if (!true)
+2041 8
++                if (!(!true))
+2050 2
++                    temp_190 = floatBitsToInt(fp_c4.data[2].y) != 1 && 0.0 < abs(fp_c4.data[1].z) ? floatBitsToInt((true ? temp_32 * fp_c3.data[37].y : 1.0) * abs(fp_c4.data[1].z)) : 0;
+2053 6
++                temp_196 = true ? intBitsToFloat(temp_193) : 0.5;
+2060 176
++                        temp_287 = temp_286 > 0.0 && (temp_29 == 3 || !true);
+2237 40
+2278 12
++                    if (!false)
+2291 29
+2321 3
++                    if (!false)
+2325 5
++                    if (!false)
+2331 6
++                    if (!(!false))
+2338 46
++                    if (!(!false))
+2385 255
+2641 1
++                if (!true)
+2643 8
++                if (!(!true))
++                {
++                    temp_500 = (true ? temp_495 : 1.0) * abs(fp_c4.data[1].z);
+2654 15
++                if (false)
+2670 4
++                temp_511 = true ? temp_510 : 0x3F000000;
+2675 197
++                        temp_609 = 1 != 5 && 1 != 9 && 1 != 7 && temp_608 > 0.0 && (1 == 9 || uint(1 + -5) < 3u || !true);
+2873 36
+2910 12
++                    if (!false)
++                    {
+2924 33
+2958 6
++                    if (!false)
++                    {
+2966 7
++                    if (!false)
++                    {
+2975 4
++                    if (!(!false))
++                    {
+2981 49
++                    if (!false)
++                    {
+3032 4
++                    if (!(!false))
++                    {
+3038 44
++                    if (!(!(1 >= 6)))
++                    {
++                        if (!(!false))
++                        {
++                            if (!(!false))
++                            {
++                                temp_729 = !false;
+3091 218
++                        else if (!(!(1 >= 7)))
++                        {
++                            if (!(!(1 >= 8)))
++                            {
+3313 484
++                            }
++                        }
++                        if (!(!false) && !temp_730 && !temp_729)
++                        {
++                            if (!(!(1 >= 4)))
++                            {
++                                if (!(!(1 >= 5)))
++                                {
+3806 906
++                                }
++                            }
++                            if (!false || temp_730 || temp_729)
++                            {
+3793 4
++                                    }
++                                }
++                                if ((!(!false) || temp_730) && !temp_729)
++                                {
+4726 411
++                    if (!(!false))
++                    {
++                        temp_1690 = !true;
+5140 9
++                        }
++                    }
++                    if (!true && !temp_1691 || temp_1690)
++                    {
++                        temp_1690 = false;
++                        if (false)
++                        {
+5158 4
++                        temp_1696 = false;
+5163 17
++                    if (!(!false))
++                    {
++                        temp_1702 = !true;
+5183 9
++                        }
++                        if (!true || temp_1702)
++                        {
++                            temp_1702 = false;
++                            if (!false)
++                            {
+5200 38
++    else
++    {
+1812 3426
++}
++
+= f5d46343f500e654 frag from da326343f500e654 registers 48
+: 0405000001000b000403030405050206011000840080200000000181f000a0000281f00090000381f00080000481f000b0000581f000c0000681e00040010781d00030010881500000010981600010010a81700020010000
+0 49
++layout (binding = 7, std140) uniform _fp_sky
++{
++    precise vec4 data[7];
++} fp_sky;
+53 641
++    bool set_59 = 0.0 != fp_c4.data[156].y;
++    bool set_60 = 0.0 < fp_c4.data[156].y && 0.0 < fp_c4.data[207].z;
++    bool set_273 = 0.0 != fp_c4.data[207].z;
++    bool set_299 = 0.0 < fp_c5.data[0].y && 0.0 < fp_c5.data[0].z;
++    bool set_333 = 0.0 < fp_c5.data[0].y;
++    bool set_381 = 0.0 < fp_c5.data[0].w;
++    bool set_406 = !(fp_c5.data[0].z < 1.0);
++    bool set_506 = 0.0 < fp_c5.data[0].w;
++    bool set_526 = !(fp_c5.data[0].z < 1.0);
++    if (temp_27 == 1 && set_59 && !set_60 && !set_273 && set_299 && set_333 && !set_381 && set_406 && !set_506 && set_526 && (!(0.0 != fp_c3.data[1].y)))
++    {
+694 1
++    temp_29 = 1 | 1;
+698 1
++    temp_33 = true ? temp_5 : 0.0;
+700 3
+704 1
++    temp_39 = false ? temp_14.x : 0.0;
+706 2
++    temp_42 = false ? temp_14.y : 0.0;
++    temp_43 = false ? temp_15 : 0.0;
+710 12
++    if (!(!false))
++    {
++        temp_56 = !true;
+725 9
++        }
++    }
++    if (!true && !temp_57 || temp_56)
++    {
++        temp_56 = false;
++        temp_61 = intBitsToFloat(undef);
++        temp_62 = intBitsToFloat(undef);
++        if (!false)
++        {
++            temp_44 = !true ? temp_11 : 1.0;
++            temp_61 = !true ? temp_12 : 1.0;
++            temp_62 = !true ? temp_13 : 1.0;
+749 7
++        temp_69 = !false;
+757 32
++    temp_83 = false ? temp_16 : 0.0;
+792 9
++    if (!true)
+802 12
++    if (!true)
+815 63
++    if (!true)
+879 8
++    if (!(!true))
+888 2
++        temp_156 = temp_153;
++        if (true)
+894 4
++        if (true)
+899 8
++        if (true)
+908 5
++        if (true)
+914 5
++        if (!(0 != 2))
+920 12
++        if (!true)
+933 5
++            temp_177 = temp_173 * fp_sky.data[5].y;
+939 2
++            temp_160 = temp_39 * temp_39 * (temp_157 * (max(0.0, fma(temp_178, fp_sky.data[6].x, fp_sky.data[0].w + fma((-(temp_36)), fp_sky.data[0].z, fma((-(temp_34)), fp_sky.data[0].x, temp_35 * (-(fp_sky.data[0].y)))) + fma(temp_176, fp_sky.data[3].w, fma(temp_175, fp_sky.data[3].z, fma(temp_174, fp_sky.data[3].x, temp_173 * fp_sky.data[3].y))))) * fp_c4.data[187].x));
++            temp_161 = temp_42 * temp_42 * (temp_157 * (max(0.0, fma(temp_178, fp_sky.data[6].y, fp_sky.data[1].w + fma((-(temp_36)), fp_sky.data[1].z, fma((-(temp_34)), fp_sky.data[1].x, temp_35 * (-(fp_sky.data[1].y)))) + fma(temp_176, fp_sky.data[4].w, fma(temp_175, fp_sky.data[4].z, fma(temp_174, fp_sky.data[4].x, temp_173 * fp_sky.data[4].y))))) * fp_c4.data[187].y));
++            temp_165 = temp_43 * temp_43 * (temp_157 * (max(0.0, fma(temp_178, fp_sky.data[6].z, fp_sky.data[2].w + fma((-(temp_36)), fp_sky.data[2].z, fma((-(temp_34)), fp_sky.data[2].x, temp_35 * (-(fp_sky.data[2].y)))) + fma(temp_176, fp_sky.data[5].w, fma(temp_175, fp_sky.data[5].z, fma(temp_174, fp_sky.data[5].x, temp_177))))) * fp_c4.data[187].z));
+944 7
++        if (true)
+952 8
++        if (!true)
+961 74
+1036 5
++        if (!true)
+1042 6
++        temp_254 = fma(fp_sky.data[4].z, temp_252, fma(fp_sky.data[4].x, temp_247, fp_sky.data[4].y * temp_245));
+1049 2
++        if (!true)
+1052 5
++        if (!true)
+1058 8
++        if (!true)
+1067 4
++        temp_264 = max(0.0, fma(fp_sky.data[6].x, temp_255, fp_sky.data[0].w + fma(fp_sky.data[0].z, temp_240, fma(fp_sky.data[0].x, temp_239, fp_sky.data[0].y * temp_238)) + fma(fp_sky.data[3].w, temp_253, fma(fp_sky.data[3].z, temp_252, fma(fp_sky.data[3].x, temp_247, fp_sky.data[3].y * temp_245)))));
++        temp_265 = fma(fma(temp_157, max(0.0, fma(fp_sky.data[6].z, temp_255, fp_sky.data[2].w + fma(fp_sky.data[2].z, temp_240, fma(fp_sky.data[2].x, temp_239, fp_sky.data[2].y * temp_238)) + fma(fp_sky.data[5].w, temp_253, fma(fp_sky.data[5].z, temp_252, fma(fp_sky.data[5].x, temp_247, fp_sky.data[5].y * temp_245))))) * fp_c4.data[187].z, temp_258 * fp_c3.data[0].z), temp_263, temp_182);
+1073 1
++        temp_267 = fma(fma(temp_157, max(0.0, fma(fp_sky.data[6].y, temp_255, fp_sky.data[1].w + fma(fp_sky.data[1].z, temp_240, fma(fp_sky.data[1].x, temp_239, fp_sky.data[1].y * temp_238)) + fma(fp_sky.data[4].w, temp_253, temp_254))) * fp_c4.data[187].y, temp_258 * fp_c3.data[0].y), temp_260, temp_181) * fp_c4.data[135].y;
+1075 3
++        if (!(!false))
++        {
++            temp_270 = !true;
+1081 8
++        if ((!(!(1 != 5)) || temp_271) && !temp_270)
+1090 7
++            if (!false)
+1099 4
++            if (false)
+1104 5
++            if (!false)
+1110 26
++    if (!(!(1 >= 7)))
++    {
++        temp_294 = true;
+1140 10
++        if (!(!true) || temp_294)
+1151 5
+1157 4
++            if (!true)
+1162 9
++            if (!(!true))
+1172 3
++                temp_312 = fp_sky.data[6].x;
++                temp_313 = fma(temp_34, fp_sky.data[0].x, temp_35 * fp_sky.data[0].y);
+1177 3
++                temp_317 = fp_sky.data[0].w + fma(temp_36, fp_sky.data[0].z, temp_313);
+1181 2
++                temp_309 = fma(temp_286, fp_c4.data[135].z, sqrt(temp_314 + fma(temp_34, temp_34, temp_316)) * fma(max(0.0, fma(temp_318, fp_sky.data[6].z, fma(temp_315, fp_sky.data[5].w, fma(temp_314, fp_sky.data[5].z, fma(temp_311, fp_sky.data[5].x, temp_310 * fp_sky.data[5].y))) + (fp_sky.data[2].w + fma(temp_36, fp_sky.data[2].z, fma(temp_34, fp_sky.data[2].x, temp_35 * fp_sky.data[2].y))))) * fp_c4.data[187].z, 0.109999999, fma(max(0.0, fma(temp_318, temp_312, fma(temp_315, fp_sky.data[3].w, fma(temp_314, fp_sky.data[3].z, fma(temp_311, fp_sky.data[3].x, temp_310 * fp_sky.data[3].y))) + temp_317)) * fp_c4.data[187].x, 0.300000012, max(0.0, fma(temp_318, fp_sky.data[6].y, fma(temp_315, fp_sky.data[4].w, fma(temp_314, fp_sky.data[4].z, fma(temp_311, fp_sky.data[4].x, temp_310 * fp_sky.data[4].y))) + (fp_sky.data[1].w + fma(temp_36, fp_sky.data[1].z, fma(temp_34, fp_sky.data[1].x, temp_35 * fp_sky.data[1].y))))) * fp_c4.data[187].y * 0.589999974)));
+1184 17
+1202 22
++            if (true)
+1225 5
++            if (!true)
+1231 5
++            if (true)
+1237 5
++            if (!true)
+1243 4
++            if (true)
+1248 5
++            if (!true)
+1254 4
++            if (true)
+1259 5
++            if (!true)
+1265 22
++            if (!true)
+1288 11
+1300 4
++                if (false)
+1305 9
++                if (false)
+1315 15
++                if (false)
+1331 9
+1341 4
++                if (true)
+1346 5
++                if (!true)
+1352 5
++                if (false)
+1358 5
++                if (false)
+1364 5
++                if (false)
+1370 5
++                if (false)
+1376 5
++                if (false)
+1382 9
++                if (false)
+1392 10
++                if (false)
+1403 11
++                if (true)
+1415 11
++                if (!true)
+1427 38
++            if (!true)
+1466 10
++            if (true)
+1477 10
++            if (!true)
+1488 4
++            if (!true)
+1493 4
++            if (true)
+1498 13
++            if (!true)
+1512 23
++                if (!true)
+1536 11
+1548 15
++                    if (false)
+1564 9
+1574 2
++                    if (true)
+1577 5
++                    if (!true)
+1583 8
++                    if (false)
+1592 4
++                    if (false)
+1597 4
++                    if (false)
+1602 6
++                    if (false)
+1609 10
++                    if (false)
+1620 8
++                    if (false)
+1629 9
++                    if (!false)
++                    {
+1640 4
++                    if (false)
++                    {
+1646 4
++                    if (true)
++                    {
+1652 4
++                    if (false)
++                    {
+1658 4
++                    if (true)
++                    {
+1664 4
++                    if (!true)
++                    {
+1670 4
++                    if (true)
++                    {
+1676 4
++                    if (!true)
++                    {
+1682 48
++    else
++    {
+694 244
++            temp_177 = temp_173 * fp_sky.data[5].y;
+939 2
++            temp_160 = temp_39 * temp_39 * (temp_157 * (max(0.0, fma(temp_178, fp_sky.data[6].x, fp_sky.data[0].w + fma((-(temp_36)), fp_sky.data[0].z, fma((-(temp_34)), fp_sky.data[0].x, temp_35 * (-(fp_sky.data[0].y)))) + fma(temp_176, fp_sky.data[3].w, fma(temp_175, fp_sky.data[3].z, fma(temp_174, fp_sky.data[3].x, temp_173 * fp_sky.data[3].y))))) * fp_c4.data[187].x));
++            temp_161 = temp_42 * temp_42 * (temp_157 * (max(0.0, fma(temp_178, fp_sky.data[6].y, fp_sky.data[1].w + fma((-(temp_36)), fp_sky.data[1].z, fma((-(temp_34)), fp_sky.data[1].x, temp_35 * (-(fp_sky.data[1].y)))) + fma(temp_176, fp_sky.data[4].w, fma(temp_175, fp_sky.data[4].z, fma(temp_174, fp_sky.data[4].x, temp_173 * fp_sky.data[4].y))))) * fp_c4.data[187].y));
++            temp_165 = temp_43 * temp_43 * (temp_157 * (max(0.0, fma(temp_178, fp_sky.data[6].z, fp_sky.data[2].w + fma((-(temp_36)), fp_sky.data[2].z, fma((-(temp_34)), fp_sky.data[2].x, temp_35 * (-(fp_sky.data[2].y)))) + fma(temp_176, fp_sky.data[5].w, fma(temp_175, fp_sky.data[5].z, fma(temp_174, fp_sky.data[5].x, temp_177))))) * fp_c4.data[187].z));
+944 104
++        temp_254 = fma(fp_sky.data[4].z, temp_252, fma(fp_sky.data[4].x, temp_247, fp_sky.data[4].y * temp_245));
+1049 22
++        temp_264 = max(0.0, fma(fp_sky.data[6].x, temp_255, fp_sky.data[0].w + fma(fp_sky.data[0].z, temp_240, fma(fp_sky.data[0].x, temp_239, fp_sky.data[0].y * temp_238)) + fma(fp_sky.data[3].w, temp_253, fma(fp_sky.data[3].z, temp_252, fma(fp_sky.data[3].x, temp_247, fp_sky.data[3].y * temp_245)))));
++        temp_265 = fma(fma(temp_157, max(0.0, fma(fp_sky.data[6].z, temp_255, fp_sky.data[2].w + fma(fp_sky.data[2].z, temp_240, fma(fp_sky.data[2].x, temp_239, fp_sky.data[2].y * temp_238)) + fma(fp_sky.data[5].w, temp_253, fma(fp_sky.data[5].z, temp_252, fma(fp_sky.data[5].x, temp_247, fp_sky.data[5].y * temp_245))))) * fp_c4.data[187].z, temp_258 * fp_c3.data[0].z), temp_263, temp_182);
+1073 1
++        temp_267 = fma(fma(temp_157, max(0.0, fma(fp_sky.data[6].y, temp_255, fp_sky.data[1].w + fma(fp_sky.data[1].z, temp_240, fma(fp_sky.data[1].x, temp_239, fp_sky.data[1].y * temp_238)) + fma(fp_sky.data[4].w, temp_253, temp_254))) * fp_c4.data[187].y, temp_258 * fp_c3.data[0].y), temp_260, temp_181) * fp_c4.data[135].y;
+1075 100
++                temp_312 = fp_sky.data[6].x;
++                temp_313 = fma(temp_34, fp_sky.data[0].x, temp_35 * fp_sky.data[0].y);
+1177 3
++                temp_317 = fp_sky.data[0].w + fma(temp_36, fp_sky.data[0].z, temp_313);
+1181 2
++                temp_309 = fma(temp_286, fp_c4.data[135].z, sqrt(temp_314 + fma(temp_34, temp_34, temp_316)) * fma(max(0.0, fma(temp_318, fp_sky.data[6].z, fma(temp_315, fp_sky.data[5].w, fma(temp_314, fp_sky.data[5].z, fma(temp_311, fp_sky.data[5].x, temp_310 * fp_sky.data[5].y))) + (fp_sky.data[2].w + fma(temp_36, fp_sky.data[2].z, fma(temp_34, fp_sky.data[2].x, temp_35 * fp_sky.data[2].y))))) * fp_c4.data[187].z, 0.109999999, fma(max(0.0, fma(temp_318, temp_312, fma(temp_315, fp_sky.data[3].w, fma(temp_314, fp_sky.data[3].z, fma(temp_311, fp_sky.data[3].x, temp_310 * fp_sky.data[3].y))) + temp_317)) * fp_c4.data[187].x, 0.300000012, max(0.0, fma(temp_318, fp_sky.data[6].y, fma(temp_315, fp_sky.data[4].w, fma(temp_314, fp_sky.data[4].z, fma(temp_311, fp_sky.data[4].x, temp_310 * fp_sky.data[4].y))) + (fp_sky.data[1].w + fma(temp_36, fp_sky.data[1].z, fma(temp_34, fp_sky.data[1].x, temp_35 * fp_sky.data[1].y))))) * fp_c4.data[187].y * 0.589999974)));
+1184 546
++}
++
+= f5d477d0c80a4e27 frag from b6e377d0c80a4e27 registers 56
+: 0406000001000d00050304040605020603070110008400802000000001803000000002810001b00003810001a00004810001900005810001c00006810001d0000781f00060010881e00050010981700030010a81800040010b81500010010c816000200100000000
+0 54
++layout (binding = 7, std140) uniform _fp_sky
++{
++    precise vec4 data[7];
++} fp_sky;
+58 835
++    bool set_56 = 0.0 != fp_c4.data[156].y;
++    bool set_57 = 0.0 < fp_c4.data[156].y && 0.0 < fp_c4.data[207].z;
++    bool set_252 = 0.0 != fp_c4.data[207].z;
++    bool set_289 = 0.0 < fp_c5.data[0].y && 0.0 < fp_c5.data[0].z;
++    bool set_333 = 0.0 < fp_c5.data[0].y;
++    bool set_501 = 0.0 < fp_c5.data[0].w;
++    bool set_524 = !(1.0 > fp_c5.data[0].z);
++    bool set_711 = 0.0 < fp_c5.data[0].w;
++    bool set_732 = !(1.0 > fp_c5.data[0].z);
++    if (temp_24 == 1 && set_56 && !set_57 && !set_252 && set_289 && set_333 && !set_501 && set_524 && !set_711 && set_732 && (!(0.0 != fp_c3.data[1].y)))
++    {
+893 1
++    temp_26 = 1 | 1;
+896 1
+898 1
++    temp_31 = true ? temp_4.x : 0.0;
+900 4
+905 3
++    temp_40 = false ? temp_13.x : 0.0;
++    temp_41 = false ? temp_13.y : 0.0;
++    temp_42 = false ? temp_13.z : 0.0;
+911 10
++    if (!(!false))
++    {
++        temp_53 = !true;
+924 9
++        }
++    }
++    if (!true && !temp_54 || temp_53)
++    {
++        temp_53 = false;
+941 4
++        if (!false)
++        {
++            temp_58 = !true ? temp_10 : 1.0;
++            temp_59 = !true ? temp_11 : 1.0;
++            temp_60 = !true ? temp_12 : 1.0;
+950 10
++        temp_70 = !false;
+961 34
++    temp_85 = false ? temp_13.w : 0.0;
+998 11
++    if (!true)
+1010 48
++    if (!true)
+1059 9
++    if (!(!true))
+1069 2
++        temp_142 = temp_140;
++        if (true)
+1074 8
++        if (true)
+1083 5
++        if (!(0 != 2))
+1089 8
++        if (!(1 != 6))
+1098 6
++            temp_144 = temp_40 * temp_40 * (temp_143 * (max(0.0, fma(temp_156, fp_sky.data[6].x, fp_sky.data[0].w + fma((-(temp_34)), fp_sky.data[0].z, fma((-(temp_32)), fp_sky.data[0].x, temp_33 * (-(fp_sky.data[0].y)))) + fma(temp_155, fp_sky.data[3].w, fma(temp_154, fp_sky.data[3].z, fma(temp_153, fp_sky.data[3].x, temp_152 * fp_sky.data[3].y))))) * fp_c4.data[187].x));
++            temp_145 = temp_41 * temp_41 * (temp_143 * (max(0.0, fma(temp_156, fp_sky.data[6].y, fp_sky.data[1].w + fma((-(temp_34)), fp_sky.data[1].z, fma((-(temp_32)), fp_sky.data[1].x, temp_33 * (-(fp_sky.data[1].y)))) + fma(temp_155, fp_sky.data[4].w, fma(temp_154, fp_sky.data[4].z, fma(temp_153, fp_sky.data[4].x, temp_152 * fp_sky.data[4].y))))) * fp_c4.data[187].y));
++            temp_146 = temp_42 * temp_42 * (temp_143 * (max(0.0, fma(temp_156, fp_sky.data[6].z, fp_sky.data[2].w + fma((-(temp_34)), fp_sky.data[2].z, fma((-(temp_32)), fp_sky.data[2].x, temp_33 * (-(fp_sky.data[2].y)))) + fma(temp_155, fp_sky.data[5].w, fma(temp_154, fp_sky.data[5].z, fma(temp_153, fp_sky.data[5].x, temp_152 * fp_sky.data[5].y))))) * fp_c4.data[187].z));
+1107 9
++        if (!true)
+1117 71
++        temp_221 = temp_214 * temp_216;
++        temp_222 = temp_215 * temp_214;
++        temp_223 = fma(fp_sky.data[4].x, temp_222, fp_sky.data[4].y * temp_221);
++        temp_224 = temp_216 * temp_216;
++        temp_225 = temp_215 * temp_216;
++        temp_226 = fma(fp_sky.data[4].z, temp_224, temp_223);
++        temp_227 = fma(fp_sky.data[4].w, temp_225, temp_226);
+1196 8
++        temp_137 = int(floatBitsToUint(fp_sky.data[6].w));
++        if (!true)
+1206 5
++        if (!true)
+1212 7
++        if (!true)
+1220 4
++        if (!true)
+1225 4
++        if (!true)
+1230 4
++        temp_242 = fma(fma(temp_143, max(0.0, fma(fp_sky.data[6].x, temp_228, fp_sky.data[0].w + fma(fp_sky.data[0].z, temp_216, fma(fp_sky.data[0].x, temp_215, fp_sky.data[0].y * temp_214)) + fma(fp_sky.data[3].w, temp_225, fma(fp_sky.data[3].z, temp_224, fma(fp_sky.data[3].x, temp_222, fp_sky.data[3].y * temp_221))))) * fp_c4.data[187].x, temp_238 * fp_c3.data[0].x), temp_237, temp_157);
++        temp_243 = fma(fma(temp_143, max(0.0, fma(fp_sky.data[6].z, temp_228, fp_sky.data[2].w + fma(fp_sky.data[2].z, temp_216, fma(fp_sky.data[2].x, temp_215, fp_sky.data[2].y * temp_214)) + fma(fp_sky.data[5].w, temp_225, fma(fp_sky.data[5].z, temp_224, fma(fp_sky.data[5].x, temp_222, fp_sky.data[5].y * temp_221))))) * fp_c4.data[187].z, temp_238 * fp_c3.data[0].z), temp_241, temp_159);
+1236 1
++        temp_245 = fma(fma(temp_143, max(0.0, fma(fp_sky.data[6].y, temp_228, fp_sky.data[1].w + fma(fp_sky.data[1].z, temp_216, fma(fp_sky.data[1].x, temp_215, fp_sky.data[1].y * temp_214)) + temp_227)) * fp_c4.data[187].y, temp_238 * fp_c3.data[0].y), temp_239, temp_158) * fp_c4.data[135].y;
+1238 6
++        if (!(!false))
++        {
++            temp_249 = !true;
+1247 8
++        if ((!(!(1 != 5)) || temp_250) && !temp_249)
+1256 7
++            if (!false)
+1265 4
++            if (false)
+1270 5
++            if (!false)
+1276 25
++    if (!(!(1 >= 7)))
++    {
++        temp_275 = true;
+1305 10
++        if (!(!true) || temp_275)
+1316 14
+1331 3
++            if (!true)
+1335 8
++            if (!(!true))
+1344 3
++                temp_300 = fp_sky.data[0].w;
++                temp_301 = fp_sky.data[2].w;
++                temp_302 = fp_sky.data[6].x;
++                temp_303 = fp_sky.data[6].z;
++                temp_304 = temp_33 * temp_33;
++                temp_305 = temp_300 + fma(temp_34, fp_sky.data[0].z, fma(temp_32, fp_sky.data[0].x, temp_33 * fp_sky.data[0].y));
+1353 4
++                temp_292 = fp_sky.data[6].w;
++                temp_51 = temp_303;
++                temp_268 = floatBitsToInt(temp_301);
++                temp_297 = fma(temp_266, fp_c4.data[135].z, sqrt(temp_306 + fma(temp_32, temp_32, temp_304)) * fma(max(0.0, fma(temp_308, temp_303, fma(temp_307, fp_sky.data[5].w, fma(temp_306, fp_sky.data[5].z, fma(temp_299, fp_sky.data[5].x, temp_298 * fp_sky.data[5].y))) + (temp_301 + fma(temp_34, fp_sky.data[2].z, fma(temp_32, fp_sky.data[2].x, temp_33 * fp_sky.data[2].y))))) * fp_c4.data[187].z, 0.109999999, fma(max(0.0, fma(temp_308, temp_302, fma(temp_307, fp_sky.data[3].w, fma(temp_306, fp_sky.data[3].z, fma(temp_299, fp_sky.data[3].x, temp_298 * fp_sky.data[3].y))) + temp_305)) * fp_c4.data[187].x, 0.300000012, max(0.0, fma(temp_308, fp_sky.data[6].y, fma(temp_307, fp_sky.data[4].w, fma(temp_306, fp_sky.data[4].z, fma(temp_299, fp_sky.data[4].x, temp_298 * fp_sky.data[4].y))) + (fp_sky.data[1].w + fma(temp_34, fp_sky.data[1].z, fma(temp_32, fp_sky.data[1].x, temp_33 * fp_sky.data[1].y))))) * fp_c4.data[187].y * 0.589999974)));
+1361 20
++            if (true)
+1382 6
++            if (!true)
+1389 4
++            if (true)
+1394 5
++            if (!true)
+1400 4
+1405 25
++            if (true)
+1431 5
++            if (!true)
+1437 6
++            if (true)
+1444 5
++            if (!true)
+1450 194
++            if (!true)
+1645 16
++            if (!true)
+1662 7
++            if (!true)
+1670 7
++            if (!true)
+1678 8
++            if (!true)
+1687 4
++            if (!true)
+1692 6
++            if (!(!true))
++            {
+1701 1
++                if (false)
+1703 8
++                if (false)
+1712 15
++                if (false)
+1728 9
++                if (!true)
+1739 5
++                if (false)
+1745 5
++                if (false)
+1751 4
++                if (false)
+1756 4
++                if (false)
+1761 6
++                if (false)
+1768 6
++                if (false)
+1775 11
++                if (false)
+1787 10
++                if (!true)
+1798 5
++                if (false)
+1804 5
++                if (!true)
+1810 28
++            if (true)
+1839 6
++            if (true)
+1846 10
++            if (true)
+1857 8
++            if (true)
+1866 11
++            if (!true)
+1878 201
++                if (!true)
++                {
+2081 10
++                if (!(!true))
++                {
+2094 16
++                    if (false)
++                    {
+2112 8
++                    if (!true)
++                    {
+2123 5
++                    if (false)
++                    {
+2130 4
++                    if (false)
++                    {
+2136 3
++                    if (false)
++                    {
+2141 5
++                    if (false)
++                    {
+2148 11
++                    if (false)
++                    {
+2161 3
++                    if (false)
++                    {
+2166 8
++                    if (!false)
++                    {
+2176 4
++                    if (false)
++                    {
+2182 7
++                    if (!true)
++                    {
+2191 51
++    else
++    {
+893 211
++            temp_144 = temp_40 * temp_40 * (temp_143 * (max(0.0, fma(temp_156, fp_sky.data[6].x, fp_sky.data[0].w + fma((-(temp_34)), fp_sky.data[0].z, fma((-(temp_32)), fp_sky.data[0].x, temp_33 * (-(fp_sky.data[0].y)))) + fma(temp_155, fp_sky.data[3].w, fma(temp_154, fp_sky.data[3].z, fma(temp_153, fp_sky.data[3].x, temp_152 * fp_sky.data[3].y))))) * fp_c4.data[187].x));
++            temp_145 = temp_41 * temp_41 * (temp_143 * (max(0.0, fma(temp_156, fp_sky.data[6].y, fp_sky.data[1].w + fma((-(temp_34)), fp_sky.data[1].z, fma((-(temp_32)), fp_sky.data[1].x, temp_33 * (-(fp_sky.data[1].y)))) + fma(temp_155, fp_sky.data[4].w, fma(temp_154, fp_sky.data[4].z, fma(temp_153, fp_sky.data[4].x, temp_152 * fp_sky.data[4].y))))) * fp_c4.data[187].y));
++            temp_146 = temp_42 * temp_42 * (temp_143 * (max(0.0, fma(temp_156, fp_sky.data[6].z, fp_sky.data[2].w + fma((-(temp_34)), fp_sky.data[2].z, fma((-(temp_32)), fp_sky.data[2].x, temp_33 * (-(fp_sky.data[2].y)))) + fma(temp_155, fp_sky.data[5].w, fma(temp_154, fp_sky.data[5].z, fma(temp_153, fp_sky.data[5].x, temp_152 * fp_sky.data[5].y))))) * fp_c4.data[187].z));
+1107 84
++        temp_223 = fma(fp_sky.data[4].x, temp_222, fp_sky.data[4].y * temp_221);
++        temp_224 = temp_216 * temp_216;
++        temp_225 = temp_215 * temp_216;
++        temp_226 = fma(fp_sky.data[4].z, temp_224, temp_223);
++        temp_227 = fma(fp_sky.data[4].w, temp_225, temp_226);
+1196 8
++        temp_137 = int(floatBitsToUint(fp_sky.data[6].w));
+1205 29
++        temp_242 = fma(fma(temp_143, max(0.0, fma(fp_sky.data[6].x, temp_228, fp_sky.data[0].w + fma(fp_sky.data[0].z, temp_216, fma(fp_sky.data[0].x, temp_215, fp_sky.data[0].y * temp_214)) + fma(fp_sky.data[3].w, temp_225, fma(fp_sky.data[3].z, temp_224, fma(fp_sky.data[3].x, temp_222, fp_sky.data[3].y * temp_221))))) * fp_c4.data[187].x, temp_238 * fp_c3.data[0].x), temp_237, temp_157);
++        temp_243 = fma(fma(temp_143, max(0.0, fma(fp_sky.data[6].z, temp_228, fp_sky.data[2].w + fma(fp_sky.data[2].z, temp_216, fma(fp_sky.data[2].x, temp_215, fp_sky.data[2].y * temp_214)) + fma(fp_sky.data[5].w, temp_225, fma(fp_sky.data[5].z, temp_224, fma(fp_sky.data[5].x, temp_222, fp_sky.data[5].y * temp_221))))) * fp_c4.data[187].z, temp_238 * fp_c3.data[0].z), temp_241, temp_159);
+1236 1
++        temp_245 = fma(fma(temp_143, max(0.0, fma(fp_sky.data[6].y, temp_228, fp_sky.data[1].w + fma(fp_sky.data[1].z, temp_216, fma(fp_sky.data[1].x, temp_215, fp_sky.data[1].y * temp_214)) + temp_227)) * fp_c4.data[187].y, temp_238 * fp_c3.data[0].y), temp_239, temp_158) * fp_c4.data[135].y;
+1238 109
++                temp_300 = fp_sky.data[0].w;
++                temp_301 = fp_sky.data[2].w;
++                temp_302 = fp_sky.data[6].x;
++                temp_303 = fp_sky.data[6].z;
++                temp_304 = temp_33 * temp_33;
++                temp_305 = temp_300 + fma(temp_34, fp_sky.data[0].z, fma(temp_32, fp_sky.data[0].x, temp_33 * fp_sky.data[0].y));
+1353 4
++                temp_292 = fp_sky.data[6].w;
++                temp_51 = temp_303;
++                temp_268 = floatBitsToInt(temp_301);
++                temp_297 = fma(temp_266, fp_c4.data[135].z, sqrt(temp_306 + fma(temp_32, temp_32, temp_304)) * fma(max(0.0, fma(temp_308, temp_303, fma(temp_307, fp_sky.data[5].w, fma(temp_306, fp_sky.data[5].z, fma(temp_299, fp_sky.data[5].x, temp_298 * fp_sky.data[5].y))) + (temp_301 + fma(temp_34, fp_sky.data[2].z, fma(temp_32, fp_sky.data[2].x, temp_33 * fp_sky.data[2].y))))) * fp_c4.data[187].z, 0.109999999, fma(max(0.0, fma(temp_308, temp_302, fma(temp_307, fp_sky.data[3].w, fma(temp_306, fp_sky.data[3].z, fma(temp_299, fp_sky.data[3].x, temp_298 * fp_sky.data[3].y))) + temp_305)) * fp_c4.data[187].x, 0.300000012, max(0.0, fma(temp_308, fp_sky.data[6].y, fma(temp_307, fp_sky.data[4].w, fma(temp_306, fp_sky.data[4].z, fma(temp_299, fp_sky.data[4].x, temp_298 * fp_sky.data[4].y))) + (fp_sky.data[1].w + fma(temp_34, fp_sky.data[1].z, fma(temp_32, fp_sky.data[1].x, temp_33 * fp_sky.data[1].y))))) * fp_c4.data[187].y * 0.589999974)));
+1361 881
++}
++

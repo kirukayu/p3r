@@ -1,0 +1,68 @@
+= 167dc06114227983 frag from 167dc06114227983
+: 040300000000060002030404030500813000900001815000a00002817000c00003814000d00004816000b000058120008000000000000000
+0 130
++    temp_13 = gl_FragCoord.y;
+148 1
++    temp_28 = gl_FragCoord.x;
+162 12
+179 3
++    if (clamp(fma(temp_50, fp_c5.data[107].y, temp_41 + temp_51), 0.0, 1.0) == 0.0)
++    {
++        out_attr0 = vec4(0.0);
++        return;
++    }
+130 13
+144 4
+149 9
+159 3
+174 5
+182 34
+= 3aeafd840cab238b frag from 3aeafd840cab238b
+: 0401000000000300020300802000000001813000500002812000400000000000
+0 107
+110 2
++    if (temp_0 == 0.0)
++    {
++        temp_15 = temp_18.xyz;
++        temp_20 = temp_18.xyz;
++        temp_21 = temp_18.xyz;
++        temp_22 = temp_18.xyz;
++        temp_23 = temp_18.xyz;
++        temp_24 = temp_18.xyz;
++        temp_26 = temp_18.xyz;
++        temp_27 = temp_18.xyz;
++        temp_29 = temp_18.xyz;
++        temp_30 = temp_18.xyz;
++        temp_31 = temp_18.xyz;
++        temp_33 = temp_18.xyz;
++        temp_35 = temp_18.xyz;
++        temp_37 = temp_18.xyz;
++        temp_38 = temp_18.xyz;
++        temp_39 = temp_18.xyz;
++    }
++    else
++    {
++        temp_15 = textureLod(fp_t_cb1114128_10040008, vec2(fma(temp_0, (temp_8 + (-(fp_c3.data[4].x))) * temp_12, temp_1), temp_4), 0.0).xyz;
+108 2
++        temp_20 = textureLod(fp_t_cb1114128_10040008, vec2(temp_1, fma(temp_0, (temp_9 + (-(fp_c3.data[4].x))) * temp_13, temp_4)), 0.0).xyz;
++        temp_21 = textureLod(fp_t_cb1114128_10040008, vec2(fma(temp_0, (temp_10 + fp_c3.data[4].x) * temp_12, temp_1), temp_4), 0.0).xyz;
++        temp_22 = textureLod(fp_t_cb1114128_10040008, vec2(temp_1, fma(temp_0, (temp_11 + fp_c3.data[4].x) * temp_13, temp_4)), 0.0).xyz;
++        temp_23 = textureLod(fp_t_cb1114128_10040008, vec2(temp_14, temp_16), 0.0).xyz;
++        temp_24 = textureLod(fp_t_cb1114128_10040008, vec2(temp_17, temp_16), 0.0).xyz;
+117 1
++        temp_26 = textureLod(fp_t_cb1114128_10040008, vec2(temp_17, temp_25), 0.0).xyz;
++        temp_27 = textureLod(fp_t_cb1114128_10040008, vec2(temp_14, temp_25), 0.0).xyz;
+120 1
++        temp_29 = textureLod(fp_t_cb1114128_10040008, vec2(fma(temp_0, (temp_8 + (-(fp_c3.data[4].y))) * temp_12, temp_1), temp_4), 0.0).xyz;
++        temp_30 = textureLod(fp_t_cb1114128_10040008, vec2(temp_1, fma(temp_0, (temp_9 + (-(fp_c3.data[4].y))) * temp_13, temp_4)), 0.0).xyz;
++        temp_31 = textureLod(fp_t_cb1114128_10040008, vec2(fma(temp_0, (temp_10 + fp_c3.data[4].y) * temp_12, temp_1), temp_4), 0.0).xyz;
+124 1
++        temp_33 = textureLod(fp_t_cb1114128_10040008, vec2(temp_1, fma(temp_0, (temp_11 + fp_c3.data[4].y) * temp_13, temp_4)), 0.0).xyz;
+126 1
++        temp_35 = textureLod(fp_t_cb1114128_10040008, vec2(temp_28, temp_32), 0.0).xyz;
+128 1
++        temp_37 = textureLod(fp_t_cb1114128_10040008, vec2(temp_34, temp_32), 0.0).xyz;
++        temp_38 = textureLod(fp_t_cb1114128_10040008, vec2(temp_34, temp_36), 0.0).xyz;
++        temp_39 = textureLod(fp_t_cb1114128_10040008, vec2(temp_28, temp_36), 0.0).xyz;
++    }
+132 14

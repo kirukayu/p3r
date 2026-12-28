@@ -1,0 +1,685 @@
+= file:upscaler/sun_bg.dksh frag from 39b62a40972f6449
+0 55
++vec4 g_b, g_la;
++float g_z;
++
++void body()
+56 1698
++    temp_2 = g_b.xyzw;
+1755 4
++    temp_7 = g_z.x;
+1760 19
++    bool set_72 = 0.0 != fp_c3.data[156].y;
++    bool set_73 = 0.0 < fp_c3.data[156].y && 0.0 < fp_c3.data[207].z;
++    bool set_120 = 1 != 12;
++    bool set_121 = 0 != floatBitsToInt(fp_c4.data[2].y);
++    bool set_122 = set_121 && set_120;
++    bool set_146 = !(0.0 > fp_c4.data[1].z);
++    bool set_172 = 0 != floatBitsToInt(fp_c4.data[2].y);
++    bool set_296 = 0.0 < fp_c4.data[7].w;
++    bool set_324 = 0.0 < fp_c4.data[6].w;
++    bool set_593 = 0.0 < fp_c4.data[7].w;
++    bool set_626 = 0.0 < fp_c4.data[6].w;
++    bool set_1659 = 0.0 != fp_c3.data[207].z;
++    bool set_1671 = 0.0 != fp_c3.data[207].z;
++    if (temp_26 == 1 && set_72 && !set_73 && set_121 && set_122 && set_146 && set_172 && !set_296 && set_324 && !set_593 && set_626 && !set_1659 && !set_1671 && !(floatBitsToUint(fp_c4.data[2].y) < 2u && !(1 != 7)))
++    {
+1779 1
++    temp_28 = 1 | 1;
+1783 2
+1786 6
++    temp_40 = true ? temp_3 : 0.0;
+1793 1
+1795 3
++    temp_46 = false ? temp_15 : 0.0;
++    temp_47 = false ? temp_16 : 0.0;
++    temp_48 = false ? temp_13.w : 0.0;
++    temp_49 = false ? temp_14 : 0.0;
+1802 19
++    if (!(!false))
++    {
++        temp_69 = !true;
+1824 9
++        }
++    }
++    if (!true && !temp_70 || temp_69)
++    {
++        temp_69 = false;
++        temp_74 = intBitsToFloat(undef);
++        temp_75 = intBitsToFloat(undef);
++        if (!false)
++        {
++            temp_74 = !true ? temp_10 : 1.0;
++            temp_75 = !true ? temp_11 : 1.0;
++            temp_50 = !true ? temp_12 : 1.0;
+1848 10
++        temp_84 = !false;
+1859 39
+1899 7
++    if (!true)
+1907 18
++    if (!(!true))
++    {
+1930 5
++        if (!true)
++        {
++            temp_128 = g_la.xyzw;
+1938 13
++        if (true)
++        {
++            temp_137 = g_la.xyzw;
+1954 13
+1968 14
++        if (!true)
+1983 4
++        if (!true)
+1988 5
++        if (!true)
+1994 5
++        if (!true)
+2000 5
++        if (true)
+2006 4
++        if (true)
+2011 4
++        if (true)
+2016 4
++        if (true)
+2021 4
++        if (!true)
++        {
+2028 3
++            if (!true)
+2032 8
++            if (!(!true))
+2041 5
++                temp_178 = floatBitsToInt(fp_c4.data[2].y) != 1 && 0.0 < abs(fp_c4.data[1].z) ? floatBitsToInt((true ? temp_31 * fp_c3.data[37].y : 1.0) * abs(fp_c4.data[1].z)) : 0;
+2047 8
++            temp_188 = true ? temp_184 : 0x3F000000;
+2056 171
++                    temp_276 = temp_275 > 0.0 && (temp_28 == 3 || !true);
+2228 40
+2269 12
++                if (!false)
+2282 25
++                temp_325 = temp_322;
++                temp_326 = temp_321;
++                if (!false)
+2311 5
++                if (!true)
+2317 5
++                if (!(!true))
+2323 49
++                if (!(!false))
+2373 228
++            if (!true)
+2602 5
++            if (!true)
+2608 8
++            if (!(!true))
+2617 6
++                temp_469 = floatBitsToInt(fp_c4.data[2].y) != 1 && 0.0 < abs(fp_c4.data[1].z) ? floatBitsToInt((true ? temp_463 : 1.0) * abs(fp_c4.data[1].z)) : 0;
+2624 9
++            if (false)
+2634 4
++            temp_483 = true ? temp_482 : 0x3F000000;
+2639 173
++                    temp_571 = 1 != 5 && 1 != 9 && 1 != 7 && temp_570 > 0.0 && (1 == 9 || uint(1 + -5) < 3u || !true);
+2813 38
+2852 12
++                if (!false)
++                {
+2866 32
+2899 7
++                if (!false)
++                {
+2908 4
++                if (!true)
++                {
+2914 4
++                if (!(!true))
++                {
+2920 50
++                if (!false)
++                {
+2972 4
++                if (!(!false))
++                {
+2978 33
++                temp_683 = true ? temp_3 : 0.0;
+3012 25
++                if (!(!(1 >= 6)))
++                {
++                    if (!(!false))
++                    {
++                        if (!(!false))
++                        {
++                            temp_711 = !false;
+3046 215
++                    else if (!(!(1 >= 7)))
++                    {
++                        if (!(!(1 >= 8)))
++                        {
+3265 477
++                        }
++                    }
++                    if (!(!false) && !temp_712 && !temp_711)
++                    {
++                        if (!(!(1 >= 4)))
++                        {
++                            if (!(!(1 >= 5)))
++                            {
+3751 902
++                            }
++                        }
++                        if (!false || temp_712 || temp_711)
++                        {
+3738 4
++                                }
++                            }
++                            if ((!(!false) || temp_712) && !temp_711)
++                            {
+4667 412
++                if (!(!false))
++                {
++                    temp_1656 = !true;
+5082 9
++                    }
++                }
++                if (!true && !temp_1657 || temp_1656)
++                {
++                    temp_1656 = false;
++                    if (false)
++                    {
+5100 4
++                    temp_1662 = false;
+5105 17
++                if (!(!false))
++                {
++                    temp_1668 = !true;
+5125 9
++                    }
++                    if (!true || temp_1668)
++                    {
++                        temp_1668 = false;
++                        if (!false)
++                        {
+5142 37
++    else
++    {
+1779 158
++            temp_128 = g_la.xyzw;
+1938 15
++            temp_137 = g_la.xyzw;
+1954 3225
++}
+54 11
+66 4
+74 6
++    precise float temp_24;
++    precise float temp_25;
++    precise float temp_31;
++    precise float temp_36;
++    precise float temp_38;
++    precise float temp_41;
+100 3
+173 4
+190 5
++    precise float temp_147;
+207 3
+211 3
++    precise float temp_466;
+527 4
++    precise float temp_475;
+643 6
++    precise float temp_594;
++    precise float temp_595;
++    precise float temp_597;
++    precise float temp_599;
++    precise float temp_601;
+663 4
++    precise float temp_628;
++    precise float temp_629;
+694 5
+701 3
++    precise float temp_649;
+737 3
+741 5
+861 6
+1524 33
+1563 7
+1571 3
+1577 3
++    precise float temp_1525;
++    bool temp_1528;
++    precise float temp_1529;
++    precise float temp_1531;
++    precise float temp_1533;
++    precise float temp_1535;
++    precise float temp_1537;
++    precise float temp_1538;
++    precise float temp_1540;
++    precise float temp_1542;
++    precise float temp_1543;
++    precise float temp_1545;
++    precise float temp_1546;
++    precise float temp_1549;
++    precise float temp_1550;
++    precise float temp_1552;
++    precise float temp_1553;
++    precise float temp_1555;
+1709 3
++    temp_0 = in_attr0.x;
++    temp_1 = in_attr0.y;
++    g_b = textureLod(fp_t_cb1114128_10050034, vec2(temp_0, temp_1), 0.0);
++    g_la = textureLod(fp_t_cb1114128_100E0028, vec2(temp_0, temp_1), 0.0);
++    g_z = textureLod(fp_t_cb1114128_10030034, vec2(temp_0, temp_1), 0.0).x;
++    int model = int(uint(max(roundEven(g_b.w * 255.0), 0.0))) & 15;
++    // the settings nearly every light has: no contact shadow, no baked shadow channel, and those of version d
++    bool plain = !(0.0 < abs(fp_c4.data[1].z)) && fp_c4.data[0].x == 0.0 && fp_c4.data[0].y == 0.0 &&
++                 fp_c4.data[0].z == 0.0 && fp_c4.data[0].w == 0.0 && 0.0 != fp_c3.data[156].y && !(0.0 < fp_c3.data[156].y && 0.0 < fp_c3.data[207].z) && !(0.0 > fp_c4.data[1].z) && !(0.0 < fp_c4.data[7].w) && 0.0 < fp_c4.data[6].w && !(0.0 != fp_c3.data[207].z);
++    vec4 la = g_la;
++    bool lit = false;
++    // 1. range, cone, shadow
++    temp_7 = g_z.x;
+1783 1
++    temp_137 = la.xyzw;
++    temp_133 = temp_137.x;
++    temp_135 = temp_137.z;
++    temp_472 = temp_133 * temp_133;
+2620 1
++    temp_475 = temp_135 * temp_135;
++    temp_466 = fma(temp_473, (-(temp_472)) + 1.0, temp_472) * temp_475;
++    precise float through = min(la.w * la.w, fma(temp_473, (-(la.y * la.y)) + 1.0, la.y * la.y)) * (la.z * la.z);
++    if (!(0 != floatBitsToInt(fp_c4.data[2].y)))
++    {
++        temp_466 = textureLod(fp_t_cb1114128_10090034, vec2(temp_0, temp_1), 0.0).x;
++        through = 1.0;
++    }
++    if (!plain || (temp_466 > 0.0 || model != 1 && through > 0.0))
++    {
++        if (plain && model == 1)
++        {
++            // 2. the side that faces the light
+1758 1
+1772 3
+1776 1
+1788 1
+1790 1
+1793 1
+2852 2
+2855 1
+2857 1
+2859 1
+2866 4
++            temp_628 = temp_606;
++            temp_629 = temp_607;
+2920 1
++            temp_639 = clamp(temp_638 * temp_609, 0.0, 1.0);
++            temp_640 = !(temp_608 < sqrt(temp_639));
++            temp_641 = temp_638;
+2925 3
++                temp_641 = max((-(sqrt(temp_639))), temp_608);
++            }
++            temp_644 = temp_628;
++            temp_645 = temp_641;
++            temp_646 = temp_628;
++            if (!temp_640)
++            {
++                temp_644 = 1.0 / temp_628;
++            }
++            if (!temp_640)
++            {
++                temp_629 = sqrt(temp_639) + temp_641;
++            }
++            temp_649 = temp_629;
++            if (temp_640)
++            {
++                temp_645 = temp_608;
++            }
++            temp_637 = temp_645;
++            if (!temp_640)
++            {
++                temp_649 = temp_629 * temp_629;
++            }
++            if (!temp_640)
++            {
++                temp_646 = temp_644;
++            }
++            if (!temp_640)
++            {
++                temp_637 = temp_649 * temp_646;
++            }
++            temp_681 = clamp(0.0 + temp_637, 0.0, 1.0);
++            if (temp_681 > 0.0)
++            {
++                // 3. the light itself
++                temp_2 = g_b.xyzw;
+1755 3
+1761 4
+1769 3
+1777 1
++                temp_43 = fma(temp_3, temp_10 + (-(temp_25)), temp_25);
++                temp_44 = fma(temp_3, temp_11 + (-(temp_25)), temp_25);
++                temp_45 = fma(temp_3, temp_12 + (-(temp_25)), temp_25);
++                temp_134 = temp_137.y;
++                temp_136 = temp_137.w;
+1968 1
++                temp_150 = fma(temp_3, (-(temp_10)), temp_10);
++                temp_151 = temp_17 * temp_147;
++                temp_152 = temp_19 * temp_147;
++                temp_154 = fma(temp_3, (-(temp_11)), temp_11);
++                temp_155 = temp_18 * temp_147;
++                temp_156 = fma(temp_3, (-(temp_12)), temp_12);
++                temp_471 = temp_134 * temp_134;
++                temp_470 = min(temp_136 * temp_136, fma(temp_473, (-(temp_471)) + 1.0, temp_471)) * temp_475;
+3008 1
+3010 1
++                temp_684 = inversesqrt(temp_601) * temp_597;
++                temp_685 = inversesqrt(temp_601) * temp_595;
++                temp_686 = inversesqrt(temp_601) * temp_599;
++                temp_687 = clamp(inversesqrt(temp_601) * fp_c4.data[7].z, 0.0, 1.0);
++                temp_688 = clamp(temp_682 * (inversesqrt(temp_601) * fp_c4.data[6].w), 0.0, 1.0);
+4682 50
+4738 2
++                temp_1508 = temp_1474;
++                temp_1509 = temp_1475;
++                temp_1510 = temp_1476;
++                temp_1511 = temp_1478;
++                temp_1512 = temp_1477;
++                if (temp_1467)
++                {
++                    temp_1508 = temp_1473 + 0.00100000005;
++                }
+4750 1
++                temp_1515 = temp_1508;
+4752 3
++                    temp_1515 = 1.0 / temp_1508;
++                }
++                if (temp_1506)
++                {
++                    temp_1509 = fma(temp_1473, 3.5999999, 0.400000006);
++                    temp_1510 = temp_687 * temp_687;
++                }
++                temp_1520 = temp_1509;
++                temp_1521 = temp_1509;
++                temp_1522 = temp_1510;
++                if (temp_1506)
++                {
++                    temp_1520 = 1.0 / temp_1509;
++                }
++                if (temp_1506)
++                {
++                    temp_1521 = temp_1520;
++                }
++                temp_1525 = temp_1521;
++                if (temp_1506)
++                {
++                    temp_1522 = temp_1510 * temp_1521;
++                }
++                if (temp_1506)
++                {
++                    temp_1516 = clamp(fma(temp_1507, temp_1507, temp_1522), 0.0, 1.0);
++                }
++                temp_1528 = !(1.0 < 1.0);
++                temp_1529 = temp_1516;
++                if (temp_1467)
++                {
++                    temp_1511 = intBitsToFloat((floatBitsToInt(temp_1516) >> 31 << 31 | int(floatBitsToUint(temp_1516) >> 1)) + 0x1FBD1DF5);
++                }
++                temp_1531 = temp_1511;
++                if (!temp_1467)
++                {
++                    temp_1525 = temp_1516;
++                }
++                temp_1533 = temp_1525;
++                if (temp_1467)
++                {
++                    temp_1531 = fma(temp_1511, 3.0, temp_688);
++                }
++                temp_1535 = temp_1531;
++                if (temp_1467)
++                {
++                    temp_1535 = temp_688 * temp_1531 * 0.25;
++                }
++                temp_1537 = fma(fma(temp_1477, temp_1516, (-(temp_1477))), temp_1477, 1.0) * fma(fma(temp_1477, temp_1516, (-(temp_1477))), temp_1477, 1.0);
+4815 3
++                    temp_1533 = fma(temp_1535, temp_1515, temp_1516);
++                }
++                temp_1540 = (-(sqrt(temp_1516))) + 1.0;
+4822 4
++                temp_1542 = temp_1477;
++                temp_1543 = temp_1538;
++                if (temp_1467)
++                {
++                    temp_1542 = 1.0 / temp_1533;
++                }
++                temp_1545 = (-(temp_1473)) + 1.0;
+4835 3
++                    temp_1512 = temp_1542;
++                }
++                if (temp_1467)
++                {
++                    temp_1543 = temp_1512 * temp_1516;
++                }
+4846 1
++                temp_1550 = clamp(temp_44 * 50.0, 0.0, 1.0) * (temp_1545 * temp_1546);
++                if (temp_1528)
++                {
++                    temp_1529 = temp_1543;
++                }
++                temp_1552 = temp_1529;
++                if (!temp_1528)
++                {
++                    temp_1553 = sqrt(((-(1.0)) + 1.00010002) * (1.0 / (1.0 + 1.0)));
++                    temp_1552 = sqrt(1.0 / fma(temp_1553 * fma(intBitsToFloat((floatBitsToInt(temp_1533) >> 31 << 31 | int(floatBitsToUint(temp_1533) >> 1)) + 0x1FBD1DF5), 3.0, temp_1553) * 0.25, 1.0 / (temp_1473 + 0.00100000005), temp_1533) * temp_1533) * temp_1543;
++                }
++                temp_1555 = 1.0 / (temp_1537 * 3.14159274) * temp_1516 * temp_1552 * (1.0 / fma(temp_681, fma(temp_1514, temp_1540, sqrt(temp_1516)), temp_1514 * fma(temp_681, temp_1540, sqrt(temp_1516)))) * 0.5;
+3459 3
++                temp_807 = temp_681 * (fma(temp_1549, temp_43, temp_1550) * temp_1555);
++                temp_808 = temp_681 * (fma(temp_1549, temp_44, temp_1550) * temp_1555);
++                temp_809 = temp_681 * (fma(temp_1549, temp_45, temp_1550) * temp_1555);
++                temp_1652 = temp_466 * fp_c4.data[4].x;
++                temp_1653 = temp_466 * fp_c4.data[4].y;
++                temp_1654 = temp_466 * fp_c4.data[4].z;
++                temp_586 = temp_1654 * temp_806;
++                temp_587 = temp_1654 * (temp_809 * fp_c4.data[5].w);
++                temp_588 = temp_1652 * temp_805;
++                temp_589 = temp_1652 * (temp_807 * fp_c4.data[5].w);
++                temp_590 = temp_1653 * temp_804;
++                temp_591 = temp_1653 * (temp_808 * fp_c4.data[5].w);
++                temp_116 = temp_588 + temp_589;
++                temp_117 = temp_590 + temp_591;
++                temp_118 = temp_586 + temp_587;
++                temp_119 = !(0.0 != fp_c3.data[207].z) ? 0.0 : 0.0;
++                out_attr0.x = temp_116 * fp_c3.data[135].y;
++                out_attr0.y = temp_117 * fp_c3.data[135].y;
++                out_attr0.z = temp_118 * fp_c3.data[135].y;
++                out_attr0.w = temp_119 * fp_c3.data[135].y;
++                lit = true;
++            }
++        }
++        else if (model != 0)
++        {
++            body();
++            lit = true;
++        }
++    }
++    if (!lit || out_attr0.x == 0.0 && out_attr0.y == 0.0 && out_attr0.z == 0.0 && out_attr0.w == 0.0)
++        discard;
++}
++
+= file:upscaler/defade.dksh frag from -
++#version 450 core
++// The game's fade of close people, turned from a pattern of left-out pixels into an even see-through. Written by make_defade.py; defade.py is the same in numpy.
++// The game keeps a pixel iff n * 0.1 + fade >= 0.8333, n = (4 (y + J) + x + J) mod 9, x and y counted in the view, J = VIEW[152].x. So residues n0..8 are kept.
++layout (binding = 0, std140) uniform View { vec4 VIEW[160]; };      // 129.xy the view's first texel, 130.xy its size, 132.zw one texel of the scene textures, 152.x J
++layout (binding = 0) uniform sampler2D COLOR;                       // after the tone mapper, point sampler
++layout (binding = 1) uniform sampler2D DEPTH;                       // reversed, point sampler
++layout (location = 0) out vec4 o_color;
++
++#define EDGE 1.05
++// The four texels (ox, oy) .. (ox + 1, oy + 1) around the pixel: w = (ox, oy), z = (ox + 1, oy), x = (ox, oy + 1), y = (ox + 1, oy + 1).
++#define G(ox, oy) textureGather(DEPTH, (vec2(k) + vec2(ox, oy) + 1.0) * VIEW[132].zw)
++#define WRAP(v) ((v) >= 9 ? (v) - 9 : (v))
++
++void main()
++{
++    ivec2 k = ivec2(gl_FragCoord.xy);
++    vec3 c = texelFetch(COLOR, k, 0).rgb;
++    o_color = vec4(c, 1.0);
++    vec4 a0 = G(-1, -1), a1 = G(1, -1), a2 = G(-1, 1), a3 = G(1, 1);
++    vec4 hi = max(max(a0, a1), max(a2, a3)), lo = min(min(a0, a1), min(a2, a3));
++    float top = max(max(hi.x, hi.y), max(hi.z, hi.w));
++    if (min(min(lo.x, lo.y), min(lo.z, lo.w)) * EDGE > top)
++        return;                                                     // one surface: nothing to do
++
++    ivec2 v0 = ivec2(VIEW[129].xy), v1 = v0 + ivec2(VIEW[130].xy) - 1;
++    ivec2 p = k - v0;
++    int J = int(VIEW[152].x + 0.5);
++    int nc = (4 * (p.y + J) + p.x + J) % 9;
++    vec4 g00 = G(-2, -2);
++    vec4 g20 = G(0, -2);
++    vec4 g40 = G(2, -2);
++    vec4 g02 = G(-2, 0);
++    vec4 g22 = G(0, 0);
++    vec4 g42 = G(2, 0);
++    vec4 g04 = G(-2, 2);
++    vec4 g24 = G(0, 2);
++    vec4 g44 = G(2, 2);
++    int near = 0;
++    near |= g00.w * EDGE > top ? 1 : 0;
++    near |= g00.z * EDGE > top ? 2 : 0;
++    near |= g20.w * EDGE > top ? 4 : 0;
++    near |= g20.z * EDGE > top ? 8 : 0;
++    near |= g40.w * EDGE > top ? 16 : 0;
++    near |= g00.x * EDGE > top ? 32 : 0;
++    near |= g00.y * EDGE > top ? 64 : 0;
++    near |= g20.x * EDGE > top ? 128 : 0;
++    near |= g20.y * EDGE > top ? 256 : 0;
++    near |= g40.x * EDGE > top ? 512 : 0;
++    near |= g02.w * EDGE > top ? 1024 : 0;
++    near |= g02.z * EDGE > top ? 2048 : 0;
++    near |= g22.w * EDGE > top ? 4096 : 0;
++    near |= g22.z * EDGE > top ? 8192 : 0;
++    near |= g42.w * EDGE > top ? 16384 : 0;
++    near |= g02.x * EDGE > top ? 32768 : 0;
++    near |= g02.y * EDGE > top ? 65536 : 0;
++    near |= g22.x * EDGE > top ? 131072 : 0;
++    near |= g22.y * EDGE > top ? 262144 : 0;
++    near |= g42.x * EDGE > top ? 524288 : 0;
++    near |= g04.w * EDGE > top ? 1048576 : 0;
++    near |= g04.z * EDGE > top ? 2097152 : 0;
++    near |= g24.w * EDGE > top ? 4194304 : 0;
++    near |= g24.z * EDGE > top ? 8388608 : 0;
++    near |= g44.w * EDGE > top ? 16777216 : 0;
++    // The first residue that is kept: the smallest among the near pixels of the 4x4 block.
++    int n0 = 9, r;
++    r = WRAP(nc + 0);  n0 = (near & 8392704) != 0 ? min(n0, r) : n0;
++    r = WRAP(nc + 1);  n0 = (near & 16785408) != 0 ? min(n0, r) : n0;
++    r = WRAP(nc + 2);  n0 = (near & 16384) != 0 ? min(n0, r) : n0;
++    r = WRAP(nc + 3);  n0 = (near & 65536) != 0 ? min(n0, r) : n0;
++    r = WRAP(nc + 4);  n0 = (near & 131136) != 0 ? min(n0, r) : n0;
++    r = WRAP(nc + 5);  n0 = (near & 262272) != 0 ? min(n0, r) : n0;
++    r = WRAP(nc + 6);  n0 = (near & 524544) != 0 ? min(n0, r) : n0;
++    r = WRAP(nc + 7);  n0 = (near & 2097664) != 0 ? min(n0, r) : n0;
++    r = WRAP(nc + 8);  n0 = (near & 4196352) != 0 ? min(n0, r) : n0;
++    if (n0 == 0 || n0 == 9)
++        return;
++    // Where the rule keeps a pixel.
++    int kept = 0;
++    kept |= WRAP(nc + 0) >= n0 ? 8392706 : 0;
++    kept |= WRAP(nc + 1) >= n0 ? 16785412 : 0;
++    kept |= WRAP(nc + 2) >= n0 ? 49160 : 0;
++    kept |= WRAP(nc + 3) >= n0 ? 65584 : 0;
++    kept |= WRAP(nc + 4) >= n0 ? 131136 : 0;
++    kept |= WRAP(nc + 5) >= n0 ? 262272 : 0;
++    kept |= WRAP(nc + 6) >= n0 ? 1573120 : 0;
++    kept |= WRAP(nc + 7) >= n0 ? 2098688 : 0;
++    kept |= WRAP(nc + 8) >= n0 ? 4196353 : 0;
++    int wrong = near ^ kept, low = ~near & ~kept;
++    // Proven holes among the pixel and its eight neighbours.
++    int holes = 0, nt;
++    if ((low & 64) != 0 && (wrong & 7399) == 0)
++    {
++        nt = WRAP(nc + 4);
++        float zl = texelFetch(DEPTH, clamp(k + ivec2(-1 - (nt + 1), -1), v0, v1), 0).x;
++        float zr = texelFetch(DEPTH, clamp(k + ivec2(-1 + (n0 - nt), -1), v0, v1), 0).x;
++        holes |= (zl * EDGE > top && zr * EDGE > top) ? 1 : 0;
++    }
++    if ((low & 128) != 0 && (wrong & 14798) == 0)
++    {
++        nt = WRAP(nc + 5);
++        float zl = texelFetch(DEPTH, clamp(k + ivec2(0 - (nt + 1), -1), v0, v1), 0).x;
++        float zr = texelFetch(DEPTH, clamp(k + ivec2(0 + (n0 - nt), -1), v0, v1), 0).x;
++        holes |= (zl * EDGE > top && zr * EDGE > top) ? 2 : 0;
++    }
++    if ((low & 256) != 0 && (wrong & 29596) == 0)
++    {
++        nt = WRAP(nc + 6);
++        float zl = texelFetch(DEPTH, clamp(k + ivec2(1 - (nt + 1), -1), v0, v1), 0).x;
++        float zr = texelFetch(DEPTH, clamp(k + ivec2(1 + (n0 - nt), -1), v0, v1), 0).x;
++        holes |= (zl * EDGE > top && zr * EDGE > top) ? 4 : 0;
++    }
++    if ((low & 2048) != 0 && (wrong & 236768) == 0)
++    {
++        nt = WRAP(nc + 8);
++        float zl = texelFetch(DEPTH, clamp(k + ivec2(-1 - (nt + 1), 0), v0, v1), 0).x;
++        float zr = texelFetch(DEPTH, clamp(k + ivec2(-1 + (n0 - nt), 0), v0, v1), 0).x;
++        holes |= (zl * EDGE > top && zr * EDGE > top) ? 8 : 0;
++    }
++    if ((low & 4096) != 0 && (wrong & 473536) == 0)
++    {
++        nt = WRAP(nc + 0);
++        float zl = texelFetch(DEPTH, clamp(k + ivec2(0 - (nt + 1), 0), v0, v1), 0).x;
++        float zr = texelFetch(DEPTH, clamp(k + ivec2(0 + (n0 - nt), 0), v0, v1), 0).x;
++        holes |= (zl * EDGE > top && zr * EDGE > top) ? 16 : 0;
++    }
++    if ((low & 8192) != 0 && (wrong & 947072) == 0)
++    {
++        nt = WRAP(nc + 1);
++        float zl = texelFetch(DEPTH, clamp(k + ivec2(1 - (nt + 1), 0), v0, v1), 0).x;
++        float zr = texelFetch(DEPTH, clamp(k + ivec2(1 + (n0 - nt), 0), v0, v1), 0).x;
++        holes |= (zl * EDGE > top && zr * EDGE > top) ? 32 : 0;
++    }
++    if ((low & 65536) != 0 && (wrong & 7576576) == 0)
++    {
++        nt = WRAP(nc + 3);
++        float zl = texelFetch(DEPTH, clamp(k + ivec2(-1 - (nt + 1), 1), v0, v1), 0).x;
++        float zr = texelFetch(DEPTH, clamp(k + ivec2(-1 + (n0 - nt), 1), v0, v1), 0).x;
++        holes |= (zl * EDGE > top && zr * EDGE > top) ? 64 : 0;
++    }
++    if ((low & 131072) != 0 && (wrong & 15153152) == 0)
++    {
++        nt = WRAP(nc + 4);
++        float zl = texelFetch(DEPTH, clamp(k + ivec2(0 - (nt + 1), 1), v0, v1), 0).x;
++        float zr = texelFetch(DEPTH, clamp(k + ivec2(0 + (n0 - nt), 1), v0, v1), 0).x;
++        holes |= (zl * EDGE > top && zr * EDGE > top) ? 128 : 0;
++    }
++    if ((low & 262144) != 0 && (wrong & 30306304) == 0)
++    {
++        nt = WRAP(nc + 5);
++        float zl = texelFetch(DEPTH, clamp(k + ivec2(1 - (nt + 1), 1), v0, v1), 0).x;
++        float zr = texelFetch(DEPTH, clamp(k + ivec2(1 + (n0 - nt), 1), v0, v1), 0).x;
++        holes |= (zl * EDGE > top && zr * EDGE > top) ? 256 : 0;
++    }
++    bool me = (near & 4096) != 0;
++    if (me ? holes == 0 : (holes & 16) == 0)
++        return;
++    // A hole takes the near colours around it, a kept pixel what the holes around it show.
++    int take = me ? holes : 0;
++    vec4 sum = vec4(0.0);
++    if (me ? (take & 1) != 0 : (near & 64) != 0) sum += vec4(texelFetch(COLOR, k + ivec2(-1, -1), 0).rgb, 1.0);
++    if (me ? (take & 2) != 0 : (near & 128) != 0) sum += vec4(texelFetch(COLOR, k + ivec2(0, -1), 0).rgb, 1.0);
++    if (me ? (take & 4) != 0 : (near & 256) != 0) sum += vec4(texelFetch(COLOR, k + ivec2(1, -1), 0).rgb, 1.0);
++    if (me ? (take & 8) != 0 : (near & 2048) != 0) sum += vec4(texelFetch(COLOR, k + ivec2(-1, 0), 0).rgb, 1.0);
++    if (me ? (take & 16) != 0 : (near & 4096) != 0) sum += vec4(texelFetch(COLOR, k + ivec2(0, 0), 0).rgb, 1.0);
++    if (me ? (take & 32) != 0 : (near & 8192) != 0) sum += vec4(texelFetch(COLOR, k + ivec2(1, 0), 0).rgb, 1.0);
++    if (me ? (take & 64) != 0 : (near & 65536) != 0) sum += vec4(texelFetch(COLOR, k + ivec2(-1, 1), 0).rgb, 1.0);
++    if (me ? (take & 128) != 0 : (near & 131072) != 0) sum += vec4(texelFetch(COLOR, k + ivec2(0, 1), 0).rgb, 1.0);
++    if (me ? (take & 256) != 0 : (near & 262144) != 0) sum += vec4(texelFetch(COLOR, k + ivec2(1, 1), 0).rgb, 1.0);
++    float share = float(9 - n0) * (1.0 / 9.0);
++    vec3 other = sum.rgb / max(sum.a, 1.0);
++    o_color = vec4(c + (me ? 1.0 - share : share) * (other - c), 1.0);
++}
++

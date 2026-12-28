@@ -1,0 +1,9 @@
+[package]
+name = "p3r-cli"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-2.0-only"
+description = "Builds an installable Switch title of Persona 3 Reload from your own Switch 2 dump, from a command line"
+
+[dependencies]
+engine = { path = "../engine" }

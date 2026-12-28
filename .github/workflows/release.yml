@@ -1,0 +1,128 @@
+# Builds everything a release holds from the code in this repository, on GitHub's machines, and signs it.
+#
+# Anybody can run this in a fork of their own (Actions, release, Run workflow) and compare the checksums it prints with those of the release.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # What runs on the console, to show that its source is whole; the release takes port/runtime.nso as it lies here (docs/verify.md). devkitPro's own image, its packages at the very versions runtime/versions.txt names.
+  runtime:
+    needs: shader-compiler
+    runs-on: ubuntu-24.04
+    container: devkitpro/devkita64:20260219
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: own-shaders
+          path: runtime/src/runtime/shaders_bin
+      - name: The same compiler and libraries as the port was tested with
+        run: |
+          from=https://pkg.devkitpro.org/packages
+          dkp-pacman -U --noconfirm $(while read -r name version; do
+            case $name in *-newlib | libnx | deko3d | switch-ffmpeg) echo "$from/$name-$version-any.pkg.tar.zst" ;; *) echo "$from/linux/x86_64/$name-$version-x86_64.pkg.tar.zst" ;; esac
+          done < runtime/versions.txt)
+          dkp-pacman -Q $(cut -d' ' -f1 runtime/versions.txt) | tee versions.txt
+          diff versions.txt runtime/versions.txt
+      - name: Build
+        run: |
+          make -C runtime/app FRONT=game -j4
+          bash runtime/npdm.sh
+          cp port/runtime.nso port/runtime.npdm .
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: runtime
+          path: |
+            runtime.nso
+            runtime.npdm
+
+  # GLSL to the console's shader code.
+  shader-compiler:
+    runs-on: windows-2025
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2.35.0
+        with:
+          msystem: UCRT64
+          update: true
+          install: bison flex mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-meson mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-python-mako
+      - run: bash compiler/build.sh
+      - name: The port's own shaders, each against its known checksum
+        run: bash compiler/own.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: shader-compiler
+          path: bin/uam.exe
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: own-shaders
+          path: runtime/src/runtime/shaders_bin
+
+  # The game's shaders to GLSL.
+  shader-translator:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: translator/global.json
+      - run: ./translator/build.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: shader-translator
+          path: bin/translate.exe
+
+  release:
+    needs: [shader-compiler, shader-translator]
+    runs-on: windows-2025
+    permissions:
+      contents: write # the draft of the release
+      id-token: write # the signature
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: made
+      - name: Put the parts where they belong
+        run: |
+          New-Item -ItemType Directory -Force bin | Out-Null
+          Copy-Item made/shader-compiler/uam.exe, made/shader-translator/translate.exe bin
+      - name: The window, the command line, the tests
+        run: |
+          Get-ChildItem (Join-Path (& "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath) 'VC\Tools\MSVC') | Select-Object -ExpandProperty Name
+          ./build.ps1
+          cargo test --release --locked
+      - name: No network function in any of them
+        run: python app/imports.py --none target/release/p3r-window.exe target/release/p3r-cli.exe bin/uam.exe bin/translate.exe
+      - name: Pack
+        run: ./pack.ps1
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            out/0x1A-P3R.zip
+            out/0x1A-P3R/0x1A-P3R.exe
+            out/0x1A-P3R/p3r-cli.exe
+            out/0x1A-P3R/bin/*.exe
+            out/0x1A-P3R/port/runtime.nso
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: 0x1A-P3R
+          path: |
+            out/0x1A-P3R.zip
+            out/SHA256SUMS.txt
+      - name: A draft of the release; a person publishes it
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create ${{ github.ref_name }} out/0x1A-P3R.zip out/SHA256SUMS.txt --draft --title "0x1A P3R ${{ github.ref_name }}" --notes-file docs/release-notes.md

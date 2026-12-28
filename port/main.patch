@@ -1,0 +1,58 @@
+# What is changed in the game's program when the title is built: a word of its code (place, old, new) or one of its texts, which keeps its length.
+# The rest is changed while it runs: the lines "patch" in game.ini. Places are those of version 1.0.3's own program.
+
+# The settings of the game's mode of 30 frames a second, four of them put to the values its makers use for 60 or for the handheld:
+# light in see-through things in 32 steps instead of 64 (7 ms a frame), no ambient occlusion (7.6 ms), the sun's shadows at 1024 points (8 ms), others at 512
+"r.TranslucencyLightingVolumeDim 64" "r.TranslucencyLightingVolumeDim 32"
+"r.AmbientOcclusionLevels 1" "r.AmbientOcclusionLevels 0"
+"r.Shadow.MaxCSMResolution 2048" "r.Shadow.MaxCSMResolution 1024"
+"r.Shadow.MaxResolution 1024" "r.Shadow.MaxResolution 0512"
+# and the size of the picture: that of the console's screen
+"r.DynamicRes.FrameTimeBudget 33.3" "r.SetRes 1280x720                "
+
+# The game's window and the four layers of its interface: 1280x720 instead of 1920x1080
+0x1825ad8 5280f008 5280a008 the window's width
+0x1825ae4 52808708 52805a08 its height
+0xb2e018 5280f001 5280a001 a layer's width
+0xb2e01c 52808702 52805a02 its height
+0xb2e0d0 5280f001 5280a001
+0xb2e0d4 52808702 52805a02
+0xb2e180 5280f001 5280a001
+0xb2e184 52808702 52805a02
+0xb2e230 5280f001 5280a001
+0xb2e234 52808702 52805a02
+
+# Sixteen places inside a point for the upscaler to look at, one after another, where the game asks for two
+0xd655ac 2a0003f4 52800214
+
+# People are left out of the pass that draws depth alone: they are drawn again right after it anyway
+0x2a74a30 52800068 52800048 the pass's kind: what hides others, not everything
+0x2a74a38 52800028 14000015 nothing that moves, and the next pass keeps writing depth
+0x26b9af8 372805e8 d503201f what is said to hide others is looked at as well
+
+# The rings of the interface (health, spirit): a buffer they hold already is held once more and let go of around every store. Each pair is a locked
+# operation less, left out (d503201f) or answered at once (52800048)
+0x1011844 17b038f9 d503201f
+0x10118b4 17b038e7 52800048
+0x1011998 17b038c2 d503201f
+0x1011a1c 17b038ab 52800048
+0x1011b5c 17b0386f d503201f
+0x1011bcc 17b0385d 52800048
+0x1011c4c 17b03851 d503201f
+0x1011c58 17b03858 52800048
+0x1011cb0 17b03856 d503201f
+0x1011cc0 17b0385c 52800048
+0x1011d2c 17b03855 d503201f
+0x1011d40 17b0385a 52800048
+0x1011dcc 17b0384b d503201f
+0x1011ddc 17b03851 52800048
+0x1011e30 17b03850 d503201f
+0x1011e40 17b03856 52800048
+0x1011e90 17b03856 d503201f
+0x1011ea0 17b0385c 52800048
+0x1011eec 17b0385d d503201f
+0x1011ef8 17b03864 52800048
+0x1011f4c 17b03863 d503201f
+0x1011f60 17b03868 52800048
+0x1012014 17b0384f d503201f
+0x1012024 17b03855 52800048

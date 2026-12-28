@@ -1,0 +1,12 @@
+# Every text with the same line ends on every computer: the files in port/ are part of what is built, and their checksums are published.
+* text=auto eol=lf
+*.ps1 text eol=crlf
+docs/README.txt text eol=crlf
+*.bin binary
+*.ico binary
+*.ttf binary
+*.png binary
+*.lists binary
+*.dksh binary
+engine/data/sign.* binary
+port/files/** -text

@@ -1,0 +1,10 @@
+The runtime (port/runtime.nso) plays the game's films with FFmpeg 7.1, linked in as devkitPro builds it for the Switch: with --enable-gpl, under
+the GNU General Public License, version 2 or (at your option) any later version. The text of version 2 is in "0x1A-P3R (GPL-2.0).txt".
+
+  source of FFmpeg:           https://ffmpeg.org/releases/ffmpeg-7.1.tar.xz
+  how devkitPro builds it:    https://github.com/devkitPro/pacman-packages/tree/master/switch/ffmpeg (package switch-ffmpeg 7.1-5)
+  the runtime's own source:   the folder runtime/ of the repository
+
+Because of this the runtime as a finished program is under the GPL, version 2 or later, although its own source is under the MIT licence.
+
+Copyright (c) 2000-2024 the FFmpeg developers

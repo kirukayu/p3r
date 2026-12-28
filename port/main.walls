@@ -1,0 +1,29 @@
+# Words of the game's program that are changed while it runs. The shortening in engine/src/a57.rs stops at them. This list belongs to game.ini: some of
+# its lines name words the shortening made, so both change together or not at all.
+d3fb58
+d3fb5c
+183a3a0
+1d2f598
+26b9b2c
+26b9b30
+26b9b34
+26b9b38
+26b9b3c
+26b9b40
+26b9b44
+2aebb40
+2b51de0
+2b528a0
+358a02c
+35934cc
+3593558
+36dae00
+3aa1340
+3b9e1dc
+3b9e2b0
+3ba4de0
+400b750
+400b76c
+400b8b0
+400b8cc
+4146d8c

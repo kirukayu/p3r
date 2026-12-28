@@ -1,0 +1,778 @@
+= fac004e3c6809088 frag from -
+: 0403000000000f0003030404020500814000600101813000600102815000600103816000200104816001c00005816001800006816001a00007817000300108816001900009816001b0000a81d00040010b81f00050010c81e00060010d81000160010e8120001001
++#version 450 core
++#extension GL_ARB_gpu_shader_int64 : enable
++#pragma optionNV(fastmath off)
++layout (binding = 3, std140) uniform _fp_c3
++{
++    precise vec4 data[4096];
++} fp_c3;
++layout (binding = 4) uniform sampler2D t4;
++layout (binding = 10) uniform sampler2D t10;
++layout (binding = 12) uniform sampler2D t12;
++
++layout (location = 2) in vec4 in_attr2;
++layout (location = 0) out precise vec4 out_attr0;
++
++void main()
++{
++    precise float u = in_attr2.x, v = in_attr2.y;
++    precise vec3 n = texture(t4, vec2(u, v)).xyz;
++    precise float t0 = fp_c3.data[142].z * 0.0299999993, t1 = fp_c3.data[142].z * 0.100000001;
++    precise float s = t1 + (-(floor(t1)));
++    precise vec3 j = texture(t10, vec2(fma(u, 2.0, n.y * 0.200000003), fma(n.z, 0.200000003, fma(v, 2.0, t0 + (-(floor(t0))))))).xyz;
++    precise vec3 d = texture(t12, vec2(u, v)).xyz;
++    precise float p = fma(s, 2.0, -1.0) * 6.28318548 * 0.159154937;
++    precise float q = (p - roundEven(p)) * 6.28318548;
++    precise float co = cos(q), si = sin(q) * 0.577350259;
++    precise float y = n.z + (n.x + n.y);
++    precise float z0 = fma(y, 0.333333313, fma(fma(y, -0.333333313, n.y), co, (n.x + (-(n.z))) * si));
++    precise float z1 = fma(y, 0.333333313, fma(fma(y, -0.333333313, n.x), co, ((-(n.y)) + n.z) * si));
++    precise float i = max(z0 * z0, 1.0);
++    precise float o = z1 * z1 * (z1 * z1);
++    precise float r = i * fma(sqrt(j.x), 0.492401779, 0.00759819988);
++    r = fma(o, (-(r)) + d.x, r);
++    precise float g = i * fma(sqrt(j.y), 0.987182021, 0.01281795);
++    g = fma(o, (-(g)) + d.y, g);
++    precise float b = i * fma(sqrt(j.z), 0.708229542, 0.291770697);
++    b = fma(o, (-(b)) + d.z, b);
++    out_attr0.x = !(r <= 0.0) ? exp2(log2(abs(r)) * 0.45449999) : 0.0;
++    out_attr0.y = !(g <= 0.0) ? exp2(log2(abs(g)) * 0.45449999) : 0.0;
++    out_attr0.z = !(b <= 0.0) ? exp2(log2(abs(b)) * 0.45449999) : 0.0;
++    out_attr0.w = clamp(max(z1, max(z0, 0.0)), 0.0, 1.0);
++}
++
+= fac0130e7f8bd852 frag from -
+: 0403000000000c0003030404020500811001800001811001a00002814000100103813000100104815000100105816000f00006817000000107811001c00008811001900009811001b0000a811001d0000b812000e0000000
++#version 450 core
++#extension GL_ARB_gpu_shader_int64 : enable
++#pragma optionNV(fastmath off)
++layout (binding = 3) uniform sampler2D t3;
++
++layout (location = 2) in vec4 in_attr2;
++layout (location = 0) out precise vec4 out_attr0;
++
++void main()
++{
++    precise float u = in_attr2.x, v = in_attr2.y;
++    precise vec4 f = texture(t3, vec2(u, v)).xyzw;
++    precise float r = f.x, g = f.y, b = f.z, a = f.w;
++    precise float a2 = a * 2.0;
++    out_attr0.x = !(r <= 0.0) ? exp2(log2(abs(r)) * 0.45449999) : 0.0;
++    out_attr0.y = !(g <= 0.0) ? exp2(log2(abs(g)) * 0.45449999) : 0.0;
++    out_attr0.z = !(b <= 0.0) ? exp2(log2(abs(b)) * 0.45449999) : 0.0;
++    out_attr0.w = clamp(a2, 0.0, 1.0);
++}
++
+= fac034fc9a5868ab frag from -
+: 040300000000070003030404020500814000c00001813000c00002815000c00003816000a00004817000b00005818000c000068120009000
++#version 450 core
++#extension GL_ARB_gpu_shader_int64 : enable
++#pragma optionNV(fastmath off)
++layout (binding = 2, std140) uniform _fp_c5
++{
++    precise vec4 data[4096];
++} fp_c5;
++layout (binding = 1) uniform sampler2D t1;
++
++layout (location = 2) in vec4 in_attr2;
++layout (location = 0) out precise vec4 out_attr0;
++
++void main()
++{
++    precise float u = in_attr2.x, v = in_attr2.y;
++    precise float a = texture(t1, vec2(u, v)).w;
++    precise float r = !(0.0 >= fp_c5.data[1].x) ? exp2(log2(abs(fp_c5.data[1].x)) * 2.20000005) : 0.0;
++    out_attr0.x = !(r <= 0.0) ? exp2(log2(abs(r)) * 0.45449999) : 0.0;
++    precise float g = !(0.0 >= fp_c5.data[1].y) ? exp2(log2(abs(fp_c5.data[1].y)) * 2.20000005) : 0.0;
++    out_attr0.y = !(g <= 0.0) ? exp2(log2(abs(g)) * 0.45449999) : 0.0;
++    precise float b = !(0.0 >= fp_c5.data[1].z) ? exp2(log2(abs(fp_c5.data[1].z)) * 2.20000005) : 0.0;
++    out_attr0.z = !(b <= 0.0) ? exp2(log2(abs(b)) * 0.45449999) : 0.0;
++    out_attr0.w = clamp(a * 2.0, 0.0, 1.0);
++}
++
+= fac104e3c6809088 frag from -
+: 0403000000000f0003030404020500814000600101813000600102815000600103816000200104816001c00005816001800006816001a00007817000300108816001900009816001b0000a81d00040010b81f00050010c81e00060010d81000160010e8120001001
++#version 450 core
++#extension GL_ARB_gpu_shader_int64 : enable
++#pragma optionNV(fastmath off)
++layout (binding = 3, std140) uniform _fp_c3
++{
++    precise vec4 data[4096];
++} fp_c3;
++layout (binding = 1) uniform sampler2D t1;
++layout (binding = 4) uniform sampler2D t4;
++layout (binding = 10) uniform sampler2D t10;
++layout (binding = 12) uniform sampler2D t12;
++
++layout (location = 2) in vec4 in_attr2;
++layout (location = 0) out precise vec4 out_attr0;
++
++void main()
++{
++    precise float u = in_attr2.x, v = in_attr2.y;
++    precise vec4 f = texture(t1, vec2(u, v)).xyzw;
++    precise float r = f.x, g = f.y, b = f.z, a = f.w;
++    precise float a2 = a * 2.0;
++    precise float rm = fma(clamp((-(a2)) + 2.22000003, 0.0, 1.0), -1.23000002, 1.23000002);
++    r = clamp(fma(0.5, rm, r), 0.0, 1.0);
++    g = clamp(fma(0.5, rm, g), 0.0, 1.0);
++    b = clamp(fma(0.5, rm, b), 0.0, 1.0);
++    precise vec3 n = texture(t4, vec2(u, v)).xyz;
++    precise float t0 = fp_c3.data[142].z * 0.0299999993, t1 = fp_c3.data[142].z * 0.100000001;
++    precise float s = t1 + (-(floor(t1)));
++    precise vec3 j = texture(t10, vec2(fma(u, 2.0, n.y * 0.200000003), fma(n.z, 0.200000003, fma(v, 2.0, t0 + (-(floor(t0))))))).xyz;
++    precise vec3 d = texture(t12, vec2(u, v)).xyz;
++    precise float p = fma(s, 2.0, -1.0) * 6.28318548 * 0.159154937;
++    precise float q = (p - roundEven(p)) * 6.28318548;
++    precise float co = cos(q), si = sin(q) * 0.577350259;
++    precise float y = n.z + (n.x + n.y);
++    precise float z0 = fma(y, 0.333333313, fma(fma(y, -0.333333313, n.y), co, (n.x + (-(n.z))) * si));
++    precise float z1 = fma(y, 0.333333313, fma(fma(y, -0.333333313, n.x), co, ((-(n.y)) + n.z) * si));
++    precise float al = clamp(0.0 + a2, 0.0, 1.0);
++    precise float i = max(z0 * z0, (-(al)) + 1.0);
++    precise float o = z1 * z1 * (z1 * z1);
++    r = fma(i, (-(r)) + fma(sqrt(j.x), 0.492401779, 0.00759819988), r);
++    r = fma(o, (-(r)) + d.x, r);
++    g = fma(i, (-(g)) + fma(sqrt(j.y), 0.987182021, 0.01281795), g);
++    g = fma(o, (-(g)) + d.y, g);
++    b = fma(i, (-(b)) + fma(sqrt(j.z), 0.708229542, 0.291770697), b);
++    b = fma(o, (-(b)) + d.z, b);
++    out_attr0.x = !(r <= 0.0) ? exp2(log2(abs(r)) * 0.45449999) : 0.0;
++    out_attr0.y = !(g <= 0.0) ? exp2(log2(abs(g)) * 0.45449999) : 0.0;
++    out_attr0.z = !(b <= 0.0) ? exp2(log2(abs(b)) * 0.45449999) : 0.0;
++    out_attr0.w = clamp(max(z1, max(z0, al)), 0.0, 1.0);
++}
++
+= fac1130e7f8bd852 frag from -
+: 0403000000000c0003030404020500811001800001811001a00002814000100103813000100104815000100105816000f00006817000000107811001c00008811001900009811001b0000a811001d0000b812000e0000000
++#version 450 core
++#extension GL_ARB_gpu_shader_int64 : enable
++#pragma optionNV(fastmath off)
++layout (binding = 3) uniform sampler2D t3;
++
++layout (location = 2) in vec4 in_attr2;
++layout (location = 0) out precise vec4 out_attr0;
++
++void main()
++{
++    precise float u = in_attr2.x, v = in_attr2.y;
++    precise vec4 f = texture(t3, vec2(u, v)).xyzw;
++    precise float r = f.x, g = f.y, b = f.z, a = f.w;
++    precise float a2 = a * 2.0;
++    precise float rm = fma(clamp((-(a2)) + 2.22000003, 0.0, 1.0), -1.23000002, 1.23000002);
++    r = clamp(fma(0.5, rm, r), 0.0, 1.0);
++    g = clamp(fma(0.5, rm, g), 0.0, 1.0);
++    b = clamp(fma(0.5, rm, b), 0.0, 1.0);
++    out_attr0.x = !(r <= 0.0) ? exp2(log2(abs(r)) * 0.45449999) : 0.0;
++    out_attr0.y = !(g <= 0.0) ? exp2(log2(abs(g)) * 0.45449999) : 0.0;
++    out_attr0.z = !(b <= 0.0) ? exp2(log2(abs(b)) * 0.45449999) : 0.0;
++    out_attr0.w = clamp(a2, 0.0, 1.0);
++}
++
+= fac134fc9a5868ab frag from -
+: 040300000000070003030404020500814000c00001813000c00002815000c00003816000a00004817000b00005818000c000068120009000
++#version 450 core
++#extension GL_ARB_gpu_shader_int64 : enable
++#pragma optionNV(fastmath off)
++layout (binding = 2, std140) uniform _fp_c5
++{
++    precise vec4 data[4096];
++} fp_c5;
++layout (binding = 0) uniform sampler2D t0;
++layout (binding = 1) uniform sampler2D t1;
++layout (binding = 2) uniform sampler2D t2;
++
++layout (location = 2) in vec4 in_attr2;
++layout (location = 0) out precise vec4 out_attr0;
++
++void main()
++{
++    precise float u = in_attr2.x, v = in_attr2.y;
++    precise float a = texture(t1, vec2(u, v)).w;
++    precise float mo = texture(t0, vec2((u + (-(fp_c5.data[2].w))) * fp_c5.data[3].y, (v + (-(fp_c5.data[4].y))) * fp_c5.data[4].w)).w;
++    a = fma(clamp(mo * 2.0, 0.0, 1.0) * (v < fp_c5.data[5].w && u < fp_c5.data[5].y && !(v < fp_c5.data[4].y) && !(u < fp_c5.data[2].w) ? 1.0 : 0.0), (-(a)) + max(mo, 0.5), a);
++    precise float ey = texture(t2, vec2((u + (-(fp_c5.data[6].y))) * fp_c5.data[6].w, (v + (-(fp_c5.data[7].y))) * fp_c5.data[7].w)).w;
++    a = fma(clamp(ey * 2.0, 0.0, 1.0) * (v < fp_c5.data[8].w && u < fp_c5.data[8].y && !(v < fp_c5.data[7].y) && !(u < fp_c5.data[6].y) ? 1.0 : 0.0), (-(a)) + max(ey, 0.5), a);
++    precise float r = !(0.0 >= fp_c5.data[1].x) ? exp2(log2(abs(fp_c5.data[1].x)) * 2.20000005) : 0.0;
++    out_attr0.x = !(r <= 0.0) ? exp2(log2(abs(r)) * 0.45449999) : 0.0;
++    precise float g = !(0.0 >= fp_c5.data[1].y) ? exp2(log2(abs(fp_c5.data[1].y)) * 2.20000005) : 0.0;
++    out_attr0.y = !(g <= 0.0) ? exp2(log2(abs(g)) * 0.45449999) : 0.0;
++    precise float b = !(0.0 >= fp_c5.data[1].z) ? exp2(log2(abs(fp_c5.data[1].z)) * 2.20000005) : 0.0;
++    out_attr0.z = !(b <= 0.0) ? exp2(log2(abs(b)) * 0.45449999) : 0.0;
++    out_attr0.w = clamp(a * 2.0, 0.0, 1.0);
++}
++
+= fac204e3c6809088 frag from -
+: 0403000000000f0003030404020500814000600101813000600102815000600103816000200104816001c00005816001800006816001a00007817000300108816001900009816001b0000a81d00040010b81f00050010c81e00060010d81000160010e8120001001
++#version 450 core
++#extension GL_ARB_gpu_shader_int64 : enable
++#pragma optionNV(fastmath off)
++layout (binding = 3, std140) uniform _fp_c3
++{
++    precise vec4 data[4096];
++} fp_c3;
++layout (binding = 2, std140) uniform _fp_c5
++{
++    precise vec4 data[4096];
++} fp_c5;
++layout (binding = 0) uniform sampler2D t0;
++layout (binding = 1) uniform sampler2D t1;
++layout (binding = 2) uniform sampler2D t2;
++layout (binding = 4) uniform sampler2D t4;
++layout (binding = 10) uniform sampler2D t10;
++layout (binding = 12) uniform sampler2D t12;
++
++layout (location = 2) in vec4 in_attr2;
++layout (location = 0) out precise vec4 out_attr0;
++
++void main()
++{
++    precise float u = in_attr2.x, v = in_attr2.y;
++    precise vec4 f = texture(t1, vec2(u, v)).xyzw;
++    precise float r = f.x, g = f.y, b = f.z, a = f.w;
++    precise vec4 mo = texture(t0, vec2((u + (-(fp_c5.data[7].y))) * fp_c5.data[7].w, (v + (-(fp_c5.data[8].w))) * fp_c5.data[9].y)).xyzw;
++    precise float wmo = clamp(mo.w * 2.0, 0.0, 1.0) * (v < fp_c5.data[10].y && u < fp_c5.data[9].w && !(v < fp_c5.data[8].w) && !(u < fp_c5.data[7].y) ? 1.0 : 0.0);
++    r = fma(wmo, (-(r)) + mo.x, r);
++    g = fma(wmo, (-(g)) + mo.y, g);
++    b = fma(wmo, (-(b)) + mo.z, b);
++    a = fma(wmo, (-(a)) + max(mo.w, 0.5), a);
++    precise vec4 ey = texture(t2, vec2((u + (-(fp_c5.data[10].w))) * fp_c5.data[11].y, (v + (-(fp_c5.data[11].w))) * fp_c5.data[12].y)).xyzw;
++    precise float wey = clamp(ey.w * 2.0, 0.0, 1.0) * (v < fp_c5.data[13].y && u < fp_c5.data[12].w && !(v < fp_c5.data[11].w) && !(u < fp_c5.data[10].w) ? 1.0 : 0.0);
++    r = fma(wey, (-(r)) + ey.x, r);
++    g = fma(wey, (-(g)) + ey.y, g);
++    b = fma(wey, (-(b)) + ey.z, b);
++    a = fma(wey, (-(a)) + max(ey.w, 0.5), a);
++    precise float a2 = a * 2.0;
++    precise float rm = fma(clamp((-(a2)) + 2.22000003, 0.0, 1.0), -1.23000002, 1.23000002);
++    r = clamp(fma(0.5, rm, r), 0.0, 1.0);
++    g = clamp(fma(0.5, rm, g), 0.0, 1.0);
++    b = clamp(fma(0.5, rm, b), 0.0, 1.0);
++    precise vec3 n = texture(t4, vec2(u, v)).xyz;
++    precise float t0 = fp_c3.data[142].z * 0.0299999993, t1 = fp_c3.data[142].z * 0.100000001;
++    precise float s = t1 + (-(floor(t1)));
++    precise vec3 j = texture(t10, vec2(fma(u, 2.0, n.y * 0.200000003), fma(n.z, 0.200000003, fma(v, 2.0, t0 + (-(floor(t0))))))).xyz;
++    precise vec3 d = texture(t12, vec2(u, v)).xyz;
++    precise float p = fma(s, 2.0, -1.0) * 6.28318548 * 0.159154937;
++    precise float q = (p - roundEven(p)) * 6.28318548;
++    precise float co = cos(q), si = sin(q) * 0.577350259;
++    precise float y = n.z + (n.x + n.y);
++    precise float z0 = fma(y, 0.333333313, fma(fma(y, -0.333333313, n.y), co, (n.x + (-(n.z))) * si));
++    precise float z1 = fma(y, 0.333333313, fma(fma(y, -0.333333313, n.x), co, ((-(n.y)) + n.z) * si));
++    precise float al = clamp(0.0 + a2, 0.0, 1.0);
++    precise float i = max(z0 * z0, (-(al)) + 1.0);
++    precise float o = z1 * z1 * (z1 * z1);
++    r = fma(i, (-(r)) + fma(sqrt(j.x), 0.492401779, 0.00759819988), r);
++    r = fma(o, (-(r)) + d.x, r);
++    g = fma(i, (-(g)) + fma(sqrt(j.y), 0.987182021, 0.01281795), g);
++    g = fma(o, (-(g)) + d.y, g);
++    b = fma(i, (-(b)) + fma(sqrt(j.z), 0.708229542, 0.291770697), b);
++    b = fma(o, (-(b)) + d.z, b);
++    out_attr0.x = !(r <= 0.0) ? exp2(log2(abs(r)) * 0.45449999) : 0.0;
++    out_attr0.y = !(g <= 0.0) ? exp2(log2(abs(g)) * 0.45449999) : 0.0;
++    out_attr0.z = !(b <= 0.0) ? exp2(log2(abs(b)) * 0.45449999) : 0.0;
++    out_attr0.w = clamp(max(z1, max(z0, al)), 0.0, 1.0);
++}
++
+= fac2130e7f8bd852 frag from -
+: 0403000000000c0003030404020500811001800001811001a00002814000100103813000100104815000100105816000f00006817000000107811001c00008811001900009811001b0000a811001d0000b812000e0000000
++#version 450 core
++#extension GL_ARB_gpu_shader_int64 : enable
++#pragma optionNV(fastmath off)
++layout (binding = 2, std140) uniform _fp_c5
++{
++    precise vec4 data[4096];
++} fp_c5;
++layout (binding = 2) uniform sampler2D t2;
++layout (binding = 3) uniform sampler2D t3;
++layout (binding = 4) uniform sampler2D t4;
++
++layout (location = 2) in vec4 in_attr2;
++layout (location = 0) out precise vec4 out_attr0;
++
++void main()
++{
++    precise float u = in_attr2.x, v = in_attr2.y;
++    precise vec4 f = texture(t3, vec2(u, v)).xyzw;
++    precise float r = f.x, g = f.y, b = f.z, a = f.w;
++    precise vec4 mo = texture(t2, vec2((u + (-(fp_c5.data[7].y))) * fp_c5.data[7].w, (v + (-(fp_c5.data[8].w))) * fp_c5.data[9].y)).xyzw;
++    precise float wmo = clamp(mo.w * 2.0, 0.0, 1.0) * (v < fp_c5.data[10].y && u < fp_c5.data[9].w && !(v < fp_c5.data[8].w) && !(u < fp_c5.data[7].y) ? 1.0 : 0.0);
++    r = fma(wmo, (-(r)) + mo.x, r);
++    g = fma(wmo, (-(g)) + mo.y, g);
++    b = fma(wmo, (-(b)) + mo.z, b);
++    a = fma(wmo, (-(a)) + max(mo.w, 0.5), a);
++    precise vec4 ey = texture(t4, vec2((u + (-(fp_c5.data[10].w))) * fp_c5.data[11].y, (v + (-(fp_c5.data[11].w))) * fp_c5.data[12].y)).xyzw;
++    precise float wey = clamp(ey.w * 2.0, 0.0, 1.0) * (v < fp_c5.data[13].y && u < fp_c5.data[12].w && !(v < fp_c5.data[11].w) && !(u < fp_c5.data[10].w) ? 1.0 : 0.0);
++    r = fma(wey, (-(r)) + ey.x, r);
++    g = fma(wey, (-(g)) + ey.y, g);
++    b = fma(wey, (-(b)) + ey.z, b);
++    a = fma(wey, (-(a)) + max(ey.w, 0.5), a);
++    precise float a2 = a * 2.0;
++    precise float rm = fma(clamp((-(a2)) + 2.22000003, 0.0, 1.0), -1.23000002, 1.23000002);
++    r = clamp(fma(0.5, rm, r), 0.0, 1.0);
++    g = clamp(fma(0.5, rm, g), 0.0, 1.0);
++    b = clamp(fma(0.5, rm, b), 0.0, 1.0);
++    out_attr0.x = !(r <= 0.0) ? exp2(log2(abs(r)) * 0.45449999) : 0.0;
++    out_attr0.y = !(g <= 0.0) ? exp2(log2(abs(g)) * 0.45449999) : 0.0;
++    out_attr0.z = !(b <= 0.0) ? exp2(log2(abs(b)) * 0.45449999) : 0.0;
++    out_attr0.w = clamp(a2, 0.0, 1.0);
++}
++
+= fac304e3c6809088 frag from -
+: 0403000000000f0003030404020500814000600101813000600102815000600103816000200104816001c00005816001800006816001a00007817000300108816001900009816001b0000a81d00040010b81f00050010c81e00060010d81000160010e8120001001
++#version 450 core
++#extension GL_ARB_gpu_shader_int64 : enable
++#pragma optionNV(fastmath off)
++layout (binding = 3, std140) uniform _fp_c3
++{
++    precise vec4 data[4096];
++} fp_c3;
++layout (binding = 2, std140) uniform _fp_c5
++{
++    precise vec4 data[4096];
++} fp_c5;
++layout (binding = 0) uniform sampler2D t0;
++layout (binding = 1) uniform sampler2D t1;
++layout (binding = 2) uniform sampler2D t2;
++layout (binding = 4) uniform sampler2D t4;
++layout (binding = 10) uniform sampler2D t10;
++layout (binding = 11) uniform sampler2D t11;
++layout (binding = 12) uniform sampler2D t12;
++
++layout (location = 2) in vec4 in_attr2;
++layout (location = 0) out precise vec4 out_attr0;
++
++void main()
++{
++    precise float u = in_attr2.x, v = in_attr2.y;
++    precise vec4 f = texture(t1, vec2(u, v)).xyzw;
++    precise float r = f.x, g = f.y, b = f.z, a = f.w;
++    precise vec4 mo = texture(t0, vec2((u + (-(fp_c5.data[7].y))) * fp_c5.data[7].w, (v + (-(fp_c5.data[8].w))) * fp_c5.data[9].y)).xyzw;
++    precise float wmo = clamp(mo.w * 2.0, 0.0, 1.0) * (v < fp_c5.data[10].y && u < fp_c5.data[9].w && !(v < fp_c5.data[8].w) && !(u < fp_c5.data[7].y) ? 1.0 : 0.0);
++    r = fma(wmo, (-(r)) + mo.x, r);
++    g = fma(wmo, (-(g)) + mo.y, g);
++    b = fma(wmo, (-(b)) + mo.z, b);
++    a = fma(wmo, (-(a)) + max(mo.w, 0.5), a);
++    precise vec4 ey = texture(t2, vec2((u + (-(fp_c5.data[10].w))) * fp_c5.data[11].y, (v + (-(fp_c5.data[11].w))) * fp_c5.data[12].y)).xyzw;
++    precise float wey = clamp(ey.w * 2.0, 0.0, 1.0) * (v < fp_c5.data[13].y && u < fp_c5.data[12].w && !(v < fp_c5.data[11].w) && !(u < fp_c5.data[10].w) ? 1.0 : 0.0);
++    r = fma(wey, (-(r)) + ey.x, r);
++    g = fma(wey, (-(g)) + ey.y, g);
++    b = fma(wey, (-(b)) + ey.z, b);
++    a = fma(wey, (-(a)) + max(ey.w, 0.5), a);
++    precise float a2 = a * 2.0;
++    precise float rm = fma(clamp((-(a2)) + 2.22000003, 0.0, 1.0), -1.23000002, 1.23000002);
++    r = clamp(fma(0.5, rm, r), 0.0, 1.0);
++    g = clamp(fma(0.5, rm, g), 0.0, 1.0);
++    b = clamp(fma(0.5, rm, b), 0.0, 1.0);
++    precise vec3 n = texture(t4, vec2(u, v)).xyz;
++    precise float t0 = fp_c3.data[142].z * 0.0299999993, t1 = fp_c3.data[142].z * 0.100000001;
++    precise float s = t1 + (-(floor(t1)));
++    precise vec3 j = texture(t10, vec2(fma(u, 2.0, n.y * 0.200000003), fma(n.z, 0.200000003, fma(v, 2.0, t0 + (-(floor(t0))))))).xyz;
++    precise float t2 = fp_c3.data[142].z * 0.0799999982, t3 = fp_c3.data[142].z * 0.0599999987;
++    precise float h0 = texture(t11, vec2(u, v + s)).x, h1 = texture(t11, vec2(u, v + (t2 + (-(floor(t2)))))).y, h2 = texture(t11, vec2(u, v + (t3 + (-(floor(t3)))))).z;
++    precise vec3 d = texture(t12, vec2(u, v)).xyz;
++    precise float p = fma(s, 2.0, -1.0) * 6.28318548 * 0.159154937;
++    precise float q = (p - roundEven(p)) * 6.28318548;
++    precise float co = cos(q), si = sin(q) * 0.577350259;
++    precise float y = n.z + (n.x + n.y);
++    precise float z0 = fma(y, 0.333333313, fma(fma(y, -0.333333313, n.y), co, (n.x + (-(n.z))) * si));
++    precise float z1 = fma(y, 0.333333313, fma(fma(y, -0.333333313, n.x), co, ((-(n.y)) + n.z) * si));
++    precise float al = clamp(0.0 + a2, 0.0, 1.0);
++    precise float i = max(z0 * z0, (-(al)) + 1.0);
++    precise float o = z1 * z1 * (z1 * z1);
++    r = fma(i, (-(r)) + fma(sqrt(j.x), 0.492401779, 0.00759819988), r);
++    r = fma(o, (-(r)) + d.x, r);
++    g = fma(i, (-(g)) + fma(sqrt(j.y), 0.987182021, 0.01281795), g);
++    g = fma(o, (-(g)) + d.y, g);
++    b = fma(i, (-(b)) + fma(sqrt(j.z), 0.708229542, 0.291770697), b);
++    b = fma(o, (-(b)) + d.z, b);
++    precise float e = clamp((h0 + h1 + h2) * clamp(v + -0.100000001, 0.0, 1.0), 0.0, 1.0);
++    precise float e2 = e * e;
++    r = fma(e2, (-(r)) + 0.552083373, r);
++    g = fma(e2, (-(g)) + 0.999999762, g);
++    b = fma(e2, (-(b)) + 1.0, b);
++    out_attr0.x = !(r <= 0.0) ? exp2(log2(abs(r)) * 0.45449999) : 0.0;
++    out_attr0.y = !(g <= 0.0) ? exp2(log2(abs(g)) * 0.45449999) : 0.0;
++    out_attr0.z = !(b <= 0.0) ? exp2(log2(abs(b)) * 0.45449999) : 0.0;
++    out_attr0.w = clamp(max(e, max(z1, max(z0, al))), 0.0, 1.0);
++}
++
+= fac3130e7f8bd852 frag from -
+: 0403000000000c0003030404020500811001800001811001a00002814000100103813000100104815000100105816000f00006817000000107811001c00008811001900009811001b0000a811001d0000b812000e0000000
++#version 450 core
++#extension GL_ARB_gpu_shader_int64 : enable
++#pragma optionNV(fastmath off)
++layout (binding = 2, std140) uniform _fp_c5
++{
++    precise vec4 data[4096];
++} fp_c5;
++layout (binding = 0) uniform sampler2D t0;
++layout (binding = 3) uniform sampler2D t3;
++layout (binding = 8) uniform sampler2D t8;
++
++layout (location = 2) in vec4 in_attr2;
++layout (location = 0) out precise vec4 out_attr0;
++
++void main()
++{
++    precise float u = in_attr2.x, v = in_attr2.y;
++    precise vec4 f = texture(t3, vec2(u, v)).xyzw;
++    precise float r = f.x, g = f.y, b = f.z, a = f.w;
++    precise vec3 k = texture(t8, vec2(texture(t0, vec2(u, v)).x, fp_c5.data[20].z)).xyz;
++    precise float r2 = r * 2.0, r3 = fma((-(k.x)) + 1.0, r2 + -2.0, 1.0);
++    if (!(r >= 0.5)) { r3 = r2 * k.x; }
++    r = r3;
++    precise float g2 = g * 2.0, g3 = fma((-(k.y)) + 1.0, g2 + -2.0, 1.0);
++    if (!(g >= 0.5)) { g3 = g2 * k.y; }
++    g = g3;
++    precise float b2 = b * 2.0, b3 = fma((-(k.z)) + 1.0, b2 + -2.0, 1.0);
++    if (!(b >= 0.5)) { b3 = b2 * k.z; }
++    b = b3;
++    precise float a2 = a * 2.0;
++    r = clamp(r, 0.0, 1.0);
++    g = clamp(g, 0.0, 1.0);
++    b = clamp(b, 0.0, 1.0);
++    out_attr0.x = !(r <= 0.0) ? exp2(log2(abs(r)) * 0.45449999) : 0.0;
++    out_attr0.y = !(g <= 0.0) ? exp2(log2(abs(g)) * 0.45449999) : 0.0;
++    out_attr0.z = !(b <= 0.0) ? exp2(log2(abs(b)) * 0.45449999) : 0.0;
++    out_attr0.w = clamp(a2, 0.0, 1.0);
++}
++
+= fac404e3c6809088 frag from -
+: 0403000000000f0003030404020500814000600101813000600102815000600103816000200104816001c00005816001800006816001a00007817000300108816001900009816001b0000a81d00040010b81f00050010c81e00060010d81000160010e8120001001
++#version 450 core
++#extension GL_ARB_gpu_shader_int64 : enable
++#pragma optionNV(fastmath off)
++layout (binding = 3, std140) uniform _fp_c3
++{
++    precise vec4 data[4096];
++} fp_c3;
++layout (binding = 4) uniform sampler2D t4;
++layout (binding = 10) uniform sampler2D t10;
++layout (binding = 11) uniform sampler2D t11;
++layout (binding = 12) uniform sampler2D t12;
++
++layout (location = 2) in vec4 in_attr2;
++layout (location = 0) out precise vec4 out_attr0;
++
++void main()
++{
++    precise float u = in_attr2.x, v = in_attr2.y;
++    precise vec3 n = texture(t4, vec2(u, v)).xyz;
++    precise float t0 = fp_c3.data[142].z * 0.0299999993, t1 = fp_c3.data[142].z * 0.100000001;
++    precise float s = t1 + (-(floor(t1)));
++    precise vec3 j = texture(t10, vec2(fma(u, 2.0, n.y * 0.200000003), fma(n.z, 0.200000003, fma(v, 2.0, t0 + (-(floor(t0))))))).xyz;
++    precise float t2 = fp_c3.data[142].z * 0.0799999982, t3 = fp_c3.data[142].z * 0.0599999987;
++    precise float h0 = texture(t11, vec2(u, v + s)).x, h1 = texture(t11, vec2(u, v + (t2 + (-(floor(t2)))))).y, h2 = texture(t11, vec2(u, v + (t3 + (-(floor(t3)))))).z;
++    precise vec3 d = texture(t12, vec2(u, v)).xyz;
++    precise float p = fma(s, 2.0, -1.0) * 6.28318548 * 0.159154937;
++    precise float q = (p - roundEven(p)) * 6.28318548;
++    precise float co = cos(q), si = sin(q) * 0.577350259;
++    precise float y = n.z + (n.x + n.y);
++    precise float z0 = fma(y, 0.333333313, fma(fma(y, -0.333333313, n.y), co, (n.x + (-(n.z))) * si));
++    precise float z1 = fma(y, 0.333333313, fma(fma(y, -0.333333313, n.x), co, ((-(n.y)) + n.z) * si));
++    precise float i = max(z0 * z0, 1.0);
++    precise float o = z1 * z1 * (z1 * z1);
++    precise float r = i * fma(sqrt(j.x), 0.492401779, 0.00759819988);
++    r = fma(o, (-(r)) + d.x, r);
++    precise float g = i * fma(sqrt(j.y), 0.987182021, 0.01281795);
++    g = fma(o, (-(g)) + d.y, g);
++    precise float b = i * fma(sqrt(j.z), 0.708229542, 0.291770697);
++    b = fma(o, (-(b)) + d.z, b);
++    precise float e = clamp((h0 + h1 + h2) * clamp(v + -0.100000001, 0.0, 1.0), 0.0, 1.0);
++    precise float e2 = e * e;
++    r = fma(e2, (-(r)) + 0.552083373, r);
++    g = fma(e2, (-(g)) + 0.999999762, g);
++    b = fma(e2, (-(b)) + 1.0, b);
++    out_attr0.x = !(r <= 0.0) ? exp2(log2(abs(r)) * 0.45449999) : 0.0;
++    out_attr0.y = !(g <= 0.0) ? exp2(log2(abs(g)) * 0.45449999) : 0.0;
++    out_attr0.z = !(b <= 0.0) ? exp2(log2(abs(b)) * 0.45449999) : 0.0;
++    out_attr0.w = clamp(max(e, max(z1, max(z0, 0.0))), 0.0, 1.0);
++}
++
+= fac4130e7f8bd852 frag from -
+: 0403000000000c0003030404020500811001800001811001a00002814000100103813000100104815000100105816000f00006817000000107811001c00008811001900009811001b0000a811001d0000b812000e0000000
++#version 450 core
++#extension GL_ARB_gpu_shader_int64 : enable
++#pragma optionNV(fastmath off)
++layout (binding = 2, std140) uniform _fp_c5
++{
++    precise vec4 data[4096];
++} fp_c5;
++layout (binding = 0) uniform sampler2D t0;
++layout (binding = 1) uniform sampler2D t1;
++layout (binding = 3) uniform sampler2D t3;
++layout (binding = 8) uniform sampler2D t8;
++layout (binding = 9) uniform sampler2D t9;
++
++layout (location = 2) in vec4 in_attr2;
++layout (location = 0) out precise vec4 out_attr0;
++
++void main()
++{
++    precise float u = in_attr2.x, v = in_attr2.y;
++    precise vec4 f = texture(t3, vec2(u, v)).xyzw;
++    precise float r = f.x, g = f.y, b = f.z, a = f.w;
++    precise vec3 k = texture(t8, vec2(texture(t0, vec2(u, v)).x, fp_c5.data[20].z)).xyz;
++    precise float r2 = r * 2.0, r3 = fma((-(k.x)) + 1.0, r2 + -2.0, 1.0);
++    if (!(r >= 0.5)) { r3 = r2 * k.x; }
++    r = r3;
++    precise float g2 = g * 2.0, g3 = fma((-(k.y)) + 1.0, g2 + -2.0, 1.0);
++    if (!(g >= 0.5)) { g3 = g2 * k.y; }
++    g = g3;
++    precise float b2 = b * 2.0, b3 = fma((-(k.z)) + 1.0, b2 + -2.0, 1.0);
++    if (!(b >= 0.5)) { b3 = b2 * k.z; }
++    b = b3;
++    precise float a2 = a * 2.0;
++    precise float rm = fma(clamp((-(a2)) + 2.22000003, 0.0, 1.0), -1.23000002, 1.23000002);
++    rm = max(rm, 0.0);
++    precise vec3 l = texture(t9, vec2(texture(t1, vec2(u, v)).x, fp_c5.data[21].z)).xyz;
++    r = clamp(fma(l.x, rm, r), 0.0, 1.0);
++    g = clamp(fma(l.y, rm, g), 0.0, 1.0);
++    b = clamp(fma(l.z, rm, b), 0.0, 1.0);
++    out_attr0.x = !(r <= 0.0) ? exp2(log2(abs(r)) * 0.45449999) : 0.0;
++    out_attr0.y = !(g <= 0.0) ? exp2(log2(abs(g)) * 0.45449999) : 0.0;
++    out_attr0.z = !(b <= 0.0) ? exp2(log2(abs(b)) * 0.45449999) : 0.0;
++    out_attr0.w = clamp(a2, 0.0, 1.0);
++}
++
+= fac5130e7f8bd852 frag from -
+: 0403000000000c0003030404020500811001800001811001a00002814000100103813000100104815000100105816000f00006817000000107811001c00008811001900009811001b0000a811001d0000b812000e0000000
++#version 450 core
++#extension GL_ARB_gpu_shader_int64 : enable
++#pragma optionNV(fastmath off)
++layout (binding = 2, std140) uniform _fp_c5
++{
++    precise vec4 data[4096];
++} fp_c5;
++layout (binding = 0) uniform sampler2D t0;
++layout (binding = 1) uniform sampler2D t1;
++layout (binding = 2) uniform sampler2D t2;
++layout (binding = 3) uniform sampler2D t3;
++layout (binding = 4) uniform sampler2D t4;
++layout (binding = 8) uniform sampler2D t8;
++layout (binding = 9) uniform sampler2D t9;
++
++layout (location = 2) in vec4 in_attr2;
++layout (location = 0) out precise vec4 out_attr0;
++
++void main()
++{
++    precise float u = in_attr2.x, v = in_attr2.y;
++    precise vec4 f = texture(t3, vec2(u, v)).xyzw;
++    precise float r = f.x, g = f.y, b = f.z, a = f.w;
++    precise vec4 mo = texture(t2, vec2((u + (-(fp_c5.data[7].y))) * fp_c5.data[7].w, (v + (-(fp_c5.data[8].w))) * fp_c5.data[9].y)).xyzw;
++    precise float wmo = clamp(mo.w * 2.0, 0.0, 1.0) * (v < fp_c5.data[10].y && u < fp_c5.data[9].w && !(v < fp_c5.data[8].w) && !(u < fp_c5.data[7].y) ? 1.0 : 0.0);
++    r = fma(wmo, (-(r)) + mo.x, r);
++    g = fma(wmo, (-(g)) + mo.y, g);
++    b = fma(wmo, (-(b)) + mo.z, b);
++    a = fma(wmo, (-(a)) + max(mo.w, 0.5), a);
++    precise vec4 ey = texture(t4, vec2((u + (-(fp_c5.data[10].w))) * fp_c5.data[11].y, (v + (-(fp_c5.data[11].w))) * fp_c5.data[12].y)).xyzw;
++    precise float wey = clamp(ey.w * 2.0, 0.0, 1.0) * (v < fp_c5.data[13].y && u < fp_c5.data[12].w && !(v < fp_c5.data[11].w) && !(u < fp_c5.data[10].w) ? 1.0 : 0.0);
++    r = fma(wey, (-(r)) + ey.x, r);
++    g = fma(wey, (-(g)) + ey.y, g);
++    b = fma(wey, (-(b)) + ey.z, b);
++    a = fma(wey, (-(a)) + max(ey.w, 0.5), a);
++    precise vec3 k = texture(t8, vec2(texture(t0, vec2(u, v)).x, fp_c5.data[20].z)).xyz;
++    precise float r2 = r * 2.0, r3 = fma((-(k.x)) + 1.0, r2 + -2.0, 1.0);
++    if (!(r >= 0.5)) { r3 = r2 * k.x; }
++    r = r3;
++    precise float g2 = g * 2.0, g3 = fma((-(k.y)) + 1.0, g2 + -2.0, 1.0);
++    if (!(g >= 0.5)) { g3 = g2 * k.y; }
++    g = g3;
++    precise float b2 = b * 2.0, b3 = fma((-(k.z)) + 1.0, b2 + -2.0, 1.0);
++    if (!(b >= 0.5)) { b3 = b2 * k.z; }
++    b = b3;
++    precise float a2 = a * 2.0;
++    precise float rm = fma(clamp((-(a2)) + 2.22000003, 0.0, 1.0), -1.23000002, 1.23000002);
++    rm = max(rm, 0.0);
++    precise vec3 l = texture(t9, vec2(texture(t1, vec2(u, v)).x, fp_c5.data[21].z)).xyz;
++    r = clamp(fma(l.x, rm, r), 0.0, 1.0);
++    g = clamp(fma(l.y, rm, g), 0.0, 1.0);
++    b = clamp(fma(l.z, rm, b), 0.0, 1.0);
++    out_attr0.x = !(r <= 0.0) ? exp2(log2(abs(r)) * 0.45449999) : 0.0;
++    out_attr0.y = !(g <= 0.0) ? exp2(log2(abs(g)) * 0.45449999) : 0.0;
++    out_attr0.z = !(b <= 0.0) ? exp2(log2(abs(b)) * 0.45449999) : 0.0;
++    out_attr0.w = clamp(a2, 0.0, 1.0);
++}
++
+= fac6130e7f8bd852 frag from -
+: 0403000000000c0003030404020500811001800001811001a00002814000100103813000100104815000100105816000f00006817000000107811001c00008811001900009811001b0000a811001d0000b812000e0000000
++#version 450 core
++#extension GL_ARB_gpu_shader_int64 : enable
++#pragma optionNV(fastmath off)
++layout (binding = 2, std140) uniform _fp_c5
++{
++    precise vec4 data[4096];
++} fp_c5;
++layout (binding = 2) uniform sampler2D t2;
++layout (binding = 3) uniform sampler2D t3;
++
++layout (location = 2) in vec4 in_attr2;
++layout (location = 0) out precise vec4 out_attr0;
++
++void main()
++{
++    precise float u = in_attr2.x, v = in_attr2.y;
++    precise vec4 f = texture(t3, vec2(u, v)).xyzw;
++    precise float r = f.x, g = f.y, b = f.z, a = f.w;
++    precise vec4 mo = texture(t2, vec2((u + (-(fp_c5.data[7].y))) * fp_c5.data[7].w, (v + (-(fp_c5.data[8].w))) * fp_c5.data[9].y)).xyzw;
++    precise float wmo = clamp(mo.w * 2.0, 0.0, 1.0) * (v < fp_c5.data[10].y && u < fp_c5.data[9].w && !(v < fp_c5.data[8].w) && !(u < fp_c5.data[7].y) ? 1.0 : 0.0);
++    r = fma(wmo, (-(r)) + mo.x, r);
++    g = fma(wmo, (-(g)) + mo.y, g);
++    b = fma(wmo, (-(b)) + mo.z, b);
++    a = fma(wmo, (-(a)) + max(mo.w, 0.5), a);
++    precise float a2 = a * 2.0;
++    precise float rm = fma(clamp((-(a2)) + 2.22000003, 0.0, 1.0), -1.23000002, 1.23000002);
++    r = clamp(fma(0.5, rm, r), 0.0, 1.0);
++    g = clamp(fma(0.5, rm, g), 0.0, 1.0);
++    b = clamp(fma(0.5, rm, b), 0.0, 1.0);
++    out_attr0.x = !(r <= 0.0) ? exp2(log2(abs(r)) * 0.45449999) : 0.0;
++    out_attr0.y = !(g <= 0.0) ? exp2(log2(abs(g)) * 0.45449999) : 0.0;
++    out_attr0.z = !(b <= 0.0) ? exp2(log2(abs(b)) * 0.45449999) : 0.0;
++    out_attr0.w = clamp(a2, 0.0, 1.0);
++}
++
+= fac7130e7f8bd852 frag from -
+: 0403000000000c0003030404020500811001800001811001a00002814000100103813000100104815000100105816000f00006817000000107811001c00008811001900009811001b0000a811001d0000b812000e0000000
++#version 450 core
++#extension GL_ARB_gpu_shader_int64 : enable
++#pragma optionNV(fastmath off)
++layout (binding = 2, std140) uniform _fp_c5
++{
++    precise vec4 data[4096];
++} fp_c5;
++layout (binding = 3) uniform sampler2D t3;
++layout (binding = 4) uniform sampler2D t4;
++
++layout (location = 2) in vec4 in_attr2;
++layout (location = 0) out precise vec4 out_attr0;
++
++void main()
++{
++    precise float u = in_attr2.x, v = in_attr2.y;
++    precise vec4 f = texture(t3, vec2(u, v)).xyzw;
++    precise float r = f.x, g = f.y, b = f.z, a = f.w;
++    precise vec4 ey = texture(t4, vec2((u + (-(fp_c5.data[10].w))) * fp_c5.data[11].y, (v + (-(fp_c5.data[11].w))) * fp_c5.data[12].y)).xyzw;
++    precise float wey = clamp(ey.w * 2.0, 0.0, 1.0) * (v < fp_c5.data[13].y && u < fp_c5.data[12].w && !(v < fp_c5.data[11].w) && !(u < fp_c5.data[10].w) ? 1.0 : 0.0);
++    r = fma(wey, (-(r)) + ey.x, r);
++    g = fma(wey, (-(g)) + ey.y, g);
++    b = fma(wey, (-(b)) + ey.z, b);
++    a = fma(wey, (-(a)) + max(ey.w, 0.5), a);
++    precise float a2 = a * 2.0;
++    precise float rm = fma(clamp((-(a2)) + 2.22000003, 0.0, 1.0), -1.23000002, 1.23000002);
++    r = clamp(fma(0.5, rm, r), 0.0, 1.0);
++    g = clamp(fma(0.5, rm, g), 0.0, 1.0);
++    b = clamp(fma(0.5, rm, b), 0.0, 1.0);
++    out_attr0.x = !(r <= 0.0) ? exp2(log2(abs(r)) * 0.45449999) : 0.0;
++    out_attr0.y = !(g <= 0.0) ? exp2(log2(abs(g)) * 0.45449999) : 0.0;
++    out_attr0.z = !(b <= 0.0) ? exp2(log2(abs(b)) * 0.45449999) : 0.0;
++    out_attr0.w = clamp(a2, 0.0, 1.0);
++}
++
+= fac8130e7f8bd852 frag from -
+: 0403000000000c0003030404020500811001800001811001a00002814000100103813000100104815000100105816000f00006817000000107811001c00008811001900009811001b0000a811001d0000b812000e0000000
++#version 450 core
++#extension GL_ARB_gpu_shader_int64 : enable
++#pragma optionNV(fastmath off)
++layout (binding = 2, std140) uniform _fp_c5
++{
++    precise vec4 data[4096];
++} fp_c5;
++layout (binding = 0) uniform sampler2D t0;
++layout (binding = 1) uniform sampler2D t1;
++layout (binding = 2) uniform sampler2D t2;
++layout (binding = 3) uniform sampler2D t3;
++layout (binding = 8) uniform sampler2D t8;
++layout (binding = 9) uniform sampler2D t9;
++
++layout (location = 2) in vec4 in_attr2;
++layout (location = 0) out precise vec4 out_attr0;
++
++void main()
++{
++    precise float u = in_attr2.x, v = in_attr2.y;
++    precise vec4 f = texture(t3, vec2(u, v)).xyzw;
++    precise float r = f.x, g = f.y, b = f.z, a = f.w;
++    precise vec4 mo = texture(t2, vec2((u + (-(fp_c5.data[7].y))) * fp_c5.data[7].w, (v + (-(fp_c5.data[8].w))) * fp_c5.data[9].y)).xyzw;
++    precise float wmo = clamp(mo.w * 2.0, 0.0, 1.0) * (v < fp_c5.data[10].y && u < fp_c5.data[9].w && !(v < fp_c5.data[8].w) && !(u < fp_c5.data[7].y) ? 1.0 : 0.0);
++    r = fma(wmo, (-(r)) + mo.x, r);
++    g = fma(wmo, (-(g)) + mo.y, g);
++    b = fma(wmo, (-(b)) + mo.z, b);
++    a = fma(wmo, (-(a)) + max(mo.w, 0.5), a);
++    precise vec3 k = texture(t8, vec2(texture(t0, vec2(u, v)).x, fp_c5.data[20].z)).xyz;
++    precise float r2 = r * 2.0, r3 = fma((-(k.x)) + 1.0, r2 + -2.0, 1.0);
++    if (!(r >= 0.5)) { r3 = r2 * k.x; }
++    r = r3;
++    precise float g2 = g * 2.0, g3 = fma((-(k.y)) + 1.0, g2 + -2.0, 1.0);
++    if (!(g >= 0.5)) { g3 = g2 * k.y; }
++    g = g3;
++    precise float b2 = b * 2.0, b3 = fma((-(k.z)) + 1.0, b2 + -2.0, 1.0);
++    if (!(b >= 0.5)) { b3 = b2 * k.z; }
++    b = b3;
++    precise float a2 = a * 2.0;
++    precise float rm = fma(clamp((-(a2)) + 2.22000003, 0.0, 1.0), -1.23000002, 1.23000002);
++    rm = max(rm, 0.0);
++    precise vec3 l = texture(t9, vec2(texture(t1, vec2(u, v)).x, fp_c5.data[21].z)).xyz;
++    r = clamp(fma(l.x, rm, r), 0.0, 1.0);
++    g = clamp(fma(l.y, rm, g), 0.0, 1.0);
++    b = clamp(fma(l.z, rm, b), 0.0, 1.0);
++    out_attr0.x = !(r <= 0.0) ? exp2(log2(abs(r)) * 0.45449999) : 0.0;
++    out_attr0.y = !(g <= 0.0) ? exp2(log2(abs(g)) * 0.45449999) : 0.0;
++    out_attr0.z = !(b <= 0.0) ? exp2(log2(abs(b)) * 0.45449999) : 0.0;
++    out_attr0.w = clamp(a2, 0.0, 1.0);
++}
++
+= fac9130e7f8bd852 frag from -
+: 0403000000000c0003030404020500811001800001811001a00002814000100103813000100104815000100105816000f00006817000000107811001c00008811001900009811001b0000a811001d0000b812000e0000000
++#version 450 core
++#extension GL_ARB_gpu_shader_int64 : enable
++#pragma optionNV(fastmath off)
++layout (binding = 2, std140) uniform _fp_c5
++{
++    precise vec4 data[4096];
++} fp_c5;
++layout (binding = 0) uniform sampler2D t0;
++layout (binding = 1) uniform sampler2D t1;
++layout (binding = 3) uniform sampler2D t3;
++layout (binding = 4) uniform sampler2D t4;
++layout (binding = 8) uniform sampler2D t8;
++layout (binding = 9) uniform sampler2D t9;
++
++layout (location = 2) in vec4 in_attr2;
++layout (location = 0) out precise vec4 out_attr0;
++
++void main()
++{
++    precise float u = in_attr2.x, v = in_attr2.y;
++    precise vec4 f = texture(t3, vec2(u, v)).xyzw;
++    precise float r = f.x, g = f.y, b = f.z, a = f.w;
++    precise vec4 ey = texture(t4, vec2((u + (-(fp_c5.data[10].w))) * fp_c5.data[11].y, (v + (-(fp_c5.data[11].w))) * fp_c5.data[12].y)).xyzw;
++    precise float wey = clamp(ey.w * 2.0, 0.0, 1.0) * (v < fp_c5.data[13].y && u < fp_c5.data[12].w && !(v < fp_c5.data[11].w) && !(u < fp_c5.data[10].w) ? 1.0 : 0.0);
++    r = fma(wey, (-(r)) + ey.x, r);
++    g = fma(wey, (-(g)) + ey.y, g);
++    b = fma(wey, (-(b)) + ey.z, b);
++    a = fma(wey, (-(a)) + max(ey.w, 0.5), a);
++    precise vec3 k = texture(t8, vec2(texture(t0, vec2(u, v)).x, fp_c5.data[20].z)).xyz;
++    precise float r2 = r * 2.0, r3 = fma((-(k.x)) + 1.0, r2 + -2.0, 1.0);
++    if (!(r >= 0.5)) { r3 = r2 * k.x; }
++    r = r3;
++    precise float g2 = g * 2.0, g3 = fma((-(k.y)) + 1.0, g2 + -2.0, 1.0);
++    if (!(g >= 0.5)) { g3 = g2 * k.y; }
++    g = g3;
++    precise float b2 = b * 2.0, b3 = fma((-(k.z)) + 1.0, b2 + -2.0, 1.0);
++    if (!(b >= 0.5)) { b3 = b2 * k.z; }
++    b = b3;
++    precise float a2 = a * 2.0;
++    precise float rm = fma(clamp((-(a2)) + 2.22000003, 0.0, 1.0), -1.23000002, 1.23000002);
++    rm = max(rm, 0.0);
++    precise vec3 l = texture(t9, vec2(texture(t1, vec2(u, v)).x, fp_c5.data[21].z)).xyz;
++    r = clamp(fma(l.x, rm, r), 0.0, 1.0);
++    g = clamp(fma(l.y, rm, g), 0.0, 1.0);
++    b = clamp(fma(l.z, rm, b), 0.0, 1.0);
++    out_attr0.x = !(r <= 0.0) ? exp2(log2(abs(r)) * 0.45449999) : 0.0;
++    out_attr0.y = !(g <= 0.0) ? exp2(log2(abs(g)) * 0.45449999) : 0.0;
++    out_attr0.z = !(b <= 0.0) ? exp2(log2(abs(b)) * 0.45449999) : 0.0;
++    out_attr0.w = clamp(a2, 0.0, 1.0);
++}
++

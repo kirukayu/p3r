@@ -1,0 +1,69 @@
+= 5199e5f62b777c76 frag from 5199e5f62b777c76
+: 04010000000001000203008120003000
++#version 450 core
++// P3R fork: a replacement for UE 4.27's FUpscalePS (shader 5199e5f62b777c76, r.Upscale.Quality 2: a directional
++// blur with an unsharp mask), the pass that scales the dynamic-resolution scene up to the 1280x720 output.
++// This is a bilinear upscale fused with AMD FidelityFX FSR 1.0.2's RCAS (robust contrast-adaptive sharpening;
++// ffx_fsr1.h, MIT licence): the five RCAS taps (the pixel and its four neighbours) are bilinear samples of the
++// input one output pixel apart, so the sharpening runs at the output resolution and after FXAA, which runs before
++// this pass and softens the tonemapper's sharpening. RCAS limits its negative lobe by the ring's range, so it adds
++// no halo. Five bilinear taps: fewer than the original's six.
++//
++// Same interface as the translated original (5199e5f62b777c76), so the
++// runtime binds it the same way (its .json is the original's):
++//  - texture binding 0: the scene after FXAA (display-encoded colour, the SRV table's texture record);
++//  - uniform binding 2 (the game's UBO slot 3): data[0].xy = 1 / the buffer's size in texels, data[0].zw = the
++//    lowest valid UV (the first texel centre of the view), data[1].xy = the highest valid UV;
++//  - input location 0: the output pixel's UV in the input buffer; output location 0: RGB, alpha 0.
+28 8
+37 2
++// RCAS strength: exp2(-stops). 1.0 = 0 stops, the strongest FSR allows; FSR's samples use 0.2 stops (0.87).
++// Exp57 at 1.0 without the noise term: visibly crisper faces, text and stairs than the original upscaler with the
++// tonemapper's sharpening, but stepped outlines; so 0.8 (0.32 stops) with FSR's noise term (FSR_RCAS_DENOISE).
++#ifndef RCAS_SHARPNESS
++#define RCAS_SHARPNESS 0.8
++#endif
++// The most the negative lobe may reach (FSR_RCAS_LIMIT): 0.25 - 1/16.
++const float RCAS_LIMIT = 0.25 - 1.0 / 16.0;
+39 3
++    vec2 lo = fp_c3.data[0].zw;
++    vec2 hi = fp_c3.data[1].xy;
++    vec2 uv = in_attr0.xy;
++    // One output pixel in input UV: the interpolated UV's screen-space steps (the pass is a screen-aligned
++    // rectangle, so U changes along x only and V along y only).
++    vec2 ox = vec2(abs(dFdx(uv.x)), 0.0);
++    vec2 oy = vec2(0.0, abs(dFdy(uv.y)));
++
++    //    b
++    //  d e f
++    //    h
++    vec3 e = textureLod(fp_t_cb1114128_10030008, clamp(uv, lo, hi), 0.0).rgb;
++    vec3 b = textureLod(fp_t_cb1114128_10030008, clamp(uv - oy, lo, hi), 0.0).rgb;
++    vec3 h = textureLod(fp_t_cb1114128_10030008, clamp(uv + oy, lo, hi), 0.0).rgb;
++    vec3 d = textureLod(fp_t_cb1114128_10030008, clamp(uv - ox, lo, hi), 0.0).rgb;
++    vec3 f = textureLod(fp_t_cb1114128_10030008, clamp(uv + ox, lo, hi), 0.0).rgb;
++
++    // Min and max of the ring.
++    vec3 mn4 = min(min(b, d), min(f, h));
++    vec3 mx4 = max(max(b, d), max(f, h));
++    // Limiters (FsrRcasF): the lobe that would take the pixel to 0 at the ring's minimum or to 1 at its maximum.
++    vec3 hitMin = min(mn4, e) / max(4.0 * mx4, vec3(1.0 / 65536.0));
++    vec3 hitMax = (1.0 - max(mx4, e)) / min(4.0 * mn4 - 4.0, vec3(-1.0 / 65536.0));
++    vec3 lobeRGB = max(-hitMin, hitMax);
++    float lobe = max(-RCAS_LIMIT, min(max(lobeRGB.r, max(lobeRGB.g, lobeRGB.b)), 0.0)) * RCAS_SHARPNESS;
++    // FSR_RCAS_DENOISE: less sharpening where the pixel stands out of its ring (noise, the steps of an aliased
++    // edge), by luma times two (B/2 + R/2 + G).
++    float bL = b.b * 0.5 + (b.r * 0.5 + b.g);
++    float dL = d.b * 0.5 + (d.r * 0.5 + d.g);
++    float eL = e.b * 0.5 + (e.r * 0.5 + e.g);
++    float fL = f.b * 0.5 + (f.r * 0.5 + f.g);
++    float hL = h.b * 0.5 + (h.r * 0.5 + h.g);
++    float nz = 0.25 * (bL + dL + fL + hL) - eL;
++    float range = max(max(max(bL, dL), max(eL, fL)), hL) - min(min(min(bL, dL), min(eL, fL)), hL);
++    nz = clamp(abs(nz) / max(range, 1.0 / 65536.0), 0.0, 1.0);
++    lobe *= -0.5 * nz + 1.0;
++    vec3 pix = (lobe * (b + d + h + f) + e) / (4.0 * lobe + 1.0);
++
++    out_attr0 = vec4(clamp(pix, 0.0, 1.0), 0.0);
++}
++

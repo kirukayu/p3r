@@ -1,0 +1,906 @@
+key	kind	bank	vec4	component
+000a52403808d4ae	fade	4	44	y
+02309c0d3928df5b	fade	4	34	z
+02fc869fae91a087	fade	7	17	z
+038c05731c866ab0	fade	4	17	z
+065a13215d6b7985	fade	6	17	z
+068fbf4bb481289e	fade	4	4	y
+06d15a1d125718c4	fade	7	43	y
+06eb4442e957ec2f	fade	4	37	y
+08b5379cafb020a1	fade	4	34	z
+08ced787f5902ad4	fade	4	3	w
+09618fd8e0ad4705	fade	4	53	y
+0a771739a4ceeb3e	fade	4	44	y
+0a96e45bdd13797b	fade	6	11	y
+0b4ad216e9e1f724	fade	7	44	z
+0be4297d96b37d22	fade	4	17	z
+0c0ebecd86395f35	fade	4	41	w
+0ef9e2d6f96dd93b	fade	4	11	y
+0f5de29cf48e4b89	fade	4	59	x
+0fa1af20e143d8bd	fade	7	17	z
+0fa548af6600c39f	fade	4	43	w
+109f1ef538dda248	fade	4	17	z
+1124aa3722eb0d99	fade	4	44	x
+11aca4168e365784	fade	4	48	z
+11b3fd8cca359a96	fade	6	44	x
+1205b8f4bc4998d2	fade	4	49	x
+123477300f6b7367	fade	4	44	z
+12cbda6f9d98bc45	fade	4	17	z
+12f1be5c32847f8c	fade	4	45	w
+138d68b99cba6261	fade	4	26	w
+14011b80b7e50ee1	fade	4	3	w
+14340083d2e860c3	fade	4	59	x
+14c3a3883fa4044a	fade	4	46	z
+15b3a103f0c07380	fade	7	56	y
+180029d553e6a030	fade	4	17	z
+1bbc9ad38bf11be5	fade	7	53	y
+1c2edadfcb19a450	fade	4	44	z
+1ca68990c7768bbe	fade	4	37	y
+1db0888f1e977f26	fade	4	59	x
+1dfd0a7c8c867f02	fade	4	46	z
+1e124e942e8c1c04	fade	4	58	x
+2040301a792f2d7b	fade	7	45	x
+205c139e13e983f4	fade	4	49	y
+22928f7352ccfb50	fade	4	41	w
+22ab0a86990d34fb	fade	6	53	w
+235401aa4e4f1554	fade	4	42	x
+2427c5ac8afebf0f	fade	7	59	x
+251235d467ce9dbe	fade	4	58	x
+28b66bfe952fe2bd	fade	7	34	z
+28d9f1e630d2e6bc	fade	4	49	w
+290e175897aaf2b3	fade	4	43	y
+293286222aebcdb8	fade	4	46	z
+2962da8d380d30f0	fade	4	49	x
+2967259955e92b0b	fade	4	56	y
+2c0ae1a169e9be12	fade	4	41	w
+2d0a76e508df1cfa	fade	4	34	z
+3073116da1203d00	fade	4	41	w
+307a8fdc62c419f5	fade	4	49	w
+3086d3c8e93958db	fade	6	45	w
+308e630dd5bb7e6b	fade	7	44	y
+31e45d91a3033c98	fade	4	49	w
+320038fb436136f1	fade	4	4	y
+324f695c1a28f4ed	fade	4	53	y
+333048ea14dc9085	fade	7	41	z
+338fff7f7929ffb1	fade	4	41	w
+3477ee1b47f2f827	fade	5	4	y
+34c400a8f03e0325	fade	4	46	z
+34fcaaeb463c48d1	fade	7	44	x
+36a3b5e74e342360	fade	6	41	w
+38062975e8133578	fade	4	49	y
+38f930c3630df2c3	fade	4	11	y
+3970cd3fe392fa37	fade	4	4	y
+39f4cde84c552559	fade	4	26	w
+3c0ac20fde250b25	fade	4	26	w
+3fb4974c9572b7ae	fade	7	49	y
+40bd672e6b11a6c1	fade	4	49	x
+40bf6b3a8b758cdd	fade	4	17	z
+410174d9103667d4	fade	4	34	z
+41a43853867687ca	fade	4	44	z
+45255003ba550d89	fade	4	21	z
+4535e35f012db700	fade	4	17	z
+458858e50d94c806	fade	6	41	w
+4593a364a9520afa	fade	4	34	z
+46153c079403372b	fade	4	17	z
+464800e2e94af990	fade	7	26	w
+466d0dfcbffe708f	fade	4	53	y
+467ee626febb201e	fade	4	53	w
+46b858ab9206dd16	fade	4	21	z
+46bd2bca0594c244	fade	7	53	w
+47039c4e6944e793	fade	6	46	z
+49a5826675015139	fade	7	49	y
+49a7feb588b6678c	fade	4	17	z
+4a01051a4e23c251	fade	6	43	w
+4bb94fcaa2c8e65e	fade	6	45	w
+4bfb6e7c1f3af79d	fade	6	41	z
+4db642519028567c	fade	6	37	y
+4f4d4083957432ee	fade	4	43	y
+509906a4efd7ae2c	fade	6	49	w
+50d79757e5e66dc6	fade	4	4	y
+510e6d8128d91efb	fade	7	53	w
+525fe9918a4c9ac7	fade	7	21	z
+52cc6c1004e2ff8f	fade	6	44	y
+548e1d721e1a974d	fade	4	53	y
+54c7d2f608d7ca71	fade	4	41	z
+55ef463c563d5c8b	fade	6	44	z
+56d91a5bbd85430b	fade	6	34	z
+57d9db65b154dc0f	fade	4	21	z
+57efef65fec32ee5	fade	6	44	x
+58048789fd639353	fade	4	48	z
+5a7ca70fd2bf144c	fade	4	17	z
+5b5ba68742c62577	fade	6	37	y
+5b7620ea54e3e31b	fade	4	44	x
+5d5550006032e2e2	fade	4	44	x
+5d5c2e1f93cea41d	fade	4	45	w
+5dbde227f69c6740	fade	4	56	y
+5e507319dba37022	fade	7	11	y
+5f5b6274906fb86c	fade	6	58	x
+603a80b3e4113dba	fade	4	53	w
+607cb5c7df668450	fade	4	44	y
+60c40d92cc005ee1	fade	4	45	w
+610d8e8a539ad1c6	fade	4	42	x
+63d7932fb6b68ccf	fade	4	49	y
+643c862fbef7cf4e	fade	6	58	x
+646e598e23ecccb1	fade	4	26	w
+64a1eb41c7502970	fade	6	26	w
+66a03de488f3f5a9	fade	4	45	w
+66ce0eadbe742119	fade	7	49	x
+67c203bf95d26f21	fade	7	44	z
+67d29821d3dcfb9e	fade	7	41	w
+67d559e9a8bbd83e	fade	4	44	z
+6811d26a7de369d1	fade	4	53	w
+694b96e29cd80ddc	fade	6	46	z
+6a31aca0d34b8503	fade	6	53	y
+6ae4764122bf5c29	fade	4	34	z
+6b3a380d55c53b1f	fade	7	41	w
+6b755e269af9d6dd	fade	4	3	w
+6bf33af0477f3794	fade	6	17	z
+6cbd37b945d1aaf6	fade	4	41	w
+6e2cad68652d761d	fade	6	43	w
+6eaad98061e04544	fade	4	53	y
+70569e883bfd9850	fade	4	49	y
+707a65e5c9b4f448	fade	7	43	w
+708246640e74ca3b	fade	6	49	x
+7265875cc1eeacfa	fade	4	44	y
+72828a0bd6f6fbff	fade	4	11	y
+72c283b74fda9860	fade	4	49	x
+7345a0cbdca83fb3	fade	4	4	y
+738625305146c3c7	fade	4	43	w
+74e13e63cbc8ad42	fade	4	20	z
+752944cc9b312e7d	fade	6	49	y
+75b009ce0f9487c6	fade	4	49	y
+7636d658d851aff3	fade	4	42	x
+77ed7d8a5cd82780	fade	7	42	x
+796a96963d55902d	fade	4	20	z
+7a0f8236ab5c1b03	fade	4	43	y
+7aa03e4fef8e40d1	fade	4	17	z
+7acc80f979791f8c	fade	6	53	w
+7ad22ca7e2ba6fa6	fade	4	43	y
+7c0b3170e93fc7fe	fade	6	45	x
+7c49150bcf8efb4d	fade	4	41	z
+7c72bbef33e12e7a	fade	4	20	z
+7cc262d8dc7aca5d	fade	4	49	x
+7d77bb1d6b26e372	fade	7	41	w
+7f46f7827b03d19c	fade	7	46	z
+7fe5590e08e80a45	fade	7	45	w
+802ce6da25f5ef6c	fade	4	44	x
+803e995ecdcc2f76	fade	6	17	z
+80b50813b8d0cacd	fade	4	53	y
+816e693a981fd05a	fade	6	43	z
+8216356f720b7390	fade	4	42	x
+833f650cf080332b	fade	4	41	z
+83c449fec552a1e8	fade	6	44	y
+841cd2de361a8421	fade	6	49	w
+8448ac496921b980	fade	6	56	y
+85b2f0425cadb0be	fade	4	21	z
+86a1ccaa2271ffc7	fade	4	49	y
+86e6893d64ed6014	fade	6	42	x
+8726504ebd776aeb	fade	7	21	z
+88aefdc1a7b3eb2e	fade	4	11	y
+8967933d874bb084	fade	7	37	y
+8b40e5b51777b0e4	fade	4	48	z
+8c49e794d3bf5fa8	fade	7	43	y
+8ca3435306528756	fade	6	41	w
+8caa6f9d99ed33d3	fade	4	11	y
+8d2eb760ef93082d	fade	6	53	y
+8e1bc34beff680df	fade	4	44	z
+8f081b724f3bd510	fade	4	41	z
+8f65569d70e5790b	fade	4	26	w
+925f2083851f0335	fade	6	34	z
+9318105b5f50a05c	fade	4	17	z
+93566b5bcfceff21	fade	4	43	z
+93f08643fbfd6cc1	fade	7	34	z
+9428c9b8473671b7	fade	4	44	y
+96d87317ba8839bd	fade	4	43	z
+96dff349afe82295	fade	4	21	z
+9834571010342d4d	fade	4	2	z
+987c0493e27925f5	fade	4	43	y
+98a7e0d5452086f1	fade	4	56	y
+99057e763e0cfd48	fade	4	44	x
+9c0b312f4cc42519	fade	4	4	y
+9d3866399212e9c0	fade	4	58	x
+9d83833564e0aaaa	fade	4	20	z
+9efe95650b619f60	fade	6	26	w
+9f5c70bb1fde9dc3	fade	4	53	y
+9f7995f7c531383e	fade	6	41	z
+9f9854b6c81eeb98	fade	4	41	z
+9f986eeac34f0128	fade	7	43	z
+a15c1240bf1c7894	fade	4	41	z
+a4203df302d43c9c	fade	6	59	x
+a4f0c94999a50ea2	fade	6	43	y
+a70d35d2f64ee5af	fade	4	43	z
+a7b5f3c70539445a	fade	6	21	z
+aa51ca02df6fbca3	fade	4	44	y
+aae54dfd4744fa9a	fade	4	17	z
+ac23cdb660b307dc	fade	6	21	z
+ac4b74e83b16c7ae	fade	7	11	y
+acc4f81acf0a4e5b	fade	7	41	z
+ada9dbf5d5e04ed6	fade	6	45	x
+b0a60a340a66eab2	fade	7	48	z
+b10f00c2c02ed19e	fade	4	17	z
+b1d02d304a38dd89	fade	4	21	z
+b297a2768c5d1437	fade	4	43	y
+b3608e6260923886	fade	7	48	z
+b3650eeec4e6354a	fade	7	44	y
+b3c99c019b18582c	fade	4	2	z
+b3ff95ba93ee14cc	fade	4	56	y
+b55419e973eb45a7	fade	4	49	w
+b5a68a145a5b3f33	fade	4	37	y
+b5b448051f0dcea8	fade	7	44	x
+b76f4d32a0d10d33	fade	7	49	x
+b78fcc42f0866c91	fade	7	49	w
+b8808af05cecfb6c	fade	6	42	x
+ba13468ba45f5c13	fade	4	43	w
+bc0cebab05923837	fade	6	48	z
+bd0996b8105b57c0	fade	4	46	z
+bf31883c50900a8f	fade	4	45	x
+bfbad311d7ba6359	fade	6	41	w
+c047e92dc09ea3f8	fade	4	48	z
+c18a8f8e1ab951a6	fade	7	17	z
+c2935017d59cfdad	fade	7	37	y
+c2d47e51a50e4a66	fade	4	26	w
+c4b2bbe260ec4463	fade	4	34	z
+c61c8ee20b7ad103	fade	7	56	y
+c699ed98f6b2a52c	fade	4	53	y
+c6e5c3eb5cc55126	fade	4	45	x
+c6f9eeffb02cfb3f	fade	4	48	z
+c9a4ce1aa2361b37	fade	4	44	x
+ca7b65f5e1915dda	fade	4	41	z
+ca9e822489e09343	fade	4	53	w
+ccb207f390216eca	fade	4	45	x
+ce64eff34370dba4	fade	7	49	w
+ce985bb2b9aebd64	fade	4	4	y
+ceb9bbc6c55d0e5f	fade	7	37	y
+cee5c9125f69b786	fade	4	43	z
+cfcf8124484d9882	fade	4	20	z
+d1363ba02bb0664e	fade	4	20	z
+d2432b72ccf6cbc9	fade	7	58	x
+d3afab7e6f51fb3c	fade	6	48	z
+d402820e5253fcaa	fade	4	45	x
+d40e58ba371f2d33	fade	4	45	w
+d41c851ddcf25a0d	fade	4	37	y
+d5883b65d3e53980	fade	4	42	x
+d745a942bbac7127	fade	4	20	z
+d7bcd0d4dcbc6d89	fade	4	56	y
+d8c2c21f602d2023	fade	4	58	x
+d8f2e82b68943f45	fade	7	45	x
+d8fb5540d2c550d8	fade	4	59	x
+dd85612344cccacd	fade	4	11	y
+de3eee2858d85831	fade	4	21	z
+de72235b9132f21d	fade	4	43	z
+df317e550efb5c63	fade	4	2	z
+e0792f17c551396c	fade	6	44	z
+e0a1b470caeda15c	fade	4	34	z
+e0c38e968b3a3564	fade	4	53	w
+e11e055efb3b6d08	fade	7	43	z
+e1516fef400a94e5	fade	4	2	z
+e177d2449e672156	fade	6	49	y
+e1bb7ddcaf3d9f7f	fade	7	26	w
+e243904db4166722	fade	6	37	y
+e27c3d0e9d743520	fade	4	37	y
+e2d2e9402e5b0cfc	fade	7	37	y
+e2d9beabb484f203	fade	4	43	z
+e36994ae83836804	fade	6	49	x
+e37d52414c1e45ea	fade	4	46	z
+e40b9977c85921d0	fade	4	17	z
+e41430faca025305	fade	7	17	z
+e437cf8ed223f362	fade	6	56	y
+e4b975e7d58e7c8d	fade	6	43	z
+e4c47c6faa834989	fade	7	41	w
+e7aed81de9c9955b	fade	4	45	x
+e7c083652457f51b	fade	7	42	x
+ea7887b8381372b3	fade	4	37	y
+ebfe656658dcd360	fade	4	37	y
+ed46e0c1febb8875	fade	6	43	y
+edb222c3a8c62f9a	fade	4	43	w
+ee01ad0bde583c10	fade	4	17	z
+ef64d8ff6aa2ced7	fade	7	45	w
+f01cf290e54cd66c	fade	4	3	w
+f1036e77ac264fa7	fade	4	44	z
+f1ef8658c3437e76	fade	4	37	y
+f2434978bbd58296	fade	4	43	z
+f253e8cc24cef661	fade	4	59	x
+f3d8f7fb483e1406	fade	7	58	x
+f40e18e45373fd33	fade	4	43	w
+f41d56be7b0cf096	fade	4	43	w
+f509a17a061f1fcd	fade	4	43	z
+f54b137a14370121	fade	4	20	z
+f61f199cdc48e4ff	fade	4	58	x
+f641246131aac8c4	fade	4	4	y
+f66f2bb86f259921	fade	4	41	z
+f680f72b08534913	fade	4	42	x
+f6dfb776c0cab9b1	fade	6	37	y
+f7d0b388aba2a4ca	fade	4	56	y
+f7d19758d5c0d81f	fade	7	46	z
+f93b959fc5f2dcd2	fade	7	43	w
+fa9761fbba3406c5	fade	7	53	y
+fb244fa253fe1f6f	fade	7	59	x
+fb477c23c70be6ec	fade	4	48	z
+fb5683ace516e0c5	fade	6	11	y
+fba716c7c6b07b76	fade	4	49	w
+fcd0c17a3be3ef56	fade	4	21	z
+ff73f4f4ed273197	fade	6	59	x
+fff33b6e5adbc9fa	fade	6	17	z
+034f85d1572ee803	always	0	0	-
+04cbac8393e5d6e7	always	0	0	-
+07beca2cb96162ed	always	0	0	-
+147691567ce9c9b2	always	0	0	-
+1a9c6b79195fd5ca	always	0	0	-
+1b52656cdafd743e	always	0	0	-
+247a367af860ee04	always	0	0	-
+2f7190054c7b6931	always	0	0	-
+3033571ad350a0dc	always	0	0	-
+450c6ecb88b4c95a	always	0	0	-
+482026f520587ee3	always	0	0	-
+4cdc6cb77c0401cb	always	0	0	-
+52448f01d22eed32	always	0	0	-
+59d828a3bdabc963	always	0	0	-
+61c9551c8378c9ae	always	0	0	-
+63ecc4e321e087bf	always	0	0	-
+63eeb1d2bf726b13	always	0	0	-
+6897486d2c929d50	always	0	0	-
+69cfbcd0f5516e76	always	0	0	-
+714f1c4bb684603a	always	0	0	-
+7f6e28d93f41b836	always	0	0	-
+855337990fb39ccb	always	0	0	-
+95c2fe8504068fbd	always	0	0	-
+9843538696df1672	always	0	0	-
+a7234c0ca7eba41a	always	0	0	-
+afcc8675b7e342ad	always	0	0	-
+b0c45329b50f91e3	always	0	0	-
+b67b001730a60b9f	always	0	0	-
+bca1746f67115f0c	always	0	0	-
+bcdb7d6a59f9f5c5	always	0	0	-
+bda7109d7834abf4	always	0	0	-
+be80fed66cc918a5	always	0	0	-
+c4dc57cb19a31500	always	0	0	-
+c5f061c270829ce2	always	0	0	-
+cfa39d7ac224f8f8	always	0	0	-
+d0b08c45718fc51d	always	0	0	-
+d3d77732149d6a95	always	0	0	-
+d56000c2ecc6b8ad	always	0	0	-
+d806956b32d27e6b	always	0	0	-
+e38324114dd04e64	always	0	0	-
+e5c98816c080b8d1	always	0	0	-
+e65484b0a80272c5	always	0	0	-
+e6c09b889d186b9f	always	0	0	-
+eae9bc0051e3debe	always	0	0	-
+ec5a3b5f7949be3a	always	0	0	-
+fd6d3ac4d5ba510f	always	0	0	-
+122213612c088f0c	mask	4	43	y
+1521d9be5129d4d9	mask	5	59	z
+16632f548018edb5	mask	4	61	z
+1b511de9c1780f18	mask	4	10	w
+1bc29cccbeefc200	mask	4	43	x
+232ffb6d6bfb1d18	mask	4	59	z
+2c3aa15aab1adc82	mask	5	60	w
+31704666e362eb35	mask	5	60	x
+31ff29513bf9c4a1	mask	4	43	x
+35d21ddefdd1a9af	mask	5	60	x
+3f497c422985bf65	mask	5	60	w
+58abe9d43785fbca	mask	5	61	z
+637f948baf03f2f3	mask	4	59	z
+6468cc29712cdf1c	mask	5	61	z
+65afe16d34782a47	mask	4	10	w
+666ed87ee5ce382f	mask	4	43	y
+7d605faa505c5286	mask	4	61	z
+8bf8f426961a4357	mask	4	61	z
+930bc91717c2866b	mask	4	10	w
+98931373c64727e7	mask	4	10	w
+99451817f03147c8	mask	5	59	z
+9a71a20235f9e87a	mask	4	40	x
+9aabd47e9d9c721b	mask	4	43	y
+a068989b9e35a96d	mask	5	60	x
+aad0a5c0fba23095	mask	4	60	x
+abce36a353ceb09a	mask	4	60	x
+b8b876ba355e104a	mask	5	60	w
+b91d4bc39958431b	mask	4	60	w
+bd16aa9a7084c8a0	mask	4	60	w
+c4b3ec51c4acc9d8	mask	4	59	z
+c5a71d751e9bd961	mask	5	61	z
+c73f2210b790e0f4	mask	4	43	x
+cdbd1fbcb0236b6c	seen	0	0	-
+dc2f34177e02ebbc	mask	4	10	w
+df2d33c9844196c8	mask	4	60	w
+ead9ea9fa89b940c	mask	4	10	w
+ec00c453499d72c7	mask	4	60	x
+ed697dfb8628a75b	mask	4	40	x
+ef359db9c5bdf7b0	mask	5	59	z
+f865aa3fc3db40aa	mask	4	40	x
+009ab8b09477726c	depthfade	5	17	z
+022b905c684e19de	depthfade	5	2	z
+02dd15c152f623df	depthfade	5	26	w
+0bf49d1d35be527d	depthfade	5	56	y
+102689d719584787	depthfade	5	43	w
+107c9c02276d30a3	depthfade	5	43	y
+12860a1c9dd79439	depthfade	5	44	z
+1e178ffdee55bb88	depthfade	5	56	y
+1f061c35b27d147a	depthfade	5	48	z
+221c1125a0cb0b3c	depthfade	5	43	z
+2362939ea5ad0bcd	depthfade	5	20	z
+26894d9d391261da	depthfade	5	41	w
+2b7629d82ef2cdb6	depthfade	5	53	y
+300b4f07bc72ca99	depthfade	5	46	z
+31c96c98d10cb9a1	depthfade	5	44	x
+3a52d4ac5f94b4ad	depthfade	5	4	y
+3abd6d9b2efc7173	depthfade	5	59	x
+3ac670762d55476b	depthfade	5	44	y
+3cbfd99d4cfd2c23	depthfade	5	53	w
+42fa6e1e393b00a3	depthfade	5	43	z
+492ffcb112cca9fe	depthfade	5	42	x
+500def07a5154b56	depthfade	5	41	z
+5aa3c0c032576c8f	depthfade	5	44	z
+6223f214d3912250	depthfade	5	17	z
+6260e87e79d0fc63	depthfade	5	34	z
+628f4bb07c388dd9	depthfade	5	44	y
+6453a50c49a3cf4d	depthfade	5	26	w
+65112543762704a8	depthfade	5	20	z
+65ef2707cc755530	depthfade	5	4	y
+6879981cd717ff7e	depthfade	5	49	y
+70eb1fab064be39b	depthfade	5	11	y
+789d21a11859dd68	depthfade	5	11	y
+7a475f39a449b02c	depthfade	5	37	y
+7b29bf8f0eb5adc8	depthfade	5	17	z
+7c598eb23118ffbc	depthfade	5	59	x
+7d868bd1dafb781c	depthfade	5	49	y
+867fc7d9952a3333	depthfade	5	43	y
+8a17f07eab87d9d4	depthfade	5	45	x
+8e40bf1b03030ce5	depthfade	5	49	w
+90aa7c64f804b7ed	depthfade	5	45	w
+92a50aa1ff7fee92	depthfade	5	49	x
+96f90fe71152b33a	depthfade	5	53	y
+981482af4fe60332	depthfade	5	42	x
+9b9a7e45db6edd64	depthfade	5	21	z
+9c3652f58b434a1e	depthfade	5	53	w
+9d3b32d89ea07dc9	depthfade	5	3	w
+a49d3e482f898f07	depthfade	5	17	z
+a9b990eb5c8670f5	depthfade	5	58	x
+afad67c20c042fe5	depthfade	5	44	x
+c12660fbdb6cc535	depthfade	5	46	z
+c2d52ca58a3797b8	depthfade	5	45	w
+c48c04ce5f36116e	depthfade	5	17	z
+c73ed4b5f60d9dc1	depthfade	5	21	z
+c7a6c4df375b28e8	depthfade	5	41	z
+c8931c5808c8c096	depthfade	5	49	w
+d37b2df83ae39a9a	depthfade	5	45	x
+da9df20d8c01dcda	depthfade	5	58	x
+e7a485ec1795681b	depthfade	5	48	z
+ee448bc5910345c8	depthfade	5	41	w
+f6807d296c0c8c79	depthfade	5	34	z
+fd2178a349d38675	depthfade	5	43	w
+ffb8674371f8978c	depthfade	5	49	x
+ffc59674cdd5d8c4	depthfade	5	37	y
+000f4de21afd1f9c	wall	4	6	x	6	z
+00293a43dcd3967b	wall	4	9	y	9	w
+01742d4cddb589f1	wall	4	8	z	9	x
+018aeaffdcbfd67e	wall	4	8	x	8	z
+0226318039c9bb1e	wall	4	6	x	6	z
+03250ba207d8a419	wall	4	6	x	6	z
+0435130ba4266a3c	wall	4	4	x	4	z
+04abbc9c190c4257	wall	4	9	y	9	w
+055e3fb1f901bee6	wall	4	6	w	7	y
+0572a19c2f2474c7	wall	4	9	y	9	w
+06b0707b17ca0918	wall	4	8	z	9	x
+084488d36c502d1c	wall	4	9	y	9	w
+08e071b285c93c84	wall	4	4	x	4	z
+0af34d346a23e881	wall	4	6	x	6	z
+0b214ba386beb367	wall	4	6	w	7	y
+0b79e2ba600a28dd	wall	4	6	x	6	z
+0b948e8d709d34e7	wall	4	6	x	6	z
+0cfc8d6a2e50d14d	wall	4	8	z	9	x
+0d23d283cf56cd8a	wall	4	6	x	6	z
+0d8bee0359150062	wall	4	6	x	6	z
+0de90cabb249370c	wall	4	8	z	9	x
+0f8a551597f2ac68	wall	4	9	y	9	w
+0fa29e322729ddab	wall	4	6	w	7	y
+10518c2c371480e5	wall	4	9	y	9	w
+10bb728eef5f1c97	wall	4	8	z	9	x
+127d95500b2d61aa	wall	4	10	y	10	w
+12a40fd46dfe4822	wall	4	8	z	9	x
+12af0d94e23dee2a	wall	4	6	x	6	z
+137d003799f554ad	wall	4	8	z	9	x
+14808b05265351a8	wall	4	8	z	9	x
+15ac9b7d5f5425ac	wall	4	6	w	7	y
+1745cee433a0e677	wall	4	9	y	9	w
+17b52207f5e9e2b0	wall	4	8	z	9	x
+1881325ebbf6080e	wall	4	6	x	6	z
+1948a31c8a7d37b7	wall	4	8	z	9	x
+195664b3f668fd3e	wall	4	10	y	10	w
+1a4242c3253d43f8	wall	4	9	z	10	x
+1a76e2b38f76f0c7	wall	4	6	w	7	y
+1ababd00d0d27e2b	wall	4	8	z	9	x
+1b9d075a7bed3ca5	wall	4	4	x	4	z
+1c9890bc2e2604d2	wall	4	6	w	7	y
+1cddb8f5c07b82a1	wall	4	6	x	6	z
+1d14bc9cfbbc6f51	wall	4	6	w	7	y
+1e02ba72d7639902	wall	4	8	z	9	x
+1eac5c229786402e	wall	4	6	x	6	z
+1eae6b0aa46d3e64	wall	4	8	z	9	x
+1f34ac934f3037b3	wall	4	4	x	4	z
+1f39f415c30ed829	wall	4	6	x	6	z
+21eba3c9e4fafa42	wall	4	9	y	9	w
+22d950bbe6a8f700	wall	4	6	x	6	z
+232e854c65ac5098	wall	4	9	y	9	w
+235f939b49e24e6c	wall	4	8	z	9	x
+251c2c9eba370897	wall	4	8	z	9	x
+2591f1c0b734e2c3	wall	4	6	w	7	y
+25b1f1acc50e5e25	wall	4	4	x	4	z
+26fbe936d81f3548	wall	4	8	z	9	x
+276eb92d9d585c48	wall	4	10	y	10	w
+27999f5535583ee5	wall	4	9	y	9	w
+28533cf368dbc8f1	wall	4	9	y	9	w
+2b5c83e5a66da267	wall	4	6	x	6	z
+2b82bb35bb51e8ea	wall	4	8	z	9	x
+2bada8f0c0c121c2	wall	4	6	w	7	y
+2c13e0d949cd98e1	wall	4	8	x	8	z
+2e4d3bb83c5af4de	wall	4	6	w	7	y
+2e9817c8ab2585cf	wall	4	6	w	7	y
+2f926bac1ce0f4e1	wall	4	6	w	7	y
+2ff99db56c20e3bf	wall	4	8	z	9	x
+3133fee48c66faac	wall	4	6	w	7	y
+31dd496e5f35e5eb	wall	4	6	w	7	y
+336b328325bc580d	wall	4	6	x	6	z
+342e4039d646f797	wall	4	6	w	7	y
+346df3233d60894f	wall	4	8	z	9	x
+3491575704066e55	wall	4	8	z	9	x
+34f7b035c642443f	wall	4	9	y	9	w
+352f938f0887bbef	wall	4	10	y	10	w
+355adeb152671cf5	wall	4	6	w	7	y
+361a4f8b6635b932	wall	4	4	x	4	z
+3719fc6ac0610916	wall	4	9	y	9	w
+374b3c51d68fe074	wall	4	6	w	7	y
+37b12e23b4d6ce99	wall	4	6	w	7	y
+392cd2368321baba	wall	4	9	y	9	w
+398a63d7487cdb47	wall	4	4	x	4	z
+3a0c4bf96946a128	wall	4	9	z	10	x
+3a404a76861ee3d4	wall	4	9	y	9	w
+3b307eab2fb99d18	wall	4	9	y	9	w
+3c46bc640f1c6e5e	wall	4	8	x	8	z
+3d51f360fcefc6e4	wall	4	8	z	9	x
+3de83644d7e2007b	wall	4	9	y	9	w
+3ea0869e374d5648	wall	4	8	z	9	x
+3ef8d00e73ea7453	wall	4	18	y	18	w
+3fb25e346efaa3a8	wall	4	6	x	6	z
+41cf7c2d28b21c83	wall	4	8	x	8	z
+420daec12ecea271	wall	4	6	w	7	y
+424e20d91f2b9b08	wall	4	6	x	6	z
+4273f5d19f472178	wall	4	6	w	7	y
+42c5585dbd258640	wall	4	9	y	9	w
+456bdc6f68204a30	wall	4	6	w	7	y
+45cd0b9603802b81	wall	4	9	y	9	w
+47c431b6160ff540	wall	4	10	y	10	w
+48f0cf109bd11f3e	wall	4	10	y	10	w
+48ffd3a904c2599f	wall	4	6	x	6	z
+49c14448483a7552	wall	4	9	z	10	x
+4abd52bcdd26c91d	wall	4	4	x	4	z
+4aee9f402aadb86a	wall	4	8	z	9	x
+4b4ce9f5f0d2fe07	wall	4	6	w	7	y
+4b569797aa6191dd	wall	4	9	y	9	w
+4bcea7b602cbfdb6	wall	4	8	z	9	x
+4be29c526d901392	wall	4	6	w	7	y
+4c19770e7ef89a53	wall	4	9	y	9	w
+4ce3640913cc822d	wall	4	9	y	9	w
+4d5b71302e52b3d8	wall	4	6	w	7	y
+4e15c1382bf540de	wall	4	9	y	9	w
+4e2773553720cecb	wall	4	6	x	6	z
+4e3e14a4dbda31b2	wall	4	9	z	10	x
+4ee4ce81fddb6641	wall	4	6	x	6	z
+4f09f9f9a4849e57	wall	4	6	x	6	z
+511ae705e20a6be0	wall	4	4	x	4	z
+51b4ba9da8191760	wall	4	6	w	7	y
+51f8de23992bc487	wall	4	10	y	10	w
+52417ca4bc2b0ea3	wall	4	9	y	9	w
+52d69ebcdb0f0412	wall	4	8	z	9	x
+52edc33f08094373	wall	4	6	w	7	y
+53c714c25fa3e82f	wall	4	6	w	7	y
+53f27baaef4b43c3	wall	4	6	w	7	y
+53ff3a718bc85d8e	wall	4	8	z	9	x
+54837152def03108	wall	4	8	z	9	x
+55414ec8dc326dbb	wall	4	4	x	4	z
+557b59a17830c0ed	wall	4	8	z	9	x
+55f9989b8e7d6876	wall	4	8	z	9	x
+56319abc30260a26	wall	4	9	y	9	w
+565493303b3d7e2e	wall	4	9	y	9	w
+56b36fc7b0395ece	wall	4	8	x	8	z
+5760316ca659734d	wall	4	6	w	7	y
+5880ac61b1f6421a	wall	4	8	z	9	x
+5938206848ef5cfa	wall	4	6	w	7	y
+5982305274679b84	wall	4	6	w	7	y
+5a78e912a6e2b21a	wall	4	6	w	7	y
+5aad63b5a6d1063a	wall	4	6	w	7	y
+5b401e8b1135664c	wall	4	8	z	9	x
+5b481594a5d15dd2	wall	4	9	y	9	w
+5ca19ac69da1d3c8	wall	4	8	z	9	x
+5db8db544cf3cfa1	wall	4	6	w	7	y
+5dd8aa372b6c08d3	wall	4	9	y	9	w
+5e63855ab118380d	wall	4	8	z	9	x
+5fc7f456c2c0ec8d	wall	4	8	z	9	x
+6002e9f3c7404e88	wall	4	6	w	7	y
+60d71ff067124938	wall	4	6	w	7	y
+61413831b036f544	wall	4	6	x	6	z
+614246ffe9ad21fb	wall	4	9	y	9	w
+6190958067350ecf	wall	4	6	x	6	z
+6196bcc6ea0ab8e7	wall	4	8	z	9	x
+6291b8716be5f661	wall	4	6	x	6	z
+629ecb8ae04dc56e	wall	4	6	x	6	z
+635655caea88b00b	wall	4	6	w	7	y
+640f96b8ac85db9b	wall	4	18	y	18	w
+647def134058b8f8	wall	4	18	y	18	w
+64bfd4401217bfff	wall	4	6	x	6	z
+64c64df6d0add6c7	wall	4	6	x	6	z
+6548869766433f74	wall	4	6	x	6	z
+657f4aea1e649bd0	wall	4	6	w	7	y
+667a75076a887e6d	wall	4	9	z	10	x
+66ecb5f485ff1cf7	wall	4	6	x	6	z
+6716b62fe7914658	wall	4	8	z	9	x
+673726d1753ca299	wall	4	6	x	6	z
+67c1a5b8117a279e	wall	4	8	z	9	x
+696a554be662838e	wall	4	9	y	9	w
+69e76f67abd2a1cf	wall	4	6	x	6	z
+6b68451a53502365	wall	4	6	w	7	y
+6bba0d6c3e018860	wall	4	6	x	6	z
+6bfc86ddc34ba000	wall	4	6	w	7	y
+6cafaf37f497d1b1	wall	4	8	z	9	x
+6ccd775d49ccb607	wall	4	6	w	7	y
+6dbfeeac9cbf3267	wall	4	8	z	9	x
+6eb3a7e33c8d1a0d	wall	4	9	y	9	w
+6ef9a5309b591808	wall	4	6	x	6	z
+6f534692073cafc7	wall	4	6	x	6	z
+7198169c2703b56b	wall	4	8	z	9	x
+71ce07181e723666	wall	4	6	x	6	z
+71e4864d4a4ebd83	wall	4	9	y	9	w
+723354ca78aebb01	wall	4	9	y	9	w
+7424e73e2c74757a	wall	4	6	w	7	y
+75398291ba56402c	wall	4	9	y	9	w
+7768175a3aed1e68	wall	4	4	x	4	z
+78515eb6f9cce0df	wall	4	9	y	9	w
+79e78448eb30985e	wall	4	6	x	6	z
+79ed4c2d73806714	wall	4	9	y	9	w
+7ada6b99e6816f58	wall	4	6	w	7	y
+7be2419f0b073bc3	wall	4	9	y	9	w
+7c9b3db3719d5f58	wall	4	9	y	9	w
+7cf9a16c148b82eb	wall	4	6	w	7	y
+7db6403cdb6ce19f	wall	4	9	z	10	x
+7dfa6a682c14651b	wall	4	6	x	6	z
+7e3caf53528dfa50	wall	4	6	x	6	z
+7f244b459472089d	wall	4	9	y	9	w
+7f618deedb6734de	wall	4	8	z	9	x
+813ec5625208939b	wall	4	6	w	7	y
+81a16ddd9b293f79	wall	4	8	z	9	x
+83757656e13313d9	wall	4	10	y	10	w
+838c35f7ba0eaffb	wall	4	9	y	9	w
+83b8056a3d1daa8f	wall	4	6	w	7	y
+8444ded8f9f04a4b	wall	4	9	y	9	w
+8452f1c0f3be3211	wall	4	9	y	9	w
+84d2f069323fa84f	wall	4	18	y	18	w
+861e95aad8667c40	wall	4	9	z	10	x
+864cbca6d0958b8e	wall	4	8	z	9	x
+866e410e7a2e2d2a	wall	4	8	z	9	x
+86da3621bfefc966	wall	4	6	x	6	z
+88224a12a11e3413	wall	4	6	x	6	z
+889eb5c6a5211b57	wall	4	9	y	9	w
+88fb86ae2c23a84f	wall	4	9	y	9	w
+897c692fbb5dc159	wall	4	6	x	6	z
+89c33019a531a336	wall	4	6	x	6	z
+89c9261b83a00e17	wall	4	8	z	9	x
+89def70b208b8b37	wall	4	8	z	9	x
+89e3f9c63798f1ad	wall	4	6	x	6	z
+8a6164cdaad901c5	wall	4	8	z	9	x
+8b50dafb19b69175	wall	4	9	y	9	w
+8c83aabcbdd75f82	wall	4	18	y	18	w
+8db03e4748464b96	wall	4	8	z	9	x
+8de25e4482b703f7	wall	4	8	z	9	x
+8de2876b938b025d	wall	4	6	x	6	z
+8fafdf1b30358654	wall	4	6	x	6	z
+8fb440177eee72e1	wall	4	9	y	9	w
+91a7354f29267e86	wall	4	9	y	9	w
+929b7abaaeedabd5	wall	4	8	z	9	x
+93cbef4596fc68ae	wall	4	6	x	6	z
+93f1b62da87766fe	wall	4	6	w	7	y
+94d0ed776cca7baa	wall	4	9	y	9	w
+97471e85958173e4	wall	4	8	z	9	x
+97c88e88a4f83229	wall	4	6	x	6	z
+99f106acaea73540	wall	4	6	x	6	z
+9ab12d3d6dd125f3	wall	4	6	x	6	z
+9b211e3ee4bf8599	wall	4	8	z	9	x
+9b65dbb1f1198139	wall	4	9	y	9	w
+9c276b79eede133b	wall	4	6	w	7	y
+9c750cfddf2446fd	wall	4	9	y	9	w
+9c977c00b2544f94	wall	4	6	w	7	y
+9d828ff6e28e2ff3	wall	4	6	w	7	y
+a04d3d04b907cdc8	wall	4	6	w	7	y
+a1846b24fa33d4ef	wall	4	6	w	7	y
+a1947ff21a738a70	wall	4	6	w	7	y
+a1ace39c46b03577	wall	4	8	z	9	x
+a2dd9d61d89d54fa	wall	4	8	x	8	z
+a38de62de52b3386	wall	4	4	x	4	z
+a3a0805666a9d6bd	wall	4	6	x	6	z
+a50457c46a8f2020	wall	4	9	y	9	w
+a50f5e9cb7f51567	wall	4	9	z	10	x
+a58813db09e160a2	wall	4	6	x	6	z
+a58bf9adfd58d418	wall	4	9	y	9	w
+a62511809c85a242	wall	4	6	w	7	y
+a8bbc5ac34c55db5	wall	4	8	z	9	x
+a8cc060e5c754262	wall	4	9	y	9	w
+a9033d045057784a	wall	4	6	x	6	z
+a913720016e04f0b	wall	4	8	z	9	x
+a974e5baf465fd0f	wall	4	6	w	7	y
+ac4170551e927edf	wall	4	8	z	9	x
+ac8ed3acee25bfab	wall	4	6	w	7	y
+acb5a772244c7de7	wall	4	9	y	9	w
+ad0bf4f7b3371b15	wall	4	6	w	7	y
+addd6f667f714b8e	wall	4	6	w	7	y
+ae2c35e82ebef28f	wall	4	6	w	7	y
+ae537372c3c4085c	wall	4	6	x	6	z
+ae8151ac473bf23c	wall	4	9	y	9	w
+b0f2cae5df9dbf77	wall	4	9	y	9	w
+b20432cb1c60c53d	wall	4	8	z	9	x
+b25d9ed0993e77d2	wall	4	9	y	9	w
+b308c83eb90fe09f	wall	4	8	z	9	x
+b3258f98cb51815b	wall	4	8	x	8	z
+b335470641e2d3fc	wall	4	8	z	9	x
+b38491418e7337ce	wall	4	4	x	4	z
+b45745078ce57233	wall	4	6	x	6	z
+b45f7e5c6b92d5f8	wall	4	10	y	10	w
+b540c558c734ecce	wall	4	8	z	9	x
+b5aa7899c47f37db	wall	4	6	x	6	z
+b6a8b26c4c90c16e	wall	4	9	y	9	w
+b7e4dc3e8f910037	wall	4	9	y	9	w
+b801d6632a7bc7ec	wall	4	10	y	10	w
+b896895705a26821	wall	4	8	z	9	x
+b8d521d86cd7d4f6	wall	4	6	x	6	z
+b901c0244212bfd3	wall	4	9	y	9	w
+ba3ff8e7e74b1ca4	wall	4	10	y	10	w
+bb9ee443d7c37c18	wall	4	8	x	8	z
+bc3235bcf762c8de	wall	4	6	x	6	z
+bc346eba61ac14f7	wall	4	8	z	9	x
+bc6fb302ba5afcac	wall	4	6	w	7	y
+bd209265aa3ad42e	wall	4	6	w	7	y
+bdcbaa6d29c0f9e8	wall	4	6	w	7	y
+be2c6875b920d31d	wall	4	18	y	18	w
+bfee0256ccfa4f8d	wall	4	8	z	9	x
+c0189f17789574d3	wall	4	6	w	7	y
+c0d619041281749e	wall	4	8	z	9	x
+c252090a8a7e3902	wall	4	8	z	9	x
+c2739a06bd6d00fa	wall	4	6	w	7	y
+c2adce58dd275391	wall	4	6	w	7	y
+c2db863392f633a2	wall	4	9	y	9	w
+c37363955eca0753	wall	4	4	x	4	z
+c3b2fc813dca7dad	wall	4	8	z	9	x
+c3e08fab259bba00	wall	4	8	z	9	x
+c53250f86eb35d15	wall	4	6	w	7	y
+c535baf5e2660220	wall	4	9	y	9	w
+c6d10cb827f40375	wall	4	9	y	9	w
+c8152e0d93adfebe	wall	4	8	z	9	x
+ca13497693cb30c4	wall	4	9	y	9	w
+cbb42d09baec5a23	wall	4	4	x	4	z
+ccd1e6f7b1b080a6	wall	4	6	x	6	z
+ce1d6620db057e75	wall	4	9	y	9	w
+ce1e42e724335b6a	wall	4	10	y	10	w
+ce63489fb311dc53	wall	4	6	x	6	z
+cedc2c5a4eba3eaa	wall	4	6	x	6	z
+d0919db9c29651c4	wall	4	6	w	7	y
+d1f78c4a1c570ce0	wall	4	8	z	9	x
+d28f7a8097c3d6aa	wall	4	9	z	10	x
+d34f7add6e0a2775	wall	4	9	y	9	w
+d420137d060f492c	wall	4	6	w	7	y
+d53083e38937fe91	wall	4	8	z	9	x
+d567bc7e7c43a009	wall	4	4	x	4	z
+d59e65b6361ed955	wall	4	9	y	9	w
+d5bda4fc8d890be0	wall	4	10	y	10	w
+d64b55fd642ec789	wall	4	9	y	9	w
+d64c52632fdeb6be	wall	4	8	z	9	x
+d77eadd12fb0740a	wall	4	8	z	9	x
+d94fb318c3c17d9a	wall	4	9	y	9	w
+da44628ffcfd89f5	wall	4	4	x	4	z
+da76301404b4176c	wall	4	6	x	6	z
+dad7141ffffdfe26	wall	4	6	x	6	z
+db8743ff941fb58b	wall	4	6	x	6	z
+dd516eb710bb80ff	wall	4	6	w	7	y
+dd731cb9ff7fdd45	wall	4	8	x	8	z
+ddf95c233a47cb75	wall	4	9	y	9	w
+de0e78db2b76beab	wall	4	9	y	9	w
+e0321b6597740e20	wall	4	9	y	9	w
+e07a10ca9a6e41f2	wall	4	8	z	9	x
+e097cd40b393760f	wall	4	6	x	6	z
+e09ac51804fd55d5	wall	4	8	z	9	x
+e11d49b5dde6a276	wall	4	9	y	9	w
+e23356d51c9251a1	wall	4	9	y	9	w
+e33cb6dd1157a4b0	wall	4	6	x	6	z
+e4b6ea9d22ab034e	wall	4	9	y	9	w
+e4ed95b544c04803	wall	4	6	w	7	y
+e5b7c3cab531b087	wall	4	6	w	7	y
+e7b24d7c0c26026d	wall	4	8	z	9	x
+e7e810225ec83728	wall	4	10	y	10	w
+e8078e50205980d3	wall	4	9	y	9	w
+e86359031879bc7d	wall	4	6	w	7	y
+e90cc0d7d3458507	wall	4	6	x	6	z
+e93e0f0486d6cd18	wall	4	6	w	7	y
+e94fc00c1b7230d8	wall	4	4	x	4	z
+e9921ed368739fd4	wall	4	8	z	9	x
+e9fcffc9dc38e8fa	wall	4	6	x	6	z
+eb1f05b8b72ab522	wall	4	10	y	10	w
+f0681d8661d772db	wall	4	6	x	6	z
+f0f7648d68783292	wall	4	6	w	7	y
+f136e363cac73f7f	wall	4	9	y	9	w
+f174eb32bbdfb970	wall	4	6	w	7	y
+f1aadea3aa0c678d	wall	4	6	w	7	y
+f2731d53524900d3	wall	4	6	x	6	z
+f3d50bc40e089cbb	wall	4	8	z	9	x
+f404989d88873633	wall	4	6	x	6	z
+f46626b422772633	wall	4	6	x	6	z
+f479b2fd5de8b5d3	wall	4	6	x	6	z
+f4bd41be57a39aaf	wall	4	6	w	7	y
+f4c4dfaccb940acb	wall	4	9	y	9	w
+f684149edf844944	wall	4	9	y	9	w
+f68c1680746698a5	wall	4	6	x	6	z
+f6f504cf31579a0c	wall	4	6	x	6	z
+f75227a81df6350a	wall	4	9	y	9	w
+f78434f213fad252	wall	4	8	z	9	x
+f7b06aa8cff58421	wall	4	6	x	6	z
+f81f3b2ea69c3b9e	wall	4	6	x	6	z
+f864d9442a83a2a3	wall	4	6	x	6	z
+f8a8f03dda81fa3a	wall	4	6	x	6	z
+fb540257b5c400ef	wall	4	10	y	10	w
+fbefb519053dc5f8	wall	4	8	z	9	x
+fd4aaa6434a8d253	wall	4	8	z	9	x
+fe28d05268c610f3	wall	4	6	w	7	y
+fe3725289e1ddfd3	wall	4	6	x	6	z
+fee6d0231a27490e	wall	4	6	w	7	y
+fff47b180579e9b3	wall	4	6	w	7	y
+efc68ab5ab2977f7	own	0	0	x
+2accdcf24f86b2bd	own	0	0	x
+118791ae87b8a822	own	0	0	x
+11d778b717b4dced	own	0	0	x
+12c4e07f9d78ee67	own	0	0	x
+17ca266458f37e93	own	0	0	x
+1ba709d827d78bfa	own	0	0	x
+2120d80036105bb3	own	0	0	x
+255363f26c04ce8a	own	0	0	x
+28eafc8d20dee6f6	own	0	0	x
+29c0c371638dd4bf	own	0	0	x
+29e4c029375f4c56	own	0	0	x
+2a092ae10ebe32cf	own	0	0	x
+2a863c43c27ef9f4	own	0	0	x
+35388e4e65277af7	own	0	0	x
+35cadad726601843	own	0	0	x
+3602d95fbabea535	own	0	0	x
+368094cf90f0ee6c	own	0	0	x
+376eb10bc3be53de	own	0	0	x
+37af0dba23135856	own	0	0	x
+4023a627d1425215	own	0	0	x
+447402c5c5f91831	own	0	0	x
+4e38695672fbb706	own	0	0	x
+524402b0305d809e	own	0	0	x
+53ca7df0c57c8d4f	own	0	0	x
+578fc301bad9ff40	own	0	0	x
+5809fdbbd3fc7045	own	0	0	x
+5c15f940b5e0ebc3	own	0	0	x
+63a2433aa3299044	own	0	0	x
+63d101dd62506216	own	0	0	x
+682359437a2008e4	own	0	0	x
+68d5125a2c8f88ec	own	0	0	x
+6b3d2e663c6c3e3c	own	0	0	x
+6e850b886b3ebfa7	own	0	0	x
+75f403c89839dd24	own	0	0	x
+7b6664edbd45294b	own	0	0	x
+7d833003e8f2d116	own	0	0	x
+80e355030b5077b0	own	0	0	x
+81874b265b398eea	own	0	0	x
+8581729ee1ff375c	own	0	0	x
+898c9da7aa918805	own	0	0	x
+8c96d3c297395c08	own	0	0	x
+920af66e46d1bc50	own	0	0	x
+9ec5a66f1235549e	own	0	0	x
+a1f96fede01268d0	own	0	0	x
+a28c1da0594de2dd	own	0	0	x
+a5f0146f70e3175d	own	0	0	x
+af1f1c9303e4ca8f	own	0	0	x
+b7c1aa75fad9de49	own	0	0	x
+c8d098a0f8be0107	own	0	0	x
+ced2f7a4785c8d19	own	0	0	x
+d191d27a42fcb73f	own	0	0	x
+d95fb16baaed931d	own	0	0	x
+da3524bca28f4d39	own	0	0	x
+e76be3e7d7129604	own	0	0	x
+f245be5abd12fc53	own	0	0	x

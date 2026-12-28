@@ -1,0 +1,702 @@
+= fade01dd62506216 frag from 63d101dd62506216
+: 04040000010008000303040402050110008200808000000001803000000002819000d0000381a000e00004815000c00005817000c00006816000c00007814000b000000000000000
+0 63
+68 357
++    float left = (0.833299994 - ((min(sqrt(fma((-(temp_12)) + fp_c3.data[67].z, (-(temp_12)) + fp_c3.data[67].z, fma((-(temp_9)) + fp_c3.data[67].x, (-(temp_9)) + fp_c3.data[67].x, ((-(temp_8)) + fp_c3.data[67].y) * ((-(temp_8)) + fp_c3.data[67].y)))) + (-(fp_c5.data[42].y)), fp_c5.data[42].z) * (1.0 / fp_c5.data[42].w)) * (fp_c5.data[43].x))) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+941 3
+= fade02b0305d809e frag from 524402b0305d809e
+: 04040000020011000203040403050110008201830080100100000180400000000281400190010381200170010481300180010581f00060010681e00060010781000160010881500160000981500170000a81500150000b81500180000c81500190000d815001a0000e815001b0000f81d000500110815001c000000000000000
+0 75
+80 331
++    float left = (0.833299994 - (fp_c5.data[10].w < 0.833299994 ? (temp_2 * fp_c5.data[9].y * fp_c5.data[9].z) * (fp_c5.data[10].w) : 1.0)) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+938 3
+= fade02c5c5f91831 frag from 447402c5c5f91831
+: 040500000200090003030504040502060110008201830080900000000180400000000281a000f0000381b00000010481c000100105817000e00006816000e00007818000e00008815000d00000000000
+0 73
+78 479
++    float left = (0.833299994 - ((min(sqrt(fma((-(temp_11)) + fp_c3.data[67].z, (-(temp_11)) + fp_c3.data[67].z, fma((-(temp_9)) + fp_c3.data[67].x, (-(temp_9)) + fp_c3.data[67].x, ((-(temp_8)) + fp_c3.data[67].y) * ((-(temp_8)) + fp_c3.data[67].y)))) + (-(fp_c6.data[42].z)), fp_c6.data[42].w) * (1.0 / fp_c6.data[43].x)) * (fp_c6.data[43].y))) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+1269 3
+= fade03c89839dd24 frag from 75f403c89839dd24
+: 040500000200090002030504040503060110008201830080900000000180400000000281c00010010381a000f0000481b000000105817000e00006816000e00007818000e00008815000d00000000000
+0 72
+77 351
++    float left = (0.833299994 - (fp_c6.data[10].w < 0.833299994 ? (temp_2 * fp_c6.data[9].y * fp_c6.data[9].z) * (fp_c6.data[10].w) : 1.0)) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+1017 3
+= fade09d827d78bfa frag from 1ba709d827d78bfa
+: 04060000000009000203040406050506030701100080700000000180200000000281a000f00003818000d00004819000e00005815000c00006814000c00007816000c00008813000b000000000000000
+0 66
+71 293
++    float left = (0.833299994 - (fp_c7.data[10].w < 0.833299994 ? (temp_2 * fp_c7.data[9].y * fp_c7.data[9].z) * (fp_c7.data[10].w) : 1.0)) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+849 3
+= fade0b886b3ebfa7 frag from 6e850b886b3ebfa7
+: 040500000100090003030504040502060110008200808000000001803000000002819000e0000381a000f0000481b000000105815000d00006816000d00007817000d00008814000c000000000000000
+0 68
+73 393
++    float left = (0.833299994 - ((min(sqrt(fma((-(temp_12)) + fp_c3.data[67].z, (-(temp_12)) + fp_c3.data[67].z, fma((-(temp_9)) + fp_c3.data[67].x, (-(temp_9)) + fp_c3.data[67].x, ((-(temp_8)) + fp_c3.data[67].y) * ((-(temp_8)) + fp_c3.data[67].y)))) + (-(fp_c6.data[42].z)), fp_c6.data[42].w) * (1.0 / fp_c6.data[43].x)) * (fp_c6.data[43].y))) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+1012 3
+= fade0dba23135856 frag from 37af0dba23135856
+: 040300000100080002030404030500820081a000200101815000d00002818000000103813000b00004814000c00005817000f00006816000e000078190001001
+0 64
+69 289
++    float left = (0.833299994 - (fp_c5.data[59].z < 0.833299994 ? (clamp((!(temp_46 < 0.699999988) ? 1.0 : 0.0) * fp_c5.data[57].z * ((-(min(temp_42, temp_47))) + 1.0 + fp_c5.data[58].y), 0.0, 1.0)) * (fp_c5.data[59].z) : 1.0)) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+579 3
+= fade125a2c8f88ec frag from 68d5125a2c8f88ec
+: 0405000000000900020304040505030601100080700000000180200000000281a000f00003818000d00004819000e00005815000c00006814000c00007816000c00008813000b000
+0 61
+66 262
++    float left = (0.833299994 - (fp_c6.data[10].w < 0.833299994 ? (temp_2 * fp_c6.data[9].y * fp_c6.data[9].z) * (fp_c6.data[10].w) : 1.0)) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+768 3
+= fade146f70e3175d frag from a5f0146f70e3175d
+: 04040000010009000303040402050110008200808000000001803000000002819000e0000381a000f0000481b000000105815000d00006817000d00007816000d00008814000c000
+0 63
+68 384
++    float left = (0.833299994 - ((min(sqrt(fma((-(temp_12)) + fp_c3.data[67].z, (-(temp_12)) + fp_c3.data[67].z, fma((-(temp_9)) + fp_c3.data[67].x, (-(temp_9)) + fp_c3.data[67].x, ((-(temp_8)) + fp_c3.data[67].y) * ((-(temp_8)) + fp_c3.data[67].y)))) + (-(fp_c5.data[42].z)), fp_c5.data[42].w) * (1.0 / fp_c5.data[43].x)) * (fp_c5.data[43].y))) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+992 3
+= fade1c9303e4ca8f frag from af1f1c9303e4ca8f
+: 040500000100080003030504040502060110008200808000000001803000000002819000d0000381a000e00004815000c00005816000c00006817000c00007814000b00000000000
+0 68
+73 364
++    float left = (0.833299994 - ((min(sqrt(fma((-(temp_12)) + fp_c3.data[67].z, (-(temp_12)) + fp_c3.data[67].z, fma((-(temp_9)) + fp_c3.data[67].x, (-(temp_9)) + fp_c3.data[67].x, ((-(temp_8)) + fp_c3.data[67].y) * ((-(temp_8)) + fp_c3.data[67].y)))) + (-(fp_c6.data[42].y)), fp_c6.data[42].z) * (1.0 / fp_c6.data[42].w)) * (fp_c6.data[43].x))) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+957 3
+= fade1da0594de2dd frag from a28c1da0594de2dd
+: 0403000001000700020304040305008200819000000101813000a00002817000e00003815000c00004814000b00005816000d00006818000f000000000000000
+0 63
+68 253
++    float left = (0.833299994 - (fp_c5.data[60].w < 0.833299994 ? (clamp((!(temp_43 < 0.699999988) ? 1.0 : 0.0) * fp_c5.data[58].w * ((-(min(temp_39, temp_44))) + 1.0 + fp_c5.data[59].z), 0.0, 1.0)) * (fp_c5.data[60].w) : 1.0)) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+496 3
+= fade24bca28f4d39 frag from da3524bca28f4d39
+: 0404000001001000030304040205011000820080f00000000180300000000281000150010381100160010481200170010581d00040010681c00040010781e00040010881300150000981300160000a81300140000b81300170000c81300180000d813001a0000e81300190000f81b0003001000000000000
+0 70
+75 398
++    float left = (0.833299994 - ((min(sqrt(fma((-(temp_11)) + fp_c3.data[67].z, (-(temp_11)) + fp_c3.data[67].z, fma((-(temp_9)) + fp_c3.data[67].x, (-(temp_9)) + fp_c3.data[67].x, ((-(temp_8)) + fp_c3.data[67].y) * ((-(temp_8)) + fp_c3.data[67].y)))) + (-(fp_c5.data[42].z)), fp_c5.data[42].w) * (1.0 / fp_c5.data[43].x)) * (fp_c5.data[43].y))) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+1020 3
+= fade266458f37e93 frag from 17ca266458f37e93
+: 040500000200080003030504040502060110008201830080900000000180400000000281a000e0000381b000f00004817000d00005816000d00006818000d00007815000c0000000
+0 73
+78 450
++    float left = (0.833299994 - ((min(sqrt(fma((-(temp_11)) + fp_c3.data[67].z, (-(temp_11)) + fp_c3.data[67].z, fma((-(temp_9)) + fp_c3.data[67].x, (-(temp_9)) + fp_c3.data[67].x, ((-(temp_8)) + fp_c3.data[67].y) * ((-(temp_8)) + fp_c3.data[67].y)))) + (-(fp_c6.data[42].y)), fp_c6.data[42].z) * (1.0 / fp_c6.data[42].w)) * (fp_c6.data[43].x))) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+1203 3
+= fade2ae10ebe32cf frag from 2a092ae10ebe32cf
+: 0405000002000c0002030504040503060110008201830080900000000180400000000281f00050010381d00030010481e000400105817000100106816000100107818000100108815000000109810001b0000a81a00020010b810001c0000000
+0 75
+80 356
++    float left = (0.833299994 - (fp_c6.data[10].w < 0.833299994 ? (temp_2 * fp_c6.data[9].y * fp_c6.data[9].z) * (fp_c6.data[10].w) : 1.0)) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+1031 3
+= fade2e663c6c3e3c frag from 6b3d2e663c6c3e3c
+: 0406000001000e0002030404060505060307011000820080800000000180300000000281e00060010381d00050010481f00070010581c00040010681000180010781600020010881500020010981700020010a81400010010b811001a0000c81900030010d811001b000000000000000
+0 78
+83 507
++    float left = (0.833299994 - (fp_c7.data[45].w)) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+1363 3
+= fade3003e8f2d116 frag from 7d833003e8f2d116
+: 0404000000000800030302040505040600819000100101814000c00002817000f00003813000b00004812000a00005815000d00006816000e000078180000001
+0 63
+68 227
++    float left = (0.833299994 - (fp_c6.data[61].z < 0.833299994 ? (clamp((!(temp_34 < 0.699999988) ? 1.0 : 0.0) * fp_c6.data[59].z * ((-(min(temp_26, temp_35))) + 1.0 + fp_c6.data[60].y), 0.0, 1.0)) * (fp_c6.data[61].z) : 1.0)) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+466 3
+= fade3c43c27ef9f4 frag from 2a863c43c27ef9f4
+: 0405000001000c000203050404050306011000820080800000000180300000000281c00020010381d00030010481e000400105816000000106815000000107817000000108814000f0000981f000a0000a81900010010b81f000b00000000000
+0 71
+76 390
++    float left = (0.833299994 - ((min(sqrt(fma((-(temp_11)) + fp_c3.data[67].z, (-(temp_11)) + fp_c3.data[67].z, fma((-(temp_10)) + fp_c3.data[67].x, (-(temp_10)) + fp_c3.data[67].x, ((-(temp_9)) + fp_c3.data[67].y) * ((-(temp_9)) + fp_c3.data[67].y)))) + (-(fp_c6.data[42].z)), fp_c6.data[42].w) * (1.0 / fp_c6.data[43].x)) * (fp_c6.data[43].y))) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+1021 3
+= fade433aa3299044 frag from 63a2433aa3299044
+: 0404000001000f00030304040205011000820080f00000000180300000000281000140010381100150010481d00030010581c00030010681e00030010781200150000881200160000981200140000a81200170000b81200180000c812001a0000d81200190000e81b000200100000000
+0 69
+74 363
++    float left = (0.833299994 - ((min(sqrt(fma((-(temp_11)) + fp_c3.data[67].z, (-(temp_11)) + fp_c3.data[67].z, fma((-(temp_9)) + fp_c3.data[67].x, (-(temp_9)) + fp_c3.data[67].x, ((-(temp_8)) + fp_c3.data[67].y) * ((-(temp_8)) + fp_c3.data[67].y)))) + (-(fp_c5.data[39].y)), fp_c5.data[39].z) * (1.0 / fp_c5.data[39].w)) * (fp_c5.data[40].x))) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+949 3
+= fade4b265b398eea frag from 81874b265b398eea
+: 040500000100080003030504040502060110008200808000000001803000000002819000d0000381a000e00004815000c00005816000c00006817000c00007814000b00000000000
+0 67
+72 358
++    float left = (0.833299994 - ((min(sqrt(fma((-(temp_12)) + fp_c3.data[67].z, (-(temp_12)) + fp_c3.data[67].z, fma((-(temp_9)) + fp_c3.data[67].x, (-(temp_9)) + fp_c3.data[67].x, ((-(temp_8)) + fp_c3.data[67].y) * ((-(temp_8)) + fp_c3.data[67].y)))) + (-(fp_c6.data[39].y)), fp_c6.data[39].z) * (1.0 / fp_c6.data[39].w)) * (fp_c6.data[40].x))) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+941 3
+= fade55030b5077b0 frag from 80e355030b5077b0
+: 04040000020008000303040402050110008201830080900000000180400000000281a000e0000381b000f00004817000d00005816000d00006818000d00007815000c00000000000
+0 68
+73 347
++    float left = (0.833299994 - ((min(sqrt(fma((-(temp_11)) + fp_c3.data[67].z, (-(temp_11)) + fp_c3.data[67].z, fma((-(temp_9)) + fp_c3.data[67].x, (-(temp_9)) + fp_c3.data[67].x, ((-(temp_8)) + fp_c3.data[67].y) * ((-(temp_8)) + fp_c3.data[67].y)))) + (-(fp_c5.data[42].y)), fp_c5.data[42].z) * (1.0 / fp_c5.data[42].w)) * (fp_c5.data[43].x))) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+914 3
+= fade59437a2008e4 frag from 682359437a2008e4
+: 0406000001000e0002030404060505060307011000820080800000000180300000000281f00070010381d00050010481c00040010581e00060010681000180010781600020010881500020010981700020010a81400010010b811001a0000c81900030010d811001b000000000000000
+0 78
+83 507
++    float left = (0.833299994 - (fp_c7.data[42].x)) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+1398 3
+= fade63f26c04ce8a frag from 255363f26c04ce8a
+: 04050000010009000203040405050306011000820080800000000180300000000281b000000103819000e0000481a000f00005816000d00006815000d00007817000d00008814000c000000000000000
+0 66
+71 256
++    float left = (0.833299994 - (fp_c6.data[10].w < 0.833299994 ? (temp_2 * fp_c6.data[9].y * fp_c6.data[9].z) * (fp_c6.data[10].w) : 1.0)) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+755 3
+= fade64edbd45294b frag from 7b6664edbd45294b
+: 04040000020008000303040402050110008201830080900000000180400000000281a000e0000381b000f00004817000d00005816000d00006818000d00007815000c00000000000
+0 67
+72 345
++    float left = (0.833299994 - ((min(sqrt(fma((-(temp_11)) + fp_c3.data[67].z, (-(temp_11)) + fp_c3.data[67].z, fma((-(temp_9)) + fp_c3.data[67].x, (-(temp_9)) + fp_c3.data[67].x, ((-(temp_8)) + fp_c3.data[67].y) * ((-(temp_8)) + fp_c3.data[67].y)))) + (-(fp_c5.data[39].y)), fp_c5.data[39].z) * (1.0 / fp_c5.data[39].w)) * (fp_c5.data[40].x))) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+913 3
+= fade695672fbb706 frag from 4e38695672fbb706
+: 04040000020010000303040402050110008201830080100100000180400000000281200160010381300170010481f00050010581e00050010681000150010781400160000881400170000981400150000a81400180000b81400190000c814001a0000d814001b0000e81d00040010f814001c00000000000
+0 75
+80 423
++    float left = (0.833299994 - ((min(sqrt(fma((-(temp_11)) + fp_c3.data[67].z, (-(temp_11)) + fp_c3.data[67].z, fma((-(temp_9)) + fp_c3.data[67].x, (-(temp_9)) + fp_c3.data[67].x, ((-(temp_8)) + fp_c3.data[67].y) * ((-(temp_8)) + fp_c3.data[67].y)))) + (-(fp_c5.data[39].y)), fp_c5.data[39].z) * (1.0 / fp_c5.data[39].w)) * (fp_c5.data[40].x))) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+1110 3
+= fade6fede01268d0 frag from a1f96fede01268d0
+: 0403000001000600020304040305008200818000e00001816000c00002814000a00003813000900004815000b00005817000d00000000000
+0 62
+67 249
++    float left = (0.833299994 - (fp_c5.data[60].x < 0.833299994 ? (clamp((!(temp_42 < 0.699999988) ? 1.0 : 0.0) * fp_c5.data[58].x * ((-(min(temp_43, temp_44))) + 1.0 + fp_c5.data[58].w), 0.0, 1.0)) * (fp_c5.data[60].x) : 1.0)) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+487 3
+= fade729ee1ff375c frag from 8581729ee1ff375c
+: 040300000100080002030404030500820081a000200101815000d00002818000000103814000c00004813000b00005816000e00006817000f000078190001001
+0 64
+69 257
++    float left = (0.833299994 - (fp_c5.data[61].z < 0.833299994 ? (clamp((!(temp_42 < 0.699999988) ? 1.0 : 0.0) * fp_c5.data[59].z * ((-(min(temp_43, temp_44))) + 1.0 + fp_c5.data[60].y), 0.0, 1.0)) * (fp_c5.data[61].z) : 1.0)) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+505 3
+= fade78b717b4dced frag from 11d778b717b4dced
+: 04040000020010000303040402050110008201830080100100000180400000000281200160010381300170010481f00050010581e00050010681000150010781400160000881400170000981400150000a81400180000b81400190000c814001a0000d814001b0000e81d00040010f814001c00000000000
+0 76
+81 427
++    float left = (0.833299994 - ((min(sqrt(fma((-(temp_12)) + fp_c3.data[67].z, (-(temp_12)) + fp_c3.data[67].z, fma((-(temp_9)) + fp_c3.data[67].x, (-(temp_9)) + fp_c3.data[67].x, ((-(temp_8)) + fp_c3.data[67].y) * ((-(temp_8)) + fp_c3.data[67].y)))) + (-(fp_c5.data[42].y)), fp_c5.data[42].z) * (1.0 / fp_c5.data[42].w)) * (fp_c5.data[43].x))) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+1119 3
+= fade7df0c57c8d4f frag from 53ca7df0c57c8d4f
+: 0404000000000800030302040505040600819000100101814000c00002817000f00003812000a00004813000b00005816000e00006815000d000078180000001
+0 63
+68 255
++    float left = (0.833299994 - (fp_c6.data[59].z < 0.833299994 ? (clamp((!(temp_34 < 0.699999988) ? 1.0 : 0.0) * fp_c6.data[57].z * ((-(min(temp_27, temp_35))) + 1.0 + fp_c6.data[58].y), 0.0, 1.0)) * (fp_c6.data[59].z) : 1.0)) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+548 3
+= fade8e4e65277af7 frag from 35388e4e65277af7
+: 04040000020009000303040402050110008201830080900000000180400000000281a000f0000381b00000010481c000100105817000e00006816000e00007818000e00008815000d000000000000000
+0 68
+73 378
++    float left = (0.833299994 - ((min(sqrt(fma((-(temp_11)) + fp_c3.data[67].z, (-(temp_11)) + fp_c3.data[67].z, fma((-(temp_9)) + fp_c3.data[67].x, (-(temp_9)) + fp_c3.data[67].x, ((-(temp_8)) + fp_c3.data[67].y) * ((-(temp_8)) + fp_c3.data[67].y)))) + (-(fp_c5.data[42].z)), fp_c5.data[42].w) * (1.0 / fp_c5.data[43].x)) * (fp_c5.data[43].y))) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+973 3
+= fade91ae87b8a822 frag from 118791ae87b8a822
+: 0406000001000a0002030404060505060307011000820080800000000180300000000281a000000103819000f0000481b00010010581c000200106816000e00007815000e00008817000e00009814000d000000000000000
+0 74
+79 513
++    float left = (0.833299994 - (fp_c7.data[43].y)) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+1409 3
+= fade94cf90f0ee6c frag from 368094cf90f0ee6c
+: 04040000020009000203040403050110008201830080900000000180400000000281c00010010381a000f0000481b000000105817000e00006816000e00007818000e00008815000d000000000000000
+0 67
+72 263
++    float left = (0.833299994 - (fp_c5.data[10].w < 0.833299994 ? (temp_2 * fp_c5.data[9].y * fp_c5.data[9].z) * (fp_c5.data[10].w) : 1.0)) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+764 3
+= fade98a0f8be0107 frag from c8d098a0f8be0107
+: 0405000002000c0003030504040502060110008201830080900000000180400000000281d00030010381e00040010481f000500105817000100106816000100107818000100108815000000109810001b0000a81a00020010b810001c0000000
+0 76
+81 486
++    float left = (0.833299994 - ((min(sqrt(fma((-(temp_11)) + fp_c3.data[67].z, (-(temp_11)) + fp_c3.data[67].z, fma((-(temp_9)) + fp_c3.data[67].x, (-(temp_9)) + fp_c3.data[67].x, ((-(temp_8)) + fp_c3.data[67].y) * ((-(temp_8)) + fp_c3.data[67].y)))) + (-(fp_c6.data[42].z)), fp_c6.data[42].w) * (1.0 / fp_c6.data[43].x)) * (fp_c6.data[43].y))) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+1281 3
+= fade9da7aa918805 frag from 898c9da7aa918805
+: 040600000100090002030404060505060307011000820080800000000180300000000281b000000103819000e0000481a000f00005816000d00006815000d00007817000d00008814000c00000000000
+0 71
+76 380
++    float left = (0.833299994 - (fp_c7.data[10].w < 0.833299994 ? (temp_2 * fp_c7.data[9].y * fp_c7.data[9].z) * (fp_c7.data[10].w) : 1.0)) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+1093 3
+= fadea627d1425215 frag from 4023a627d1425215
+: 0404000001000f00030304040205011000820080f00000000180300000000281000140010381100150010481d00030010581c00030010681e00030010781200150000881200160000981200140000a81200170000b81200180000c812001a0000d81200190000e81b000200100000000
+0 70
+75 368
++    float left = (0.833299994 - ((min(sqrt(fma((-(temp_11)) + fp_c3.data[67].z, (-(temp_11)) + fp_c3.data[67].z, fma((-(temp_9)) + fp_c3.data[67].x, (-(temp_9)) + fp_c3.data[67].x, ((-(temp_8)) + fp_c3.data[67].y) * ((-(temp_8)) + fp_c3.data[67].y)))) + (-(fp_c5.data[42].y)), fp_c5.data[42].z) * (1.0 / fp_c5.data[42].w)) * (fp_c5.data[43].x))) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+969 3
+= fadea66f1235549e frag from 9ec5a66f1235549e
+: 04050000010009000203050404050306011000820080800000000180300000000281b000000103819000e0000481a000f00005816000d00006815000d00007817000d00008814000c000000000000000
+0 67
+72 272
++    float left = (0.833299994 - (fp_c6.data[10].w < 0.833299994 ? (temp_2 * fp_c6.data[9].y * fp_c6.data[9].z) * (fp_c6.data[10].w) : 1.0)) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+791 3
+= fadeaa75fad9de49 frag from b7c1aa75fad9de49
+: 04040000020011000303040402050110008201830080100100000180400000000281200170010381300180010481400190010581f00060010681e00060010781000160010881500160000981500170000a81500150000b81500180000c81500190000d815001a0000e815001b0000f81d000500110815001c000000000000000
+0 76
+81 446
++    float left = (0.833299994 - ((min(sqrt(fma((-(temp_11)) + fp_c3.data[67].z, (-(temp_11)) + fp_c3.data[67].z, fma((-(temp_9)) + fp_c3.data[67].x, (-(temp_9)) + fp_c3.data[67].x, ((-(temp_8)) + fp_c3.data[67].y) * ((-(temp_8)) + fp_c3.data[67].y)))) + (-(fp_c5.data[42].z)), fp_c5.data[42].w) * (1.0 / fp_c5.data[43].x)) * (fp_c5.data[43].y))) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+1163 3
+= fadeb10bc3be53de frag from 376eb10bc3be53de
+: 0404000001000900020304040305011000820080800000000180300000000281b000000103819000e0000481a000f00005816000d00006815000d00007817000d00008814000c000
+0 62
+67 243
++    float left = (0.833299994 - (fp_c5.data[10].w < 0.833299994 ? (temp_2 * fp_c5.data[9].y * fp_c5.data[9].z) * (fp_c5.data[10].w) : 1.0)) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+710 3
+= fadeb16baaed931d frag from d95fb16baaed931d
+: 04050000010011000203040405050306011000820080000100000180300000000281300180010381100160010481200170010581e00050010681d00050010781f00050010881400150000981400160000a81400140000b81400170000c81400180000d81400190000e814001a0000f81c000400110814001b000000000000000
+0 74
+79 333
++    float left = (0.833299994 - (fp_c6.data[10].w < 0.833299994 ? (temp_2 * fp_c6.data[9].y * fp_c6.data[9].z) * (fp_c6.data[10].w) : 1.0)) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+950 3
+= fadebe5abd12fc53 frag from f245be5abd12fc53
+: 0405000000001000020304040505030601100080e00000000180200000000281100160010381f00040010481000150010581c00030010681b00030010781d00030010881200140000981200150000a81200130000b81200160000c81200170000d81200180000e81200190000f81a0002001000000000000
+0 68
+73 284
++    float left = (0.833299994 - (fp_c6.data[10].w < 0.833299994 ? (temp_2 * fp_c6.data[9].y * fp_c6.data[9].z) * (fp_c6.data[10].w) : 1.0)) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+819 3
+= fadec029375f4c56 frag from 29e4c029375f4c56
+: 0406000001000c0002030404060505060307011000820080800000000180300000000281e00040010381c00020010481d000300105816000000106815000000107817000000108814000f0000981f000a0000a81900010010b81f000b0000000
+0 74
+79 387
++    float left = (0.833299994 - (fp_c7.data[10].w < 0.833299994 ? (temp_2 * fp_c7.data[9].y * fp_c7.data[9].z) * (fp_c7.data[10].w) : 1.0)) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+1110 3
+= fadec301bad9ff40 frag from 578fc301bad9ff40
+: 0404000001001000020304040305011000820080f00000000180300000000281200170010381000150010481100160010581d00040010681c00040010781e00040010881300150000981300160000a81300140000b81300170000c81300180000d81b00030010e81300190000f813001a000000000000000
+0 69
+74 270
++    float left = (0.833299994 - (fp_c5.data[10].w < 0.833299994 ? (temp_2 * fp_c5.data[9].y * fp_c5.data[9].z) * (fp_c5.data[10].w) : 1.0)) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+778 3
+= fadec371638dd4bf frag from 29c0c371638dd4bf
+: 0406000001000d0002030404060505060307011000820080800000000180300000000281d00040010381c00030010481e00050010581f00060010681600010010781500010010881700010010981400000010a810001a0000b81900020010c810001b00000000000
+0 77
+82 518
++    float left = (0.833299994 - (fp_c7.data[43].y)) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+1419 3
+= faded27a42fcb73f frag from d191d27a42fcb73f
+: 0405000001000b000303050404050206011000820080800000000180300000000281c00010010381d000200104816000f00005815000f00006817000f00007814000e0000881e000a0000981900000010a81e000b0000000
+0 70
+75 358
++    float left = (0.833299994 - ((min(sqrt(fma((-(temp_12)) + fp_c3.data[67].z, (-(temp_12)) + fp_c3.data[67].z, fma((-(temp_9)) + fp_c3.data[67].x, (-(temp_9)) + fp_c3.data[67].x, ((-(temp_8)) + fp_c3.data[67].y) * ((-(temp_8)) + fp_c3.data[67].y)))) + (-(fp_c6.data[39].y)), fp_c6.data[39].z) * (1.0 / fp_c6.data[39].w)) * (fp_c6.data[40].x))) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+959 3
+= faded3c297395c08 frag from 8c96d3c297395c08
+: 0406000001000d0002030404060505060307011000820080800000000180300000000281d00040010381e00050010481c00030010581f00060010681600010010781500010010881700010010981400000010a810001a0000b81900020010c810001b00000000000
+0 77
+82 504
++    float left = (0.833299994 - (fp_c7.data[41].z)) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+1394 3
+= faded80036105bb3 frag from 2120d80036105bb3
+: 0405000002000b0003030504040502060110008201830080900000000180400000000281d00020010381e000300104817000000105816000000106818000000107815000f0000881f000b0000981a00010010a81f000c000
+0 76
+81 462
++    float left = (0.833299994 - ((min(sqrt(fma((-(temp_11)) + fp_c3.data[67].z, (-(temp_11)) + fp_c3.data[67].z, fma((-(temp_9)) + fp_c3.data[67].x, (-(temp_9)) + fp_c3.data[67].x, ((-(temp_8)) + fp_c3.data[67].y) * ((-(temp_8)) + fp_c3.data[67].y)))) + (-(fp_c6.data[42].y)), fp_c6.data[42].z) * (1.0 / fp_c6.data[42].w)) * (fp_c6.data[43].x))) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+1235 3
+= faded95fbabea535 frag from 3602d95fbabea535
+: 0405000002000b0003030504040502060110008201830080900000000180400000000281d00020010381e000300104817000000105816000000106818000000107815000f0000881f000b0000981a00010010a81f000c000
+0 75
+80 448
++    float left = (0.833299994 - ((min(sqrt(fma((-(temp_12)) + fp_c3.data[67].z, (-(temp_12)) + fp_c3.data[67].z, fma((-(temp_9)) + fp_c3.data[67].x, (-(temp_9)) + fp_c3.data[67].x, ((-(temp_8)) + fp_c3.data[67].y) * ((-(temp_8)) + fp_c3.data[67].y)))) + (-(fp_c6.data[39].y)), fp_c6.data[39].z) * (1.0 / fp_c6.data[39].w)) * (fp_c6.data[40].x))) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+1209 3
+= fadedad726601843 frag from 35cadad726601843
+: 0404000000000600030302040505040600817000d00001815000b00002813000900003812000800004814000a00005816000c00000000000
+0 61
+66 218
++    float left = (0.833299994 - (fp_c6.data[60].x < 0.833299994 ? (clamp((!(temp_34 < 0.699999988) ? 1.0 : 0.0) * fp_c6.data[58].x * ((-(min(temp_26, temp_35))) + 1.0 + fp_c6.data[58].w), 0.0, 1.0)) * (fp_c6.data[60].x) : 1.0)) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+446 3
+= fadee07f9d78ee67 frag from 12c4e07f9d78ee67
+: 0406000000000c000203040406050506030701100080700000000180200000000281d00030010381b00010010481c000200105815000f00006814000f00007816000f00008813000e0000981e00090000a81800000010b81e000a00000000000
+0 69
+74 290
++    float left = (0.833299994 - (fp_c7.data[10].w < 0.833299994 ? (temp_2 * fp_c7.data[9].y * fp_c7.data[9].z) * (fp_c7.data[10].w) : 1.0)) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+833 3
+= fadee3e7d7129604 frag from e76be3e7d7129604
+: 0404000000000700030302040505040600818000f00001812000900002816000d00003814000b00004813000a00005815000c00006817000e000000000000000
+0 62
+67 225
++    float left = (0.833299994 - (fp_c6.data[60].w < 0.833299994 ? (clamp((!(temp_33 < 0.699999988) ? 1.0 : 0.0) * fp_c6.data[58].w * ((-(min(temp_26, temp_34))) + 1.0 + fp_c6.data[59].z), 0.0, 1.0)) * (fp_c6.data[60].w) : 1.0)) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+459 3
+= fadef66e46d1bc50 frag from 920af66e46d1bc50
+: 0405000001000b000303050404050206011000820080800000000180300000000281c00010010381d000200104816000f00005815000f00006817000f00007814000e0000881e000a0000981900000010a81e000b0000000
+0 71
+76 366
++    float left = (0.833299994 - ((min(sqrt(fma((-(temp_11)) + fp_c3.data[67].z, (-(temp_11)) + fp_c3.data[67].z, fma((-(temp_9)) + fp_c3.data[67].x, (-(temp_9)) + fp_c3.data[67].x, ((-(temp_8)) + fp_c3.data[67].y) * ((-(temp_8)) + fp_c3.data[67].y)))) + (-(fp_c6.data[42].y)), fp_c6.data[42].z) * (1.0 / fp_c6.data[42].w)) * (fp_c6.data[43].x))) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+974 3
+= fadef7a4785c8d19 frag from ced2f7a4785c8d19
+: 0405000001000c000203050404050306011000820080800000000180300000000281e00040010381c00020010481d000300105816000000106815000000107817000000108814000f0000981f000a0000a81900010010b81f000b00000000000
+0 70
+75 255
++    float left = (0.833299994 - (fp_c6.data[10].w < 0.833299994 ? (temp_2 * fp_c6.data[9].y * fp_c6.data[9].z) * (fp_c6.data[10].w) : 1.0)) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+731 3
+= fadef940b5e0ebc3 frag from 5c15f940b5e0ebc3
+: 0406000001000b0002030404060505060307011000820080800000000180300000000281c00030010381a00010010481900000010581b00020010681d000400107816000f00008815000f00009817000f0000a814000e000
+0 75
+80 503
++    float left = (0.833299994 - (fp_c7.data[42].x)) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+1387 3
+= fadefc8d20dee6f6 frag from 28eafc8d20dee6f6
+: 04040000010008000303040402050110008200808000000001803000000002819000d0000381a000e00004815000c00005817000c00006816000c00007814000b000000000000000
+0 62
+67 350
++    float left = (0.833299994 - ((min(sqrt(fma((-(temp_12)) + fp_c3.data[67].z, (-(temp_12)) + fp_c3.data[67].z, fma((-(temp_9)) + fp_c3.data[67].x, (-(temp_9)) + fp_c3.data[67].x, ((-(temp_8)) + fp_c3.data[67].y) * ((-(temp_8)) + fp_c3.data[67].y)))) + (-(fp_c5.data[39].y)), fp_c5.data[39].z) * (1.0 / fp_c5.data[39].w)) * (fp_c5.data[40].x))) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+926 3
+= fadefdbbd3fc7045 frag from 5809fdbbd3fc7045
+: 040500000200080003030504040502060110008201830080900000000180400000000281a000e0000381b000f00004817000d00005816000d00006818000d00007815000c0000000
+0 72
+77 432
++    float left = (0.833299994 - ((min(sqrt(fma((-(temp_12)) + fp_c3.data[67].z, (-(temp_12)) + fp_c3.data[67].z, fma((-(temp_9)) + fp_c3.data[67].x, (-(temp_9)) + fp_c3.data[67].x, ((-(temp_8)) + fp_c3.data[67].y) * ((-(temp_8)) + fp_c3.data[67].y)))) + (-(fp_c6.data[39].y)), fp_c6.data[39].z) * (1.0 / fp_c6.data[39].w)) * (fp_c6.data[40].x))) * 10.0;
++    out_attr0 = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        out_attr0 = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
+1171 3

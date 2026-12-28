@@ -1,0 +1,24 @@
+<!doctype html><!-- The program's icon: a butterfly out of the window's own fog. Open it, give the picture round corners (23 %) and save it as icon.png; with ?k=1.16 as icon_small.png, for the small sizes. Then icon.py. --><meta charset=utf-8><style>body{margin:0;background:transparent}canvas{display:block}</style><canvas id=c width=1024 height=1024></canvas><script>
+const c=document.getElementById('c'),N=1024,gl=c.getContext('webgl2',{preserveDrawingBuffer:true,premultipliedAlpha:true}),big=+(new URLSearchParams(location.search).get('k')||1);
+const F=`#version 300 es
+precision highp float;out vec4 o;uniform sampler2D M;
+float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;mat2 r=mat2(.8,.6,-.6,.8);for(int i=0;i<5;i++){v+=a*noise(p);p=r*p*2.02+17.;a*=.5;}return v;}
+const vec3 INK=vec3(.016,.027,.043);
+vec3 ice(float t){t=clamp(t,0.,1.);vec3 c=mix(INK,vec3(.043,.102,.165),smoothstep(0.,.3,t));c=mix(c,vec3(.173,.29,.388),smoothstep(.3,.58,t));c=mix(c,vec3(.561,.714,.788),smoothstep(.58,.84,t));return mix(c,vec3(.863,.91,.933),smoothstep(.84,1.,t));}
+void main(){vec2 u=gl_FragCoord.xy/1024.,p=u*1.7+11.3;vec4 m=texture(M,vec2(u.x,1.-u.y));
+ vec2 q=vec2(fbm(p),fbm(p+vec2(5.2,1.3)));float f=smoothstep(.28,.98,fbm(p+1.8*q)*.8+fbm(p*2.6+2.4*q)*.3),n=fbm(p*1.6+q*1.6),g=smoothstep(.12,.88,clamp(smoothstep(.06,.78,f)*.35+n-.16,0.,1.));
+ vec2 d=u-vec2(.5,.52);float r=length(d);
+ vec3 col=mix(INK,ice(f),smoothstep(.55,-.1,u.y)*.34+.03)+ice(.62)*m.g*.26*(.6+.8*g)+ice(.6)*m.b*.10;
+ float wing=.60+.30*g+.16*smoothstep(.34,.0,r)-.10*smoothstep(.2,.5,r);
+ col=mix(col,ice(wing),m.r);o=vec4(col,1.);}`;
+const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))document.title=gl.getShaderInfoLog(x);return x},P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,'#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,F));gl.linkProgram(P);gl.useProgram(P);
+const a=document.createElement('canvas');a.width=a.height=N;const x=a.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,N,N);x.globalCompositeOperation='lighter';
+function wings(){const W=[ // the right half, 100 wide; the left one is its mirror
+ 'M50.9 51.4 C52.2 38.5 63 21.5 95 10.5 C86.8 19.5 86.6 26.5 86.3 32.6 C85.6 43.8 71.5 49.6 50.9 52.6 Z',
+ 'M50.9 54.4 C59.5 53.4 70.6 55.6 74.2 60.8 C77.6 66 73.4 71.4 69.4 75.2 C65.6 79 65.8 86.6 70.4 96.5 C59.6 88.6 54 72.6 50.9 58.6 Z'];const p=new Path2D();for(const w of W){p.addPath(new Path2D(w));p.addPath(new Path2D(w),new DOMMatrix([-1,0,0,1,100,0]))}return p}
+const p=wings(),k=N/100*.76*big;for(const[b,s]of[[0,'#f00'],[34,'#0c0'],[110,'#00f']]){x.save();x.filter=b?`blur(${b}px)`:'none';x.translate(N/2,N*.512);x.scale(k,k);x.translate(-50,-52.6);x.fillStyle=s;x.fill(p);x.restore()}
+gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,a);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLES,0,3);
+</script>

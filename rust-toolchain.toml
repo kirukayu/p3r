@@ -1,0 +1,5 @@
+# The same compiler gives the same bytes.
+[toolchain]
+channel = "1.99.1"
+profile = "minimal"
+targets = ["x86_64-pc-windows-msvc"]

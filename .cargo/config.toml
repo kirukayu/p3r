@@ -1,0 +1,3 @@
+# One file that needs nothing installed, and the same bytes from the same code: no time stamps, no paths of the computer it was built on.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static", "-C", "link-arg=/Brepro", "-C", "link-arg=/PDBALTPATH:none"]

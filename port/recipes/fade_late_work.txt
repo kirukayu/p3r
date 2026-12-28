@@ -1,0 +1,20 @@
+= f5ea000000000001 frag from -
+: 0400000000000000
++#version 450 core
++/* The mark of somebody who fades and was not in the scene's depth pass (the engine leaves out who is small on the screen, and at times whoever is there): his draw into the G-buffer goes out once more, through this instead of
++   his material's pixel shader, whose only discard is the fade pattern. The same as make_fade.py's twins write: his depth, and in the low byte how far he has faded. The runtime reads the fade word itself and pushes it into its
++   support block (nvn_dk.c FADE_WORD_AT): each material has it somewhere else. */
++layout (binding = 0, std140) uniform Support { vec4 S[136]; };
++layout (location = 0) out vec4 o;
++void main()
++{
++    float left = (0.833299994 - S[135].x) * 10.0;
++    o = vec4(0.0);
++    if (left > 0.0 && left <= 8.0)
++    {
++        int step = int(ceil(left));
++        int code = clamp(int(left * 31.0 + 0.5), (step - 1) * 31 + 1, step * 31);
++        o = vec4(uintBitsToFloat((floatBitsToUint(gl_FragCoord.z) & 0xFFFFFF00u) | uint(code)));
++    }
++}
++

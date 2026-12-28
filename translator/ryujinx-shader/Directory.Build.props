@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>preview</LangVersion>
+    <DebugType Condition="'$(Configuration)'=='Release'">none</DebugType>
+    <!-- the same bytes from the same code: no commit, no folder of the computer it was built on -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildThisFileDirectory)=/ryujinx-shader/</PathMap>
+  </PropertyGroup>
+</Project>

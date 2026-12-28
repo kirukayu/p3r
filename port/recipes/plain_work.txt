@@ -1,0 +1,104 @@
+= 3ee582b790fd1d46 frag from 3ee582b790fd1d46
+: 04010000000001000203008120003000
+0 51
++    precise vec3 plain_ = abs(vec3(in_attr0.x * temp_1, in_attr0.y * temp_2, in_attr0.z * temp_3));
++    float power_ = fp_c3.data[0].x;
++    if (power_ != 1.0)
++    {
++        plain_ = exp2(log2(plain_) * power_);
++    }
++    out_attr0.x = plain_.x;
++    out_attr0.y = plain_.y;
++    out_attr0.z = plain_.z;
+54 4
+= 4fa01130bb5812de frag from 4fa01130bb5812de
+: 040200000000010003030204008120003000000000000000
+0 52
++    precise vec3 plain_ = abs(vec3(temp_0.x * temp_1, temp_0.y * temp_1, temp_0.z * temp_1));
++    float power_ = fp_c3.data[0].x;
++    if (power_ != 1.0)
++    {
++        plain_ = exp2(log2(plain_) * power_);
++    }
++    out_attr0.x = plain_.x;
++    out_attr0.y = plain_.y;
++    out_attr0.z = plain_.z;
+55 4
+= 54c7b9b1c6d18167 frag from 54c7b9b1c6d18167
+: 04010000000001000203008120003000
+0 57
++    precise vec3 plain_ = abs(vec3(clamp(fma(temp_4, temp_1, clamp(fma(temp_4, temp_1, (-(fp_c3.data[0].y))), 0.0, 1.0) * fp_c3.data[0].z), 0.0, 1.0), clamp(fma(temp_5, temp_2, clamp(fma(temp_5, temp_2, (-(fp_c3.data[0].y))), 0.0, 1.0) * fp_c3.data[0].z), 0.0, 1.0), clamp(fma(temp_6, temp_3, clamp(fma(temp_6, temp_3, (-(fp_c3.data[0].y))), 0.0, 1.0) * fp_c3.data[0].z), 0.0, 1.0)));
++    float power_ = fp_c3.data[0].x;
++    if (power_ != 1.0)
++    {
++        plain_ = exp2(log2(plain_) * power_);
++    }
++    out_attr0.x = plain_.x;
++    out_attr0.y = plain_.y;
++    out_attr0.z = plain_.z;
+60 4
+= 5603441cee0facd1 frag from 5603441cee0facd1
+: 04010000000000000103000000000000
+0 36
++    precise vec3 plain_ = abs(vec3(in_attr0.x, in_attr0.y, in_attr0.z));
++    float power_ = fp_c3.data[0].x;
++    if (power_ != 1.0)
++    {
++        plain_ = exp2(log2(plain_) * power_);
++    }
++    out_attr0.x = plain_.x;
++    out_attr0.y = plain_.y;
++    out_attr0.z = plain_.z;
+39 4
+= 802e87f55c68407c frag from 802e87f55c68407c
+: 04010000000001000203008120003000
+0 61
++    precise vec3 plain_ = abs(vec3(fma(temp_5 * temp_1, fp_c3.data[0].y, temp_5 * ((-(temp_1)) + 1.0) * fp_c3.data[0].z), fma(temp_6 * temp_2, fp_c3.data[0].y, temp_6 * ((-(temp_2)) + 1.0) * fp_c3.data[0].z), fma(temp_7 * temp_3, fp_c3.data[0].y, temp_7 * ((-(temp_3)) + 1.0) * fp_c3.data[0].z)));
++    float power_ = fp_c3.data[0].x;
++    if (power_ != 1.0)
++    {
++        plain_ = exp2(log2(plain_) * power_);
++    }
++    out_attr0.x = plain_.x;
++    out_attr0.y = plain_.y;
++    out_attr0.z = plain_.z;
+64 4
+= 9381d2411f3dbc22 frag from 9381d2411f3dbc22
+: 04010000000001000203008120003000
+0 47
++    precise vec3 plain_ = abs(vec3(in_attr0.x * fp_c3.data[0].y, in_attr0.y * fp_c3.data[0].y, in_attr0.z * fp_c3.data[0].y));
++    float power_ = fp_c3.data[0].x;
++    if (power_ != 1.0)
++    {
++        plain_ = exp2(log2(plain_) * power_);
++    }
++    out_attr0.x = plain_.x;
++    out_attr0.y = plain_.y;
++    out_attr0.z = plain_.z;
+50 4
+= 949bff8bb8f5f38d frag from 949bff8bb8f5f38d
+: 04010000000001000203008120003000
+0 47
++    precise vec3 plain_ = abs(vec3(in_attr0.x * temp_1, in_attr0.y * temp_1, in_attr0.z * temp_1));
++    float power_ = fp_c3.data[0].x;
++    if (power_ != 1.0)
++    {
++        plain_ = exp2(log2(plain_) * power_);
++    }
++    out_attr0.x = plain_.x;
++    out_attr0.y = plain_.y;
++    out_attr0.z = plain_.z;
+50 4
+= feb008b6c3de706e frag from feb008b6c3de706e
+: 040100000000020002030080200000000181200030000000
+0 86
++    precise vec3 plain_ = abs(vec3(fma(temp_15 * temp_18, fp_c3.data[0].y, temp_15 * ((-(temp_18)) + 1.0) * fp_c3.data[0].z), fma(temp_16 * temp_19, fp_c3.data[0].y, temp_16 * ((-(temp_19)) + 1.0) * fp_c3.data[0].z), fma(temp_17 * temp_20, fp_c3.data[0].y, temp_17 * ((-(temp_20)) + 1.0) * fp_c3.data[0].z)));
++    float power_ = fp_c3.data[0].x;
++    if (power_ != 1.0)
++    {
++        plain_ = exp2(log2(plain_) * power_);
++    }
++    out_attr0.x = plain_.x;
++    out_attr0.y = plain_.y;
++    out_attr0.z = plain_.z;
+89 4

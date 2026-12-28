@@ -1,0 +1,1258 @@
+= f6a000b22d6d11dc vert from -
+: 00010000000000000103000000000000
++#version 450 core
++#pragma optionNV(fastmath off)
++// the fog's vertex shader (588d00b22d6d11dc) with everything of the pixel shader 1d9df0c0153adffc that is one number a frame: the same operations in the same order, handed over flat
++layout (binding = 1, std140) uniform _vp_c3 { precise vec4 data[4096]; } vp_c3;
++layout (location = 0) in vec4 in_attr0;
++layout (location = 0) out vec4 out_attr0;
++layout (location = 1) out vec4 out_attr1;
++layout (location = 2) flat out vec4 k0;
++layout (location = 3) flat out vec4 k1;
++layout (location = 4) flat out vec4 k2;
++layout (location = 5) flat out vec4 k3;
++layout (location = 6) flat out vec4 k4;
++layout (location = 7) flat out vec4 k5;
++// the first four once more for the pixel shader's far part: used in both parts under one name they would be loaded before the branch and held
++layout (location = 8) flat out vec4 f0;
++layout (location = 9) flat out vec4 f1;
++layout (location = 10) flat out vec4 f2;
++layout (location = 11) flat out vec4 f3;
++out gl_PerVertex { vec4 gl_Position; float gl_PointSize; };
++
++void main()
++{
++    precise float x = in_attr0.x;
++    precise float y = in_attr0.y;
++    gl_PointSize = 1.0;
++    gl_Position = vec4(x, y, 0.0, 1.0);
++    out_attr0.x = fma(x, vp_c3.data[66].x, vp_c3.data[66].w);
++    out_attr0.y = fma(y, vp_c3.data[66].y, vp_c3.data[66].z);
++    out_attr0.z = 0.0;
++    out_attr0.w = 1.0;
++    out_attr1.x = fma(x, vp_c3.data[52].x, y * vp_c3.data[53].x) + vp_c3.data[54].x;
++    out_attr1.y = fma(x, vp_c3.data[52].y, y * vp_c3.data[53].y) + vp_c3.data[54].y;
++    out_attr1.z = fma(x, vp_c3.data[52].z, y * vp_c3.data[53].z) + vp_c3.data[54].z;
++    out_attr1.w = fma(x, vp_c3.data[52].w, y * vp_c3.data[53].w) + vp_c3.data[54].w;
++
++    precise float s = vp_c3.data[159].x * 9.99999975E-06;                       // temp_4
++    precise float py = s * vp_c3.data[67].y;                                    // temp_5
++    precise float px = s * vp_c3.data[67].x;                                    // temp_6
++    precise float pz = fma(s, (vp_c3.data[67].z + (-(vp_c3.data[158].w))) * vp_c3.data[159].y, 6360.00977);   // temp_8
++    precise float pp = fma(pz, pz, fma(px, px, py * py));                       // temp_9
++    precise float r = max(sqrt(pp), 6360.01465);                                // temp_20
++    precise float ri = 1.0 / r;                                                 // temp_73
++    precise float rr = r * r;                                                   // temp_75
++    precise float s76 = sqrt(fma(r, r, -40449600.0));
++    precise float t78 = ri * -6360.0;
++    precise float t79 = fma(pz, vp_c3.data[161].z, fma(px, vp_c3.data[161].x, py * vp_c3.data[161].y)) * ri;
++    precise float t80 = sqrt(fma(ri * 6360.0, t78, 1.0));
++    // the camera's sun height through the table's arc tangent
++    precise float a81 = max(t79, -0.197500005) * 5.3496213;
++    precise float x81 = abs(a81);
++    bool big = x81 > 1.0;
++    precise float a94 = big ? 1.0 / x81 : x81;
++    precise float a110 = a94 * a94;
++    precise float a115 = fma(a110 * fma(a110, fma(a110, -0.823362947, -5.67486715), -6.5655551) * a94, 1.0 / fma(a110, fma(a110, a110 + 11.3353882, 28.8424683), 19.6966705), a94);
++    precise float a116 = big ? (-(a115)) + 1.57079637 : a115;
++    precise float a120 = uintBitsToFloat((floatBitsToUint(a81) & 0x80000000u) | floatBitsToUint(a116));
++    precise float t113 = 1.0 / float(floatBitsToUint(vp_c3.data[182].w));
++    precise float t118 = t113 * 0.5;
++    precise float t121 = (-(t113)) + 1.0;
++    precise float t146 = 1.0 / vp_c3.data[159].z;
++    precise float t263 = clamp(t79 * 50.0, 0.0, 1.0);
++
++    // looking down steeply (exp(-z) - 0.5 >= 1) the ray's height is held at t88: its row in the table and what the kilometre lets through are one number a frame, too
++    precise float ib = 1.0 / (s76 + 946.202942);
++    precise float t88 = (-(t80)) + 0.155000001;
++    precise float dm = r * t88;
++    precise float dd = fma(dm, dm, (-(rr)));
++    precise float t149 = sqrt(r * t146 * 0.5);
++    precise float t162 = sqrt(r * 0.416666657);
++    precise float cr = sqrt(r * (vp_c3.data[159].z * 6.28310013)) * exp2(((-(r)) + 6360.0) * t146 * 1.44269502);     // of temp_174
++    precise float cm = sqrt(r * 7.53972054) * exp2(fma(r, -1.20224583, 7646.28369));                                  // of temp_175
++    precise float h2 = 1.0 / (r * 2.0);
++    precise float bn = ri + t88, ha = h2 + t88;
++    precise float t150 = t149 * t88, t151 = t149 * bn, t163 = t162 * t88, t164 = bn * t162;
++    precise float od = cr * (1.0 / fma(t150, 2.31929994, sqrt(fma(t150 * t150, 1.51999998, 4.0))) + (-(1.0 / fma(t151, 2.31929994, sqrt(fma(t151 * t151, 1.51999998, 4.0))) * exp2((-(t146)) * ha * 1.44269502))));
++    precise float om = cm * (1.0 / fma(t163, 2.31929994, sqrt(fma(t163 * t163, 1.51999998, 4.0))) + (-(1.0 / fma(t164, 2.31929994, sqrt(fma(t164 * t164, 1.51999998, 4.0))) * exp2(ha * -0.833333313 * 1.44269502)))) * 0.00444444455;
++
++    k0.x = px; k0.y = py; k0.z = pz; k0.w = inversesqrt(pp);
++    k1.x = r;
++    k1.y = rr;
++    k1.z = ib;
++    k1.w = ri;                                                                  // temp_73
++    k2.x = fma(s76 * 0.00105685578, t121, t118);                                // temp_122
++    k2.y = fma(fma(0.909090877, a120, 0.74000001), 0.484375, 0.015625);         // of temp_125
++    k2.z = t88;
++    k2.w = h2;                                                                  // of temp_159
++    k3.x = t149; k3.y = t162; k3.z = cr; k3.w = cm;
++    k4.x = fma(((-(dm)) + sqrt(dd + 40449600.0 + 895300.0)) * ib, 0.4921875, 0.50390625);
++    k4.y = fma(t263, -2.0, 3.0) * (t263 * t263);                                // of temp_265
++    k4.z = -t146;
++    k4.w = 1.0 / vp_c3.data[159].w;                                             // temp_39
++    k5.x = (-(exp2(fma(od, -0.00579999993, (-(om))) * 1.44269502))) + 1.0;
++    k5.y = (-(exp2(fma(od, -0.0135000004, (-(om))) * 1.44269502))) + 1.0;
++    k5.z = (-(exp2(fma(od, -0.0331000015, (-(om))) * 1.44269502))) + 1.0;
++    // below this height of the ray (0.0155 under t88, room for the eye up to 98 km beside the axis) its height over the eye's own ground, temp_59, is under t88
++    k5.w = t88 + -0.0155999996;
++    f0 = k0; f1 = k1; f2 = k2; f3 = k3;
++}
++
+= f6a03df65d5ace5a frag from -
+: 04040000000003000203030604050504008120005000018140007000028130006000000000000000
++#version 450 core
++#pragma optionNV(fastmath off)
++// 3b743df65d5ace5a (the dark hour's edge: shimmer, colour, shade) and 9e8fa74eeb8a9272 (the gradient over the picture) in one, for 3b74's strengths 1 and 1 and its tint without red and blue
++layout (binding = 2, std140) uniform _fp_c3 { precise vec4 data[4096]; } fp_c3;     // 3b74's slot 0
++layout (binding = 3, std140) uniform _fp_c6 { precise vec4 data[4096]; } fp_c6;     // 3b74's slot 3
++layout (binding = 4, std140) uniform _fp_c5 { precise vec4 data[4096]; } fp_g;      // 9e8f's slot 2
++layout (binding = 5, std140) uniform _fp_c4 { precise vec4 data[4096]; } fp_c4;     // the view
++layout (binding = 0) uniform sampler2D noise_t;
++layout (binding = 1) uniform sampler2D scene_t;
++layout (binding = 2) uniform sampler2D tint_t;
++layout (location = 0) out precise vec4 out_attr0;
++
++void main()
++{
++    precise float x = (gl_FragCoord.x + (-(float(floatBitsToUint(fp_c3.data[2].x))))) * fp_c3.data[2].z;
++    precise float y = (gl_FragCoord.y + (-(float(floatBitsToUint(fp_c3.data[2].y))))) * fp_c3.data[2].w;
++    precise float px = gl_FragCoord.x + (-(float(floatBitsToUint(fp_c3.data[2].x))));
++    precise float py = gl_FragCoord.y + (-(float(floatBitsToUint(fp_c3.data[2].y))));
++    precise float run = fp_c6.data[5].x * fp_c4.data[142].z;
++    precise vec2 a = vec2(fma(x, fp_c6.data[5].y, run), fma(y, fp_c6.data[5].y, run));
++    precise vec2 b = vec2(fma((-(x)), fp_c6.data[5].y, run), fma((-(y)), fp_c6.data[5].y, run));
++    precise float push = (fma(texture(noise_t, a).x, 2.0, -1.0) + fma(texture(noise_t, b).y, 2.0, -1.0)) * fp_c6.data[5].z;
++    // how much of the edge's look: none in the middle
++    precise float cx = fma(px, fp_c3.data[2].z, -0.5);
++    precise float cy = fma(py, fp_c3.data[2].w, -0.600000024);
++    precise float dy = fma(py, fp_c3.data[2].w, -0.550000012);
++    precise float t19 = fma(sqrt(fma(cx, cx, dy * dy)), -1.42857146, 1.0);
++    precise float t20 = fma((-(sqrt(fma(cx, cx, cy * cy)))), 1.0 / (fp_c6.data[5].w + -1.0 + 1.0), 1.0);
++    precise float e20 = t20 * fp_c6.data[6].x;
++    precise float t22 = t20 > 9.99999975E-06 ? exp2((-(e20 * e20 * 1.44269514))) : 1.0;
++    precise float t9 = t19 * 3.0;
++    precise float t21 = t19 > 9.99999975E-06 ? (-(exp2((-(t9 * t9 * 1.44269514))))) + 1.0 : 0.0;
++    precise vec3 mid = texture(scene_t, vec2(fma(x, fp_c3.data[0].z, fp_c3.data[0].x), fma(y, fp_c3.data[0].w, fp_c3.data[0].y))).xyz;
++    precise vec3 off = texture(scene_t, vec2(min(max(fma(fma(px, fp_c3.data[2].z, push), fp_c3.data[0].z, fp_c3.data[0].x), fp_c3.data[1].x), fp_c3.data[1].z), min(max(fma(fma(py, fp_c3.data[2].w, push), fp_c3.data[0].w, fp_c3.data[0].y), fp_c3.data[1].y), fp_c3.data[1].w))).xyz;
++    precise vec3 c = fma(vec3(t22), (-(mid)) + off, mid);
++    precise vec3 t = t22 * (texture(tint_t, a).xyz + texture(tint_t, b).xyz);
++    precise vec3 k = vec3(-0.5 + fp_c6.data[2].x, -0.5 + fp_c6.data[2].y, -0.5 + fp_c6.data[2].z);
++    precise vec3 c2 = c * 2.0;
++    precise vec3 lo = c2 * fma(t, k, vec3(0.5));
++    precise vec3 hi = fma(fma((-(t)), k, vec3(0.5)), c2 + -2.0, vec3(1.0));
++    precise vec3 l = vec3(c.x >= 0.5 ? hi.x : lo.x, c.y >= 0.5 ? hi.y : lo.y, c.z >= 0.5 ? hi.z : lo.z);
++    precise float shade = fma(fp_c6.data[6].z + -1.0 + 1.0, (-(t21)) + 1.0, t21);
++    // as the 8-bit target between the two keeps it: cut to 1/4096, then to the nearest of 255, and 2048/4096 = 127.5 goes DOWN to 127 (0.4999, not 0.5; deliver/rule8.py: 8 dumps, 7.5 million values, 0 differ)
++    precise vec3 q = vec3(clamp(l.x * shade, 0.0, 1.0), clamp(fma(t22, fp_c6.data[4].y, l.y) * shade, 0.0, 1.0), clamp(l.z * shade, 0.0, 1.0));
++    q = floor(fma(floor(q * 4096.0), vec3(0.062255859375), vec3(0.4999)));
++    q = fma(q, vec3(0.003921568859), q * -2.319175824e-10);                    // k / 255 as a texture read gives it
++    // the gradient
++    precise float up = (-(y)) + 1.0;
++    precise float g4 = y * fp_g.data[0].z, g5 = x * (up * fp_g.data[0].y), g6 = ((-(x)) + 1.0) * (up * fp_g.data[0].x);
++    out_attr0.xyz = fma(fma(vec3(g5), fp_g.data[3].xyz, fma(vec3(g6), fp_g.data[2].xyz, g4 * fp_g.data[4].xyz)), vec3(fp_g.data[0].w), q);
++    out_attr0.w = 1.0;
++}
++
+= f6a0e54b29062dc2 frag from 593d8a36449c6ab2
+: 040200000100040002030307008301819000d00002818000c0000381a00050000581a00060000000
++#version 450 core
+8 1
++// d4f0e54b29062dc2 (the dungeon's dust) with its material's zeros and ones put in: no red, no light of its own, no fog volume, a white mask
++layout (binding = 2, std140) uniform _fp_c3 { precise vec4 data[4096]; } fp_c3;
++layout (binding = 3, std140) uniform _fp_c7 { precise vec4 data[4096]; } fp_c7;
++layout (binding = 0, std430) buffer _fp_s0 { vec4 data[]; } fp_s0;
+65 3
+69 4
+74 1
++layout (location = 0) out precise vec4 out_attr0;
+78 3
++    // the two looks at the picture and how much of them stays
++    precise float u = in_attr3.x, v = in_attr3.y;
++    precise float u1 = u + fma(fp_c3.data[142].z, fp_c7.data[7].z, fp_c7.data[8].x);
++    precise float v1 = v + fma(fp_c3.data[142].z, fp_c7.data[8].y, fp_c7.data[8].w);
++    precise vec4 a = texture(fp_t_cb1114128_100C0020, vec2(fma(u + (-(u1)), 0.5, u1), fma(v + (-(v1)), 0.5, v1)), fp_c3.data[143].y);
++    precise float u2 = u + fma(fp_c3.data[142].z, fp_c7.data[9].z, fp_c7.data[10].x);
++    precise float v2 = v + fma(fp_c3.data[142].z, fp_c7.data[10].y, fp_c7.data[10].w);
++    precise vec2 b = texture(fp_t_cb1114128_100D0024, vec2(fma(u + (-(u2)), 0.5, u2), fma(v + (-(v2)), 0.5, v2)), fp_c3.data[143].y).yz;
++    precise float t70 = in_attr2.x * fp_c7.data[11].w;
++    precise float z0 = fp_c7.data[3].z * 0.5;                                                       // temp_66, temp_69
++    precise float green = clamp(a.y * fma(t70, fma(a.y, -0.5, b.x), 0.5), 0.0, 1.0);                // temp_73
++    precise float blue = clamp(a.z * fma(t70, fma(b.y, fp_c7.data[5].z, (-(z0 * a.z))), z0), 0.0, 1.0);
++    precise float t76 = clamp(a.w * fp_c7.data[12].x * fp_c7.data[11].w * fp_c7.data[12].x, 0.0, 1.0) * in_attr5.w;
++
++    // the sky's light from the side it looks to
++    precise float n1 = in_attr1.y, n0 = in_attr1.x, n2 = in_attr1.z;
++    precise float n = inversesqrt(fma(n2, n2, fma(n0, n0, n1 * n1)));
++    precise float ny = n1 * n, nz = n2 * n, nx = n0 * n;
++    precise float yz = ny * nz, xy = nx * ny, zz = nz * nz, xz = nx * nz, xx = fma(nx, nx, (-(ny * ny)));
++    precise vec4 g0 = fp_s0.data[1], b0 = fp_s0.data[2], g1 = fp_s0.data[4], b1 = fp_s0.data[5], c0 = fp_s0.data[6];
++    precise float skyg = max(0.0, fma(xx, c0.y, g0.w + fma(nz, g0.z, fma(nx, g0.x, ny * g0.y)) + fma(xz, g1.w, fma(zz, g1.z, fma(xy, g1.x, yz * g1.y))))) * fp_c3.data[187].y;
++    precise float skyb = max(0.0, fma(xx, c0.z, b0.w + fma(nz, b0.z, fma(nx, b0.x, ny * b0.y)) + fma(xz, b1.w, fma(zz, b1.z, fma(xy, b1.x, yz * b1.y))))) * fp_c3.data[187].z;
++
++    // the lamps' light out of the two volumes
++    precise float t3 = gl_FragCoord.y, t4 = gl_FragCoord.x, t5 = gl_FragCoord.z;
++    precise float t12 = 1.0 / (fma(t5, fp_c3.data[46].w, fma(t4, fp_c3.data[44].w, t3 * fp_c3.data[45].w)) + fp_c3.data[47].w);
++    precise float px = (fma(t5, fp_c3.data[46].x, fma(t4, fp_c3.data[44].x, t3 * fp_c3.data[45].x)) + fp_c3.data[47].x) * t12 + (-(fp_c3.data[70].x));
++    precise float py = (fma(t5, fp_c3.data[46].y, fma(t4, fp_c3.data[44].y, t3 * fp_c3.data[45].y)) + fp_c3.data[47].y) * t12 + (-(fp_c3.data[70].y));
++    precise float pz = (fma(t5, fp_c3.data[46].z, fma(t4, fp_c3.data[44].z, t3 * fp_c3.data[45].z)) + fp_c3.data[47].z) * t12 + (-(fp_c3.data[70].z));
++    precise vec2 far = textureLod(fp_t_cb1114128_10060028, vec3((px + (-(fp_c3.data[149].x))) * fp_c3.data[151].x, (py + (-(fp_c3.data[149].y))) * fp_c3.data[151].y, (pz + (-(fp_c3.data[149].z))) * fp_c3.data[151].z), 0.0).yz;
++    precise float qx = px + (-(fp_c3.data[148].x)), qy = py + (-(fp_c3.data[148].y)), qz = pz + (-(fp_c3.data[148].z));
++    precise vec2 near = textureLod(fp_t_cb1114128_10050028, vec3(qx * fp_c3.data[150].x, qy * fp_c3.data[150].y, qz * fp_c3.data[150].z), 0.0).yz;
++    precise float t71 = clamp(fma(abs(fma(qz, fp_c3.data[150].z, -0.5)), -6.0, 3.0), 0.0, 1.0) * (clamp(fma(abs(fma(qx, fp_c3.data[150].x, -0.5)), -6.0, 3.0), 0.0, 1.0) * clamp(fma(abs(fma(qy, fp_c3.data[150].y, -0.5)), -6.0, 3.0), 0.0, 1.0));
++
++    out_attr0.x = 0.0;
++    out_attr0.y = (green * fma(skyg, 1.0, fma(t71, near.x + (-(far.x)), far.x) * 0.886227548)) * (t76 * fp_c3.data[135].y);
++    out_attr0.z = (blue * fma(skyb, max(fma(blue, 0.000499725342, 0.999600053), 1.0), fma(t71, near.y + (-(far.y)), far.y) * 0.886227548)) * t76 * fp_c3.data[135].y;
+260 1
++}
++
+= f6a0f0c0153adffc frag from -
+: 040100000000020002030081200040000181300050000000
++#version 450 core
++#pragma optionNV(fastmath off)
++layout (binding = 2, std140) uniform _fp_c3 { precise vec4 data[4096]; } fp_c3;
++layout (binding = 0) uniform sampler2D depth_t;
++layout (binding = 1) uniform sampler3D table_t;
++layout (location = 0) in vec4 in_attr0;
++layout (location = 1) in vec4 in_attr1;
++layout (location = 2) flat in vec4 k0;
++layout (location = 3) flat in vec4 k1;
++layout (location = 4) flat in vec4 k2;
++layout (location = 5) flat in vec4 k3;
++layout (location = 6) flat in vec4 k4;
++layout (location = 7) flat in vec4 k5;
++layout (location = 8) flat in vec4 f0;
++layout (location = 9) flat in vec4 f1;
++layout (location = 10) flat in vec4 f2;
++layout (location = 11) flat in vec4 f3;
++layout (location = 0) out precise vec4 out_attr0;
++
++#ifdef TART
++// the dungeon's sun: (-1, 0, 0), 50 of each colour, and the air's 8 km
++#define SUN(X, Y, Z) (-(X))
++#define DENS(h) (h * -0.180336878)
++#define LIGHT(v) out_attr0.xyz = (fade * 50.0) * v * fp_c3.data[135].y;
++#else
++#define SUN(X, Y, Z) fma(Z, fp_c3.data[161].z, fma(X, fp_c3.data[161].x, Y * fp_c3.data[161].y))
++#define DENS(h) (k4.z * h * 1.44269502)
++#define LIGHT(v) out_attr0.xyz = fade * fp_c3.data[163].xyz * v * fp_c3.data[135].y;
++#endif
++
++// the table's row for a height over the horizon that does not meet the ground: m = r * mu, d = m * m - r * r
++#define ROW(m, d, ib) fma(((-(m)) + sqrt(d + 40449600.0 + 895300.0)) * ib, 0.4921875, 0.50390625)
++// Chapman's function for a rising ray
++#define CH(t) (1.0 / fma(t, 2.31929994, sqrt(fma(t * t, 1.51999998, 4.0))))
++
++// the two neighbouring slices of the table, weighed
++#define PAIR(o, u, v, z) { precise vec4 p1 = textureLod(table_t, vec3(u + 0.125, v, z), 0.0); precise vec4 p0 = textureLod(table_t, vec3(u, v, z), 0.0); o = fma(vec4(w0), p0, w1 * p1); }
++
++void main()
++{
++    precise float dist = 1.0 / fma(textureLod(depth_t, in_attr0.xy, 0.0).x, fp_c3.data[65].z, (-(fp_c3.data[65].w)));      // temp_31: centimetres
++    precise float past = max(0.0, fma(dist, 9.99999975E-06, (-(fp_c3.data[159].w))));          // temp_42
++    precise float fade = min(past * 0.100000001 * k4.w, 1.0);                                   // temp_272
++    precise vec3 rgb = vec3(0.0);
++    if (past > 0.0)
++    {
++        precise float ix = in_attr1.x, iy = in_attr1.y, iz = in_attr1.z;
++        precise float n = inversesqrt(fma(iz, iz, fma(ix, ix, iy * iy)));
++        precise float dy = iy * n, dx = ix * n, dz = iz * n;
++        precise float nu = SUN(dx, dy, dz);                                 // temp_114
++        precise float slice = floor(fma(nu, 3.5, 3.5));                                       // temp_123
++        precise float w1 = fma(nu + 1.0, 3.5, (-(slice)));                                    // temp_132
++        precise float w0 = (-(w1)) + 1.0;
++        precise float u0 = (k2.y + slice) * 0.125;
++        precise float low = clamp(exp2(dz * -1.44269502) + -0.5, 0.0, 1.0);                   // temp_95
++        precise vec4 g;
++        if (dist > 100000.0)
++        {
++            // farther than a kilometre: no corridor has it, but the shader must
++            precise float t = dist * 9.99999975E-06;                                          // temp_33
++            precise float mu = fma(f0.z, dz, fma(f0.x, dx, f0.y * dy)) * f0.w;                // temp_59
++            if (!(t < 100.0))
++            {
++                // the sky: what the table says. (Where the ray meets the ground the shader asks at 6360.00977 whether to take the far end off: it ends at 6360.)
++                precise float gm = f1.x * max((-(sqrt(fma(f1.w * 6360.0, f1.w * -6360.0, 1.0)))) + 0.00499999989, mu);
++                precise float gd = fma(gm, gm, (-(f1.y)));
++                precise float v2 = ROW(gm, gd, f1.z);
++                PAIR(g, u0, v2, f2.x)
++                g = max(vec4(0.0), g);
++            }
++            else
++            {
++                // looking down steeply the held ray is the row t88 itself, and nothing is taken off or laid over: the same sums with the end's and the ground's share left out
++                precise float by = dy, bx = dx, bz = dz, bm = max(f2.z, mu);
++                precise float gm = f1.x * bm;
++                precise float gd = fma(gm, gm, (-(f1.y)));
++                precise float v2 = ROW(gm, gd, f1.z);
++                precise float v1 = 0.5, u1 = 0.0, z1 = 0.25;
++                if (low < 1.0)
++                {
++                    precise float hz = max(dz, 0.150000006);
++                    precise float hn = inversesqrt(fma(hz, hz, fma(dx, dx, dy * dy)));
++                    by = dy * hn; bx = dx * hn; bz = hz * hn;
++                    precise float qy = fma(by, t, f0.y), qx = fma(bx, t, f0.x), qz = fma(bz, t, f0.z);
++                    bm = fma(bz, qz, fma(bx, qx, by * qy)) * inversesqrt(fma(qz, qz, fma(qx, qx, qy * qy)));
++                    precise float ez = fma(dz, t, f0.z), ey = fma(dy, t, f0.y), ex = fma(dx, t, f0.x);
++                    precise float ee = fma(ez, ez, fma(ex, ex, ey * ey));
++                    precise float en = inversesqrt(ee);
++                    precise float er = max(f1.x, sqrt(ee));
++                    precise float em = fma(ez, bz, fma(ex, bx, ey * by)) * en * er;
++                    precise float q = SUN(ex, ey, ez) * en * 5.3496213;
++                    precise float ed = fma(em, em, (-(er * er)));
++                    precise float eh = sqrt(fma(er, er, -40449600.0));
++                    v1 = ROW(em, ed, (1.0 / (eh + 946.202942)));
++                    z1 = fma(0.5, eh * 0.00105685578, 0.25);
++                    precise float qq = q * q;
++                    precise float at = fma(qq * fma(qq, fma(qq, -0.823362947, -5.67486715), -6.5655551) * q, 1.0 / fma(qq, fma(qq, qq + 11.3353882, 28.8424683), 19.6966705), q);
++                    u1 = (slice + fma(fma(0.909090877, at, 0.74000001), 0.484375, 0.015625)) * 0.125;
++                }
++                precise float rm = f1.x * bm;
++                precise float rd = fma(rm, rm, (-(f1.y)));
++                precise float v0 = ROW(rm, rd, f1.z);
++                precise float bn = fma(f1.w, t, bm), ha = fma(f2.w, t, bm);
++                precise float t150 = f3.x * bm, t151 = f3.x * bn, t163 = f3.y * bm, t164 = bn * f3.y;
++                precise float od = f3.z * (CH(t150) + (-(CH(t151) * exp2(k4.z * t * ha * 1.44269502))));
++                precise float om = f3.w * (CH(t163) + (-(CH(t164) * exp2(ha * (t * -0.833333313) * 1.44269502)))) * 0.00444444455;
++                precise float tx = exp2(fma(od, -0.00579999993, (-(om))) * 1.44269502);
++                precise float ty = exp2(fma(od, -0.0135000004, (-(om))) * 1.44269502);
++                precise float tz = exp2(fma(od, -0.0331000015, (-(om))) * 1.44269502);
++                precise vec3 ax = vec3((-(tx)) + 1.0, (-(ty)) + 1.0, (-(tz)) + 1.0);
++                PAIR(g, u0, v0, f2.x)
++                g = max(vec4(0.0), g);
++                if (low < 1.0)
++                {
++                    precise vec4 e;
++                    PAIR(e, u1, v1, z1)
++                    g = max(vec4(0.0), fma((-(vec4(tx, ty, tz, tx))), e, g));
++                    PAIR(e, u0, v2, f2.x)
++                    e = max(vec4(0.0), e);
++                    g = fma(fma(ax.xyzx, e, (-(g))), vec4(low), g);
++                }
++                else g = g * ax.xyzx;
++            }
++        }
++        else if (low < 1.0)
++        {
++            // the ray held up over the horizon
++            precise float hz = max(dz, 0.150000006);
++            precise float hn = inversesqrt(fma(hz, hz, fma(dx, dx, dy * dy)));
++            precise float by = dy * hn, bx = dx * hn, bz = hz * hn;
++            precise float qy = by + k0.y, qx = bx + k0.x, qz = bz + k0.z;
++            precise float bm = fma(bz, qz, fma(bx, qx, by * qy)) * inversesqrt(fma(qz, qz, fma(qx, qx, qy * qy)));     // temp_104
++
++            // where the table keeps the light a kilometre on
++            precise float ez = dz + k0.z, ey = dy + k0.y, ex = dx + k0.x;
++            precise float ee = fma(ez, ez, fma(ex, ex, ey * ey));                             // temp_136
++            precise float en = inversesqrt(ee);
++            precise float er = max(k1.x, sqrt(ee));                                           // temp_177
++            precise float em = fma(ez, bz, fma(ex, bx, ey * by)) * en * er;                   // temp_182
++            precise float q = SUN(ex, ey, ez) * en * 5.3496213;             // temp_183, within +-1: the table's arc tangent is odd
++            precise float v2 = k4.x;
++            if (dz > k5.w)
++            {
++                precise float mu = fma(k0.z, dz, fma(k0.x, dx, k0.y * dy)) * k0.w;            // temp_59
++                precise float gm = k1.x * max(k2.z, mu);
++                precise float gd = fma(gm, gm, (-(k1.y)));
++                v2 = ROW(gm, gd, k1.z);
++            }
++            precise float ed = fma(em, em, (-(er * er)));
++            precise float eh = sqrt(fma(er, er, -40449600.0));                                // temp_193
++            precise float v1 = ROW(em, ed, (1.0 / (eh + 946.202942)));
++            precise float z1 = fma(0.5, eh * 0.00105685578, 0.25);
++            precise float qq = q * q;
++            precise float at = fma(qq * fma(qq, fma(qq, -0.823362947, -5.67486715), -6.5655551) * q, 1.0 / fma(qq, fma(qq, qq + 11.3353882, 28.8424683), 19.6966705), q);
++            precise float u1 = (slice + fma(fma(0.909090877, at, 0.74000001), 0.484375, 0.015625)) * 0.125;
++            precise float rm = k1.x * bm;                                                     // temp_109
++            precise float rd = fma(rm, rm, (-(k1.y)));
++            precise float v0 = ROW(rm, rd, k1.z);
++
++            // how much of the light comes through the kilometre
++            precise float bn = k1.w + bm, ha = k2.w + bm;
++            precise float t150 = k3.x * bm, t151 = k3.x * bn, t163 = k3.y * bm, t164 = bn * k3.y;
++            precise float od = k3.z * (CH(t150) + (-(CH(t151) * exp2(DENS(ha)))));
++            precise float om = k3.w * (CH(t163) + (-(CH(t164) * exp2(ha * -0.833333313 * 1.44269502)))) * 0.00444444455;
++            precise float tx = exp2(fma(od, -0.00579999993, (-(om))) * 1.44269502);           // temp_178: red and Mie
++            precise float ty = exp2(fma(od, -0.0135000004, (-(om))) * 1.44269502);
++            precise float tz = exp2(fma(od, -0.0331000015, (-(om))) * 1.44269502);
++
++            // the light that reaches the eye from this side, less what the far end sends
++            precise vec4 e1 = textureLod(table_t, vec3(u1 + 0.125, v1, z1), 0.0);
++            precise vec4 e0 = textureLod(table_t, vec3(u1, v1, z1), 0.0);
++            precise vec4 e = fma(vec4(w0), e0, w1 * e1);
++            precise vec4 b = textureLod(table_t, vec3(u0 + 0.125, v0, k2.x), 0.0);
++            precise vec4 a = textureLod(table_t, vec3(u0, v0, k2.x), 0.0);
++            precise vec4 c = max(vec4(0.0), fma(a, vec4(w0), w1 * b));
++            g.x = max(0.0, fma((-(tx)), e.x, c.x));
++            g.y = max(0.0, fma((-(ty)), e.y, c.y));
++            g.z = max(0.0, fma((-(tz)), e.z, c.z));
++            g.w = max(0.0, fma((-(tx)), e.w, c.w));
++
++            // and the ground's share
++            precise vec4 h1 = textureLod(table_t, vec3(u0 + 0.125, v2, k2.x), 0.0);
++            precise vec4 h0 = textureLod(table_t, vec3(u0, v2, k2.x), 0.0);
++            precise vec4 f = max(vec4(0.0), fma(vec4(w0), h0, w1 * h1));
++            precise float ax = (-(tx)) + 1.0;
++            g.x = fma(fma(ax, f.x, (-(g.x))), low, g.x);
++            g.y = fma(fma((-(ty)) + 1.0, f.y, (-(g.y))), low, g.y);
++            g.z = fma(fma((-(tz)) + 1.0, f.z, (-(g.z))), low, g.z);
++            g.w = fma(fma(ax, f.w, (-(g.w))), low, g.w);
++        }
++        else
++        {
++            precise vec4 b = textureLod(table_t, vec3(u0 + 0.125, k4.x, k2.x), 0.0);
++            precise vec4 a = textureLod(table_t, vec3(u0, k4.x, k2.x), 0.0);
++            g = max(vec4(0.0), fma(a, vec4(w0), w1 * b));
++            g = g * k5.xyzx;
++        }
++        // the two phases
++        precise float p1 = fma(nu, nu, 1.0);
++        precise float mie = k4.y * g.w * (1.0 / max(g.x, 9.99999975E-05));                    // temp_265
++        precise float p2 = p1 * 0.0596831031;
++        precise float p3 = p1 * (exp2(log2(abs(fma(nu, -1.60000002, 1.6400001))) * -1.5) * 0.0429718271) * 0.378787875;
++        rgb.x = fma(p2, g.x, p3 * (g.x * mie));
++        rgb.y = fma(p2, g.y, p3 * (g.y * mie * 0.429629624));
++        rgb.z = fma(p2, g.z, p3 * (g.z * mie * 0.175226569));
++    }
++    LIGHT(rgb)
++    out_attr0.w = (-(fade)) + 1.0;
++}
++
+= f6a0f659bc75075f vert from a47a7f744e65e765
+: 0002000001000300030302040085008030000000018020000000028040000000
++#version 450 core
+9 1
++// cf84f659bc75075f for the dungeon's dust: only what its pixel shader reads. The way light comes through the air to a vertex (temp_560) counts for nothing where View[158].yz are 1 and 1, so all that is left of the fog is its fade with the distance.
++layout (binding = 2, std140) uniform _vp_c4 { precise vec4 data[4096]; } vp_c4;
++layout (binding = 3, std140) uniform _vp_c3 { precise vec4 data[4096]; } vp_c3;
++layout (binding = 0, std430) buffer _vp_s0 { vec4 data[]; } vp_s0;
++layout (binding = 0) uniform samplerBuffer vp_t_cb16_C;
++layout (binding = 1) uniform samplerBuffer vp_t_cb16_8;
++layout (binding = 2) uniform samplerBuffer vp_t_cb16_10;
+51 2
+55 3
++layout (location = 5) out vec4 out_attr5;
+176 3
++    gl_PointSize = 1.0;
++    int temp_32 = gl_VertexID + floatBitsToInt(vp_c4.data[0].w);
++    precise vec2 temp_38 = texelFetch(vp_t_cb16_8, temp_32 * floatBitsToInt(vp_c4.data[0].y)).xy;
++    precise float shade = texelFetch(vp_t_cb16_10, temp_32 & floatBitsToInt(vp_c4.data[0].x)).z;
++    precise vec3 temp_40 = texelFetch(vp_t_cb16_C, (temp_32 << 1) + 1).xyz;
++    int row = floatBitsToInt(in_attr13.x) * 37;
++    precise vec3 a0 = vp_s0.data[row].xyz, a1 = vp_s0.data[row + 1].xyz, a2 = vp_s0.data[row + 2].xyz, a3 = vp_s0.data[row + 3].xyz, s = vp_s0.data[row + 4].xyz;
++    precise float temp_46 = in_attr0.x, temp_47 = in_attr0.y, temp_48 = in_attr0.z;
++    precise float temp_67 = fma(a2.y, temp_48, fma(a0.y, temp_46, a1.y * temp_47)) + (a3.y + vp_c3.data[70].y);
++    precise float temp_68 = fma(a2.x, temp_48, fma(a0.x, temp_46, a1.x * temp_47)) + (a3.x + vp_c3.data[70].x);
++    precise float temp_69 = fma(a2.z, temp_48, fma(a0.z, temp_46, a1.z * temp_47)) + (a3.z + vp_c3.data[70].z);
++    precise float temp_97 = temp_69 * vp_c3.data[2].w;
++    precise float temp_166 = temp_68 * vp_c3.data[0].x + temp_67 * vp_c3.data[1].x + temp_69 * vp_c3.data[2].x + vp_c3.data[3].x;
++    precise float temp_167 = temp_68 * vp_c3.data[0].y + temp_67 * vp_c3.data[1].y + temp_69 * vp_c3.data[2].y + vp_c3.data[3].y;
++    precise float temp_168 = temp_68 * vp_c3.data[0].w + temp_67 * vp_c3.data[1].w + temp_97 + vp_c3.data[3].w;
++    gl_Position.x = temp_166;
++    gl_Position.y = temp_167;
+1934 1
++    gl_Position.w = temp_168;
+1936 1
++    gl_ClipDistance[1] = 0.0; gl_ClipDistance[2] = 0.0; gl_ClipDistance[3] = 0.0; gl_ClipDistance[4] = 0.0; gl_ClipDistance[5] = 0.0; gl_ClipDistance[6] = 0.0; gl_ClipDistance[7] = 0.0;
++
++    precise float temp_70 = temp_67 + (-(vp_c3.data[68].y)), temp_71 = temp_68 + (-(vp_c3.data[68].x)), temp_72 = temp_69 + (-(vp_c3.data[68].z));
++    precise float temp_119 = max(0.0, fma(sqrt(fma(temp_72, temp_72, fma(temp_71, temp_71, temp_70 * temp_70))), vp_c3.data[159].x * 9.99999975E-06, (-(vp_c3.data[159].w))));
++    out_attr5.xyz = vec3(0.0);
++    out_attr5.w = (-(min(temp_119 * 0.100000001 * (1.0 / vp_c3.data[159].w), 1.0))) + 1.0;
++
++    out_attr1.x = fma(temp_40.z, a2.x * s.z, fma(temp_40.x, a0.x * s.x, temp_40.y * (a1.x * s.y)));
++    out_attr1.y = fma(temp_40.z, a2.y * s.z, fma(temp_40.x, a0.y * s.x, temp_40.y * (a1.y * s.y)));
++    out_attr1.z = fma(temp_40.z, a2.z * s.z, fma(temp_40.x, a0.z * s.x, temp_40.y * (a1.z * s.y)));
++    out_attr1.w = 0.0;
++    out_attr2 = vec4(shade, 0.0, 0.0, 0.0);
++    out_attr3 = vec4(temp_38, 0.0, 0.0);
++}
++
+= f6a1f0c0153adffc frag from -
+: 040100000000020002030081200040000181300050000000
++#version 450 core
++#define TART
++#pragma optionNV(fastmath off)
++layout (binding = 2, std140) uniform _fp_c3 { precise vec4 data[4096]; } fp_c3;
++layout (binding = 0) uniform sampler2D depth_t;
++layout (binding = 1) uniform sampler3D table_t;
++layout (location = 0) in vec4 in_attr0;
++layout (location = 1) in vec4 in_attr1;
++layout (location = 2) flat in vec4 k0;
++layout (location = 3) flat in vec4 k1;
++layout (location = 4) flat in vec4 k2;
++layout (location = 5) flat in vec4 k3;
++layout (location = 6) flat in vec4 k4;
++layout (location = 7) flat in vec4 k5;
++layout (location = 8) flat in vec4 f0;
++layout (location = 9) flat in vec4 f1;
++layout (location = 10) flat in vec4 f2;
++layout (location = 11) flat in vec4 f3;
++layout (location = 0) out precise vec4 out_attr0;
++
++#ifdef TART
++// the dungeon's sun: (-1, 0, 0), 50 of each colour, and the air's 8 km
++#define SUN(X, Y, Z) (-(X))
++#define DENS(h) (h * -0.180336878)
++#define LIGHT(v) out_attr0.xyz = (fade * 50.0) * v * fp_c3.data[135].y;
++#else
++#define SUN(X, Y, Z) fma(Z, fp_c3.data[161].z, fma(X, fp_c3.data[161].x, Y * fp_c3.data[161].y))
++#define DENS(h) (k4.z * h * 1.44269502)
++#define LIGHT(v) out_attr0.xyz = fade * fp_c3.data[163].xyz * v * fp_c3.data[135].y;
++#endif
++
++// the table's row for a height over the horizon that does not meet the ground: m = r * mu, d = m * m - r * r
++#define ROW(m, d, ib) fma(((-(m)) + sqrt(d + 40449600.0 + 895300.0)) * ib, 0.4921875, 0.50390625)
++// Chapman's function for a rising ray
++#define CH(t) (1.0 / fma(t, 2.31929994, sqrt(fma(t * t, 1.51999998, 4.0))))
++
++// the two neighbouring slices of the table, weighed
++#define PAIR(o, u, v, z) { precise vec4 p1 = textureLod(table_t, vec3(u + 0.125, v, z), 0.0); precise vec4 p0 = textureLod(table_t, vec3(u, v, z), 0.0); o = fma(vec4(w0), p0, w1 * p1); }
++
++void main()
++{
++    precise float dist = 1.0 / fma(textureLod(depth_t, in_attr0.xy, 0.0).x, fp_c3.data[65].z, (-(fp_c3.data[65].w)));      // temp_31: centimetres
++    precise float past = max(0.0, fma(dist, 9.99999975E-06, (-(fp_c3.data[159].w))));          // temp_42
++    precise float fade = min(past * 0.100000001 * k4.w, 1.0);                                   // temp_272
++    precise vec3 rgb = vec3(0.0);
++    if (past > 0.0)
++    {
++        precise float ix = in_attr1.x, iy = in_attr1.y, iz = in_attr1.z;
++        precise float n = inversesqrt(fma(iz, iz, fma(ix, ix, iy * iy)));
++        precise float dy = iy * n, dx = ix * n, dz = iz * n;
++        precise float nu = SUN(dx, dy, dz);                                 // temp_114
++        precise float slice = floor(fma(nu, 3.5, 3.5));                                       // temp_123
++        precise float w1 = fma(nu + 1.0, 3.5, (-(slice)));                                    // temp_132
++        precise float w0 = (-(w1)) + 1.0;
++        precise float u0 = (k2.y + slice) * 0.125;
++        precise float low = clamp(exp2(dz * -1.44269502) + -0.5, 0.0, 1.0);                   // temp_95
++        precise vec4 g;
++        if (dist > 100000.0)
++        {
++            // farther than a kilometre: no corridor has it, but the shader must
++            precise float t = dist * 9.99999975E-06;                                          // temp_33
++            precise float mu = fma(f0.z, dz, fma(f0.x, dx, f0.y * dy)) * f0.w;                // temp_59
++            if (!(t < 100.0))
++            {
++                // the sky: what the table says. (Where the ray meets the ground the shader asks at 6360.00977 whether to take the far end off: it ends at 6360.)
++                precise float gm = f1.x * max((-(sqrt(fma(f1.w * 6360.0, f1.w * -6360.0, 1.0)))) + 0.00499999989, mu);
++                precise float gd = fma(gm, gm, (-(f1.y)));
++                precise float v2 = ROW(gm, gd, f1.z);
++                PAIR(g, u0, v2, f2.x)
++                g = max(vec4(0.0), g);
++            }
++            else
++            {
++                // looking down steeply the held ray is the row t88 itself, and nothing is taken off or laid over: the same sums with the end's and the ground's share left out
++                precise float by = dy, bx = dx, bz = dz, bm = max(f2.z, mu);
++                precise float gm = f1.x * bm;
++                precise float gd = fma(gm, gm, (-(f1.y)));
++                precise float v2 = ROW(gm, gd, f1.z);
++                precise float v1 = 0.5, u1 = 0.0, z1 = 0.25;
++                if (low < 1.0)
++                {
++                    precise float hz = max(dz, 0.150000006);
++                    precise float hn = inversesqrt(fma(hz, hz, fma(dx, dx, dy * dy)));
++                    by = dy * hn; bx = dx * hn; bz = hz * hn;
++                    precise float qy = fma(by, t, f0.y), qx = fma(bx, t, f0.x), qz = fma(bz, t, f0.z);
++                    bm = fma(bz, qz, fma(bx, qx, by * qy)) * inversesqrt(fma(qz, qz, fma(qx, qx, qy * qy)));
++                    precise float ez = fma(dz, t, f0.z), ey = fma(dy, t, f0.y), ex = fma(dx, t, f0.x);
++                    precise float ee = fma(ez, ez, fma(ex, ex, ey * ey));
++                    precise float en = inversesqrt(ee);
++                    precise float er = max(f1.x, sqrt(ee));
++                    precise float em = fma(ez, bz, fma(ex, bx, ey * by)) * en * er;
++                    precise float q = SUN(ex, ey, ez) * en * 5.3496213;
++                    precise float ed = fma(em, em, (-(er * er)));
++                    precise float eh = sqrt(fma(er, er, -40449600.0));
++                    v1 = ROW(em, ed, (1.0 / (eh + 946.202942)));
++                    z1 = fma(0.5, eh * 0.00105685578, 0.25);
++                    precise float qq = q * q;
++                    precise float at = fma(qq * fma(qq, fma(qq, -0.823362947, -5.67486715), -6.5655551) * q, 1.0 / fma(qq, fma(qq, qq + 11.3353882, 28.8424683), 19.6966705), q);
++                    u1 = (slice + fma(fma(0.909090877, at, 0.74000001), 0.484375, 0.015625)) * 0.125;
++                }
++                precise float rm = f1.x * bm;
++                precise float rd = fma(rm, rm, (-(f1.y)));
++                precise float v0 = ROW(rm, rd, f1.z);
++                precise float bn = fma(f1.w, t, bm), ha = fma(f2.w, t, bm);
++                precise float t150 = f3.x * bm, t151 = f3.x * bn, t163 = f3.y * bm, t164 = bn * f3.y;
++                precise float od = f3.z * (CH(t150) + (-(CH(t151) * exp2(k4.z * t * ha * 1.44269502))));
++                precise float om = f3.w * (CH(t163) + (-(CH(t164) * exp2(ha * (t * -0.833333313) * 1.44269502)))) * 0.00444444455;
++                precise float tx = exp2(fma(od, -0.00579999993, (-(om))) * 1.44269502);
++                precise float ty = exp2(fma(od, -0.0135000004, (-(om))) * 1.44269502);
++                precise float tz = exp2(fma(od, -0.0331000015, (-(om))) * 1.44269502);
++                precise vec3 ax = vec3((-(tx)) + 1.0, (-(ty)) + 1.0, (-(tz)) + 1.0);
++                PAIR(g, u0, v0, f2.x)
++                g = max(vec4(0.0), g);
++                if (low < 1.0)
++                {
++                    precise vec4 e;
++                    PAIR(e, u1, v1, z1)
++                    g = max(vec4(0.0), fma((-(vec4(tx, ty, tz, tx))), e, g));
++                    PAIR(e, u0, v2, f2.x)
++                    e = max(vec4(0.0), e);
++                    g = fma(fma(ax.xyzx, e, (-(g))), vec4(low), g);
++                }
++                else g = g * ax.xyzx;
++            }
++        }
++        else if (low < 1.0)
++        {
++            // the ray held up over the horizon
++            precise float hz = max(dz, 0.150000006);
++            precise float hn = inversesqrt(fma(hz, hz, fma(dx, dx, dy * dy)));
++            precise float by = dy * hn, bx = dx * hn, bz = hz * hn;
++            precise float qy = by + k0.y, qx = bx + k0.x, qz = bz + k0.z;
++            precise float bm = fma(bz, qz, fma(bx, qx, by * qy)) * inversesqrt(fma(qz, qz, fma(qx, qx, qy * qy)));     // temp_104
++
++            // where the table keeps the light a kilometre on
++            precise float ez = dz + k0.z, ey = dy + k0.y, ex = dx + k0.x;
++            precise float ee = fma(ez, ez, fma(ex, ex, ey * ey));                             // temp_136
++            precise float en = inversesqrt(ee);
++            precise float er = max(k1.x, sqrt(ee));                                           // temp_177
++            precise float em = fma(ez, bz, fma(ex, bx, ey * by)) * en * er;                   // temp_182
++            precise float q = SUN(ex, ey, ez) * en * 5.3496213;             // temp_183, within +-1: the table's arc tangent is odd
++            precise float v2 = k4.x;
++            if (dz > k5.w)
++            {
++                precise float mu = fma(k0.z, dz, fma(k0.x, dx, k0.y * dy)) * k0.w;            // temp_59
++                precise float gm = k1.x * max(k2.z, mu);
++                precise float gd = fma(gm, gm, (-(k1.y)));
++                v2 = ROW(gm, gd, k1.z);
++            }
++            precise float ed = fma(em, em, (-(er * er)));
++            precise float eh = sqrt(fma(er, er, -40449600.0));                                // temp_193
++            precise float v1 = ROW(em, ed, (1.0 / (eh + 946.202942)));
++            precise float z1 = fma(0.5, eh * 0.00105685578, 0.25);
++            precise float qq = q * q;
++            precise float at = fma(qq * fma(qq, fma(qq, -0.823362947, -5.67486715), -6.5655551) * q, 1.0 / fma(qq, fma(qq, qq + 11.3353882, 28.8424683), 19.6966705), q);
++            precise float u1 = (slice + fma(fma(0.909090877, at, 0.74000001), 0.484375, 0.015625)) * 0.125;
++            precise float rm = k1.x * bm;                                                     // temp_109
++            precise float rd = fma(rm, rm, (-(k1.y)));
++            precise float v0 = ROW(rm, rd, k1.z);
++
++            // how much of the light comes through the kilometre
++            precise float bn = k1.w + bm, ha = k2.w + bm;
++            precise float t150 = k3.x * bm, t151 = k3.x * bn, t163 = k3.y * bm, t164 = bn * k3.y;
++            precise float od = k3.z * (CH(t150) + (-(CH(t151) * exp2(DENS(ha)))));
++            precise float om = k3.w * (CH(t163) + (-(CH(t164) * exp2(ha * -0.833333313 * 1.44269502)))) * 0.00444444455;
++            precise float tx = exp2(fma(od, -0.00579999993, (-(om))) * 1.44269502);           // temp_178: red and Mie
++            precise float ty = exp2(fma(od, -0.0135000004, (-(om))) * 1.44269502);
++            precise float tz = exp2(fma(od, -0.0331000015, (-(om))) * 1.44269502);
++
++            // the light that reaches the eye from this side, less what the far end sends
++            precise vec4 e1 = textureLod(table_t, vec3(u1 + 0.125, v1, z1), 0.0);
++            precise vec4 e0 = textureLod(table_t, vec3(u1, v1, z1), 0.0);
++            precise vec4 e = fma(vec4(w0), e0, w1 * e1);
++            precise vec4 b = textureLod(table_t, vec3(u0 + 0.125, v0, k2.x), 0.0);
++            precise vec4 a = textureLod(table_t, vec3(u0, v0, k2.x), 0.0);
++            precise vec4 c = max(vec4(0.0), fma(a, vec4(w0), w1 * b));
++            g.x = max(0.0, fma((-(tx)), e.x, c.x));
++            g.y = max(0.0, fma((-(ty)), e.y, c.y));
++            g.z = max(0.0, fma((-(tz)), e.z, c.z));
++            g.w = max(0.0, fma((-(tx)), e.w, c.w));
++
++            // and the ground's share
++            precise vec4 h1 = textureLod(table_t, vec3(u0 + 0.125, v2, k2.x), 0.0);
++            precise vec4 h0 = textureLod(table_t, vec3(u0, v2, k2.x), 0.0);
++            precise vec4 f = max(vec4(0.0), fma(vec4(w0), h0, w1 * h1));
++            precise float ax = (-(tx)) + 1.0;
++            g.x = fma(fma(ax, f.x, (-(g.x))), low, g.x);
++            g.y = fma(fma((-(ty)) + 1.0, f.y, (-(g.y))), low, g.y);
++            g.z = fma(fma((-(tz)) + 1.0, f.z, (-(g.z))), low, g.z);
++            g.w = fma(fma(ax, f.w, (-(g.w))), low, g.w);
++        }
++        else
++        {
++            precise vec4 b = textureLod(table_t, vec3(u0 + 0.125, k4.x, k2.x), 0.0);
++            precise vec4 a = textureLod(table_t, vec3(u0, k4.x, k2.x), 0.0);
++            g = max(vec4(0.0), fma(a, vec4(w0), w1 * b));
++            g = g * k5.xyzx;
++        }
++        // the two phases
++        precise float p1 = fma(nu, nu, 1.0);
++        precise float mie = k4.y * g.w * (1.0 / max(g.x, 9.99999975E-05));                    // temp_265
++        precise float p2 = p1 * 0.0596831031;
++        precise float p3 = p1 * (exp2(log2(abs(fma(nu, -1.60000002, 1.6400001))) * -1.5) * 0.0429718271) * 0.378787875;
++        rgb.x = fma(p2, g.x, p3 * (g.x * mie));
++        rgb.y = fma(p2, g.y, p3 * (g.y * mie * 0.429629624));
++        rgb.z = fma(p2, g.z, p3 * (g.z * mie * 0.175226569));
++    }
++    LIGHT(rgb)
++    out_attr0.w = (-(fade)) + 1.0;
++}
++
+= f6a2246293a312a5 vert from 1151246293a312a5
+: 00050000000008000400050301040205060600805000000001803000000002804000000003802000000004818000c00005816000a00006817000b00007819000d000000000000000
+0 181
++#define FROW(m, d, s) fma(((-(m)) + sqrt(d + 40449600.0 + 895300.0)) * (1.0 / (s + 946.202942)), 0.4921875, 0.50390625)
++#define FCH(t) (1.0 / fma(t, 2.31929994, sqrt(fma(t * t, 1.51999998, 4.0))))
++#define FATAN(x, xx) fma(xx * fma(xx, fma(xx, -0.823362947, -5.67486715), -6.5655551) * x, 1.0 / fma(xx, fma(xx, xx + 11.3353882, 28.8424683), 19.6966705), x)
++#define FPAIR(o, u, v, z) { precise vec4 p1 = textureLod(vp_t_cb1114128_100C0020, vec3(u + 0.125, v, z), 0.0); precise vec4 p0 = textureLod(vp_t_cb1114128_100C0020, vec3(u, v, z), 0.0); o = fma(vec4(w0), p0, w1 * p1); }
++vec4 airfog(precise float vx, precise float vy, precise float vz)
++{
++    precise vec4 res;
++    precise float vv = fma(vz, vz, fma(vx, vx, vy * vy));
++    precise float dist = sqrt(vv), vi = inversesqrt(vv);
++    precise float dx = vx * vi, dy = vy * vi, dz = vz * vi;
++    precise float py = 9.99999975E-06 * vp_c3.data[68].y, px = 9.99999975E-06 * vp_c3.data[68].x;
++    precise float pz = fma(9.99999975E-06, (vp_c3.data[68].z + (-(vp_c3.data[158].w))) * vp_c3.data[159].y, 6360.00977);
++    precise float past = max(0.0, fma(dist, 9.99999975E-06, (-(vp_c3.data[159].w))));
++    precise float fade = min(past * 0.100000001 * (1.0 / vp_c3.data[159].w), 1.0);
++    res = vec4(0.0, 0.0, 0.0, (-(fade)) + 1.0);
++    if (past > 0.0)
++    {
++        precise float pp = fma(pz, pz, fma(px, px, py * py));
++        precise float mu = fma(pz, dz, fma(px, dx, py * dy)) * inversesqrt(pp);
++        precise float r = max(sqrt(pp), 6360.01465);
++        precise float ri = 1.0 / r, rr = r * r;
++        precise float s76 = sqrt(fma(r, r, -40449600.0));
++        precise float t79 = fma(pz, vp_c3.data[161].z, fma(px, vp_c3.data[161].x, py * vp_c3.data[161].y)) * ri;
++        precise float t80 = sqrt(fma(ri * 6360.0, ri * -6360.0, 1.0));
++        precise float a = t79 * 5.3496213;
++        precise float aa = a * a;
++        precise float nu = fma(dz, vp_c3.data[161].z, fma(dx, vp_c3.data[161].x, dy * vp_c3.data[161].y));
++        precise float slice = floor(fma(nu, 3.5, 3.5));
++        precise float w1 = fma(nu + 1.0, 3.5, (-(slice)));
++        precise float w0 = (-(w1)) + 1.0;
++        precise float u0 = (fma(fma(0.909090877, FATAN(a, aa), 0.74000001), 0.484375, 0.015625) + slice) * 0.125;
++        precise float zc = fma(s76 * 0.00105685578, 0.5, 0.25);
++        precise vec4 g;
++        precise float t = max(dist * 9.99999975E-06, 1.0);
++        if (!(dist * 9.99999975E-06 < 100.0))
++        {
++            precise float gm = r * max((-(t80)) + 0.00499999989, mu);
++            precise float gd = fma(gm, gm, (-(rr)));
++            precise float v2 = FROW(gm, gd, s76);
++            FPAIR(g, u0, v2, zc)
++            g = max(vec4(0.0), g);
++        }
++        else
++        {
++            precise float low = clamp(exp2(dz * -1.44269502) + -0.5, 0.0, 1.0);
++            precise float by = dy, bx = dx, bz = dz, bm = max((-(t80)) + 0.155000001, mu);
++            precise float gm = r * bm;
++            precise float gd = fma(gm, gm, (-(rr)));
++            precise float v2 = FROW(gm, gd, s76);
++            precise float v1 = 0.5, u1 = 0.0, z1 = 0.25;
++            if (low < 1.0)
++            {
++                precise float hz = max(dz, 0.150000006);
++                precise float hn = inversesqrt(fma(hz, hz, fma(dx, dx, dy * dy)));
++                by = dy * hn; bx = dx * hn; bz = hz * hn;
++                precise float qy = fma(by, t, py), qx = fma(bx, t, px), qz = fma(bz, t, pz);
++                bm = fma(bz, qz, fma(bx, qx, by * qy)) * inversesqrt(fma(qz, qz, fma(qx, qx, qy * qy)));
++                precise float ez = fma(dz, t, pz), ey = fma(dy, t, py), ex = fma(dx, t, px);
++                precise float ee = fma(ez, ez, fma(ex, ex, ey * ey));
++                precise float en = inversesqrt(ee);
++                precise float er = max(r, sqrt(ee));
++                precise float em = fma(ez, bz, fma(ex, bx, ey * by)) * en * er;
++                precise float q = fma(ez, vp_c3.data[161].z, fma(ex, vp_c3.data[161].x, ey * vp_c3.data[161].y)) * en * 5.3496213;
++                precise float ed = fma(em, em, (-(er * er)));
++                precise float eh = sqrt(fma(er, er, -40449600.0));
++                v1 = FROW(em, ed, eh);
++                z1 = fma(0.5, eh * 0.00105685578, 0.25);
++                precise float qq = q * q;
++                u1 = (slice + fma(fma(0.909090877, FATAN(q, qq), 0.74000001), 0.484375, 0.015625)) * 0.125;
++            }
++            precise float rm = r * bm;
++            precise float rd = fma(rm, rm, (-(rr)));
++            precise float v0 = FROW(rm, rd, s76);
++            precise float hi = 1.0 / vp_c3.data[159].z;
++            precise float bn = fma(ri, t, bm), ha = fma(1.0 / (r * 2.0), t, bm);
++            precise float k3x = sqrt(r * hi * 0.5), k3y = sqrt(r * 0.416666657);
++            precise float t150 = k3x * bm, t151 = k3x * bn, t163 = k3y * bm, t164 = bn * k3y;
++            precise float od = sqrt(r * (vp_c3.data[159].z * 6.28310013)) * exp2(((-(r)) + 6360.0) * hi * 1.44269502) * (FCH(t150) + (-(FCH(t151) * exp2(hi * (-(t)) * ha * 1.44269502))));
++            precise float om = sqrt(r * 7.53972054) * exp2(fma(r, -1.20224583, 7646.28369)) * (FCH(t163) + (-(FCH(t164) * exp2(ha * (t * -0.833333313) * 1.44269502)))) * 0.00444444455;
++            precise float tx = exp2(fma(od, -0.00579999993, (-(om))) * 1.44269502);
++            precise float ty = exp2(fma(od, -0.0135000004, (-(om))) * 1.44269502);
++            precise float tz = exp2(fma(od, -0.0331000015, (-(om))) * 1.44269502);
++            precise vec3 ax = vec3((-(tx)) + 1.0, (-(ty)) + 1.0, (-(tz)) + 1.0);
++            FPAIR(g, u0, v0, zc)
++            g = max(vec4(0.0), g);
++            if (low < 1.0)
++            {
++                precise vec4 e;
++                FPAIR(e, u1, v1, z1)
++                g = max(vec4(0.0), fma((-(vec4(tx, ty, tz, tx))), e, g));
++                FPAIR(e, u0, v2, zc)
++                e = max(vec4(0.0), e);
++                g = fma(fma(ax.xyzx, e, (-(g))), vec4(low), g);
++            }
++            else g = g * ax.xyzx;
++        }
++        precise float t263 = clamp(t79 * 50.0, 0.0, 1.0);
++        precise float p1 = fma(nu, nu, 1.0);
++        precise float mie = fma(t263, -2.0, 3.0) * (t263 * t263) * g.w * (1.0 / max(g.x, 9.99999975E-05));
++        precise float p2 = p1 * 0.0596831031;
++        precise float p3 = p1 * (exp2(log2(abs(fma(nu, -1.60000002, 1.6400001))) * -1.5) * 0.0429718271) * 0.378787875;
++        res.x = max(0.0, fma(p2, g.x, p3 * (g.x * mie))) * (fade * vp_c3.data[163].x);
++        res.y = max(0.0, fma(p2, g.y, p3 * (g.y * mie * 0.429629624))) * (fade * vp_c3.data[163].y);
++        res.z = max(0.0, fma(p2, g.z, p3 * (g.z * mie * 0.175226569))) * (fade * vp_c3.data[163].z);
++    }
++    return res;
+179 3777
++    precise vec4 air = airfog(temp_699, temp_697, temp_700);
++    out_attr5.x = air.x;
++    out_attr5.y = air.y;
++    out_attr5.z = air.z;
++    out_attr5.w = air.w;
+3960 11
+= f6a226e9d88643ec vert from 2c9526e9d88643ec
+: 000300000000050002030404030500802000000001815000900002813000700003814000800004816000a00000000000
+0 177
++#define FROW(m, d, s) fma(((-(m)) + sqrt(d + 40449600.0 + 895300.0)) * (1.0 / (s + 946.202942)), 0.4921875, 0.50390625)
++#define FCH(t) (1.0 / fma(t, 2.31929994, sqrt(fma(t * t, 1.51999998, 4.0))))
++#define FATAN(x, xx) fma(xx * fma(xx, fma(xx, -0.823362947, -5.67486715), -6.5655551) * x, 1.0 / fma(xx, fma(xx, xx + 11.3353882, 28.8424683), 19.6966705), x)
++#define FPAIR(o, u, v, z) { precise vec4 p1 = textureLod(vp_t_cb1114128_10090014, vec3(u + 0.125, v, z), 0.0); precise vec4 p0 = textureLod(vp_t_cb1114128_10090014, vec3(u, v, z), 0.0); o = fma(vec4(w0), p0, w1 * p1); }
++vec4 airfog(precise float vx, precise float vy, precise float vz)
++{
++    precise vec4 res;
++    precise float vv = fma(vz, vz, fma(vx, vx, vy * vy));
++    precise float dist = sqrt(vv), vi = inversesqrt(vv);
++    precise float dx = vx * vi, dy = vy * vi, dz = vz * vi;
++    precise float py = 9.99999975E-06 * vp_c4.data[68].y, px = 9.99999975E-06 * vp_c4.data[68].x;
++    precise float pz = fma(9.99999975E-06, (vp_c4.data[68].z + (-(vp_c4.data[158].w))) * vp_c4.data[159].y, 6360.00977);
++    precise float past = max(0.0, fma(dist, 9.99999975E-06, (-(vp_c4.data[159].w))));
++    precise float fade = min(past * 0.100000001 * (1.0 / vp_c4.data[159].w), 1.0);
++    res = vec4(0.0, 0.0, 0.0, (-(fade)) + 1.0);
++    if (past > 0.0)
++    {
++        precise float pp = fma(pz, pz, fma(px, px, py * py));
++        precise float mu = fma(pz, dz, fma(px, dx, py * dy)) * inversesqrt(pp);
++        precise float r = max(sqrt(pp), 6360.01465);
++        precise float ri = 1.0 / r, rr = r * r;
++        precise float s76 = sqrt(fma(r, r, -40449600.0));
++        precise float t79 = fma(pz, vp_c4.data[161].z, fma(px, vp_c4.data[161].x, py * vp_c4.data[161].y)) * ri;
++        precise float t80 = sqrt(fma(ri * 6360.0, ri * -6360.0, 1.0));
++        precise float a = t79 * 5.3496213;
++        precise float aa = a * a;
++        precise float nu = fma(dz, vp_c4.data[161].z, fma(dx, vp_c4.data[161].x, dy * vp_c4.data[161].y));
++        precise float slice = floor(fma(nu, 3.5, 3.5));
++        precise float w1 = fma(nu + 1.0, 3.5, (-(slice)));
++        precise float w0 = (-(w1)) + 1.0;
++        precise float u0 = (fma(fma(0.909090877, FATAN(a, aa), 0.74000001), 0.484375, 0.015625) + slice) * 0.125;
++        precise float zc = fma(s76 * 0.00105685578, 0.5, 0.25);
++        precise vec4 g;
++        precise float t = max(dist * 9.99999975E-06, 1.0);
++        if (!(dist * 9.99999975E-06 < 100.0))
++        {
++            precise float gm = r * max((-(t80)) + 0.00499999989, mu);
++            precise float gd = fma(gm, gm, (-(rr)));
++            precise float v2 = FROW(gm, gd, s76);
++            FPAIR(g, u0, v2, zc)
++            g = max(vec4(0.0), g);
+1668 3
++            precise float low = clamp(exp2(dz * -1.44269502) + -0.5, 0.0, 1.0);
++            precise float by = dy, bx = dx, bz = dz, bm = max((-(t80)) + 0.155000001, mu);
++            precise float gm = r * bm;
++            precise float gd = fma(gm, gm, (-(rr)));
++            precise float v2 = FROW(gm, gd, s76);
++            precise float v1 = 0.5, u1 = 0.0, z1 = 0.25;
++            if (low < 1.0)
++            {
++                precise float hz = max(dz, 0.150000006);
++                precise float hn = inversesqrt(fma(hz, hz, fma(dx, dx, dy * dy)));
++                by = dy * hn; bx = dx * hn; bz = hz * hn;
++                precise float qy = fma(by, t, py), qx = fma(bx, t, px), qz = fma(bz, t, pz);
++                bm = fma(bz, qz, fma(bx, qx, by * qy)) * inversesqrt(fma(qz, qz, fma(qx, qx, qy * qy)));
++                precise float ez = fma(dz, t, pz), ey = fma(dy, t, py), ex = fma(dx, t, px);
++                precise float ee = fma(ez, ez, fma(ex, ex, ey * ey));
++                precise float en = inversesqrt(ee);
++                precise float er = max(r, sqrt(ee));
++                precise float em = fma(ez, bz, fma(ex, bx, ey * by)) * en * er;
++                precise float q = fma(ez, vp_c4.data[161].z, fma(ex, vp_c4.data[161].x, ey * vp_c4.data[161].y)) * en * 5.3496213;
++                precise float ed = fma(em, em, (-(er * er)));
++                precise float eh = sqrt(fma(er, er, -40449600.0));
++                v1 = FROW(em, ed, eh);
++                z1 = fma(0.5, eh * 0.00105685578, 0.25);
++                precise float qq = q * q;
++                u1 = (slice + fma(fma(0.909090877, FATAN(q, qq), 0.74000001), 0.484375, 0.015625)) * 0.125;
++            }
++            precise float rm = r * bm;
++            precise float rd = fma(rm, rm, (-(rr)));
++            precise float v0 = FROW(rm, rd, s76);
++            precise float hi = 1.0 / vp_c4.data[159].z;
++            precise float bn = fma(ri, t, bm), ha = fma(1.0 / (r * 2.0), t, bm);
++            precise float k3x = sqrt(r * hi * 0.5), k3y = sqrt(r * 0.416666657);
++            precise float t150 = k3x * bm, t151 = k3x * bn, t163 = k3y * bm, t164 = bn * k3y;
++            precise float od = sqrt(r * (vp_c4.data[159].z * 6.28310013)) * exp2(((-(r)) + 6360.0) * hi * 1.44269502) * (FCH(t150) + (-(FCH(t151) * exp2(hi * (-(t)) * ha * 1.44269502))));
++            precise float om = sqrt(r * 7.53972054) * exp2(fma(r, -1.20224583, 7646.28369)) * (FCH(t163) + (-(FCH(t164) * exp2(ha * (t * -0.833333313) * 1.44269502)))) * 0.00444444455;
++            precise float tx = exp2(fma(od, -0.00579999993, (-(om))) * 1.44269502);
++            precise float ty = exp2(fma(od, -0.0135000004, (-(om))) * 1.44269502);
++            precise float tz = exp2(fma(od, -0.0331000015, (-(om))) * 1.44269502);
++            precise vec3 ax = vec3((-(tx)) + 1.0, (-(ty)) + 1.0, (-(tz)) + 1.0);
++            FPAIR(g, u0, v0, zc)
++            g = max(vec4(0.0), g);
++            if (low < 1.0)
++            {
++                precise vec4 e;
++                FPAIR(e, u1, v1, z1)
++                g = max(vec4(0.0), fma((-(vec4(tx, ty, tz, tx))), e, g));
++                FPAIR(e, u0, v2, zc)
++                e = max(vec4(0.0), e);
++                g = fma(fma(ax.xyzx, e, (-(g))), vec4(low), g);
++            }
++            else g = g * ax.xyzx;
++        }
++        precise float t263 = clamp(t79 * 50.0, 0.0, 1.0);
++        precise float p1 = fma(nu, nu, 1.0);
++        precise float mie = fma(t263, -2.0, 3.0) * (t263 * t263) * g.w * (1.0 / max(g.x, 9.99999975E-05));
++        precise float p2 = p1 * 0.0596831031;
++        precise float p3 = p1 * (exp2(log2(abs(fma(nu, -1.60000002, 1.6400001))) * -1.5) * 0.0429718271) * 0.378787875;
++        res.x = max(0.0, fma(p2, g.x, p3 * (g.x * mie))) * (fade * vp_c4.data[163].x);
++        res.y = max(0.0, fma(p2, g.y, p3 * (g.y * mie * 0.429629624))) * (fade * vp_c4.data[163].y);
++        res.z = max(0.0, fma(p2, g.z, p3 * (g.z * mie * 0.175226569))) * (fade * vp_c4.data[163].z);
++    }
++    return res;
+175 2014
++    precise vec4 air = airfog(temp_166, temp_165, temp_168);
++    out_attr2.x = air.x;
++    out_attr2.y = air.y;
++    out_attr2.z = air.z;
++    out_attr2.w = air.w;
+2193 12
+= f6a2352069eee2fc vert from 4053352069eee2fc
+: 000200000100060003030204008400803000000001802000000002817000b00003815000900004816000a00005818000c000000000000000
+0 177
++#define FROW(m, d, s) fma(((-(m)) + sqrt(d + 40449600.0 + 895300.0)) * (1.0 / (s + 946.202942)), 0.4921875, 0.50390625)
++#define FCH(t) (1.0 / fma(t, 2.31929994, sqrt(fma(t * t, 1.51999998, 4.0))))
++#define FATAN(x, xx) fma(xx * fma(xx, fma(xx, -0.823362947, -5.67486715), -6.5655551) * x, 1.0 / fma(xx, fma(xx, xx + 11.3353882, 28.8424683), 19.6966705), x)
++#define FPAIR(o, u, v, z) { precise vec4 p1 = textureLod(vp_t_cb1114128_100B001C, vec3(u + 0.125, v, z), 0.0); precise vec4 p0 = textureLod(vp_t_cb1114128_100B001C, vec3(u, v, z), 0.0); o = fma(vec4(w0), p0, w1 * p1); }
++vec4 airfog(precise float vx, precise float vy, precise float vz)
++{
++    precise vec4 res;
++    precise float vv = fma(vz, vz, fma(vx, vx, vy * vy));
++    precise float dist = sqrt(vv), vi = inversesqrt(vv);
++    precise float dx = vx * vi, dy = vy * vi, dz = vz * vi;
++    precise float py = 9.99999975E-06 * vp_c3.data[68].y, px = 9.99999975E-06 * vp_c3.data[68].x;
++    precise float pz = fma(9.99999975E-06, (vp_c3.data[68].z + (-(vp_c3.data[158].w))) * vp_c3.data[159].y, 6360.00977);
++    precise float past = max(0.0, fma(dist, 9.99999975E-06, (-(vp_c3.data[159].w))));
++    precise float fade = min(past * 0.100000001 * (1.0 / vp_c3.data[159].w), 1.0);
++    res = vec4(0.0, 0.0, 0.0, (-(fade)) + 1.0);
++    if (past > 0.0)
++    {
++        precise float pp = fma(pz, pz, fma(px, px, py * py));
++        precise float mu = fma(pz, dz, fma(px, dx, py * dy)) * inversesqrt(pp);
++        precise float r = max(sqrt(pp), 6360.01465);
++        precise float ri = 1.0 / r, rr = r * r;
++        precise float s76 = sqrt(fma(r, r, -40449600.0));
++        precise float t79 = fma(pz, vp_c3.data[161].z, fma(px, vp_c3.data[161].x, py * vp_c3.data[161].y)) * ri;
++        precise float t80 = sqrt(fma(ri * 6360.0, ri * -6360.0, 1.0));
++        precise float a = t79 * 5.3496213;
++        precise float aa = a * a;
++        precise float nu = fma(dz, vp_c3.data[161].z, fma(dx, vp_c3.data[161].x, dy * vp_c3.data[161].y));
++        precise float slice = floor(fma(nu, 3.5, 3.5));
++        precise float w1 = fma(nu + 1.0, 3.5, (-(slice)));
++        precise float w0 = (-(w1)) + 1.0;
++        precise float u0 = (fma(fma(0.909090877, FATAN(a, aa), 0.74000001), 0.484375, 0.015625) + slice) * 0.125;
++        precise float zc = fma(s76 * 0.00105685578, 0.5, 0.25);
++        precise vec4 g;
++        precise float t = max(dist * 9.99999975E-06, 1.0);
++        if (!(dist * 9.99999975E-06 < 100.0))
++        {
++            precise float gm = r * max((-(t80)) + 0.00499999989, mu);
++            precise float gd = fma(gm, gm, (-(rr)));
++            precise float v2 = FROW(gm, gd, s76);
++            FPAIR(g, u0, v2, zc)
++            g = max(vec4(0.0), g);
+1416 3
++            precise float low = clamp(exp2(dz * -1.44269502) + -0.5, 0.0, 1.0);
++            precise float by = dy, bx = dx, bz = dz, bm = max((-(t80)) + 0.155000001, mu);
++            precise float gm = r * bm;
++            precise float gd = fma(gm, gm, (-(rr)));
++            precise float v2 = FROW(gm, gd, s76);
++            precise float v1 = 0.5, u1 = 0.0, z1 = 0.25;
++            if (low < 1.0)
++            {
++                precise float hz = max(dz, 0.150000006);
++                precise float hn = inversesqrt(fma(hz, hz, fma(dx, dx, dy * dy)));
++                by = dy * hn; bx = dx * hn; bz = hz * hn;
++                precise float qy = fma(by, t, py), qx = fma(bx, t, px), qz = fma(bz, t, pz);
++                bm = fma(bz, qz, fma(bx, qx, by * qy)) * inversesqrt(fma(qz, qz, fma(qx, qx, qy * qy)));
++                precise float ez = fma(dz, t, pz), ey = fma(dy, t, py), ex = fma(dx, t, px);
++                precise float ee = fma(ez, ez, fma(ex, ex, ey * ey));
++                precise float en = inversesqrt(ee);
++                precise float er = max(r, sqrt(ee));
++                precise float em = fma(ez, bz, fma(ex, bx, ey * by)) * en * er;
++                precise float q = fma(ez, vp_c3.data[161].z, fma(ex, vp_c3.data[161].x, ey * vp_c3.data[161].y)) * en * 5.3496213;
++                precise float ed = fma(em, em, (-(er * er)));
++                precise float eh = sqrt(fma(er, er, -40449600.0));
++                v1 = FROW(em, ed, eh);
++                z1 = fma(0.5, eh * 0.00105685578, 0.25);
++                precise float qq = q * q;
++                u1 = (slice + fma(fma(0.909090877, FATAN(q, qq), 0.74000001), 0.484375, 0.015625)) * 0.125;
++            }
++            precise float rm = r * bm;
++            precise float rd = fma(rm, rm, (-(rr)));
++            precise float v0 = FROW(rm, rd, s76);
++            precise float hi = 1.0 / vp_c3.data[159].z;
++            precise float bn = fma(ri, t, bm), ha = fma(1.0 / (r * 2.0), t, bm);
++            precise float k3x = sqrt(r * hi * 0.5), k3y = sqrt(r * 0.416666657);
++            precise float t150 = k3x * bm, t151 = k3x * bn, t163 = k3y * bm, t164 = bn * k3y;
++            precise float od = sqrt(r * (vp_c3.data[159].z * 6.28310013)) * exp2(((-(r)) + 6360.0) * hi * 1.44269502) * (FCH(t150) + (-(FCH(t151) * exp2(hi * (-(t)) * ha * 1.44269502))));
++            precise float om = sqrt(r * 7.53972054) * exp2(fma(r, -1.20224583, 7646.28369)) * (FCH(t163) + (-(FCH(t164) * exp2(ha * (t * -0.833333313) * 1.44269502)))) * 0.00444444455;
++            precise float tx = exp2(fma(od, -0.00579999993, (-(om))) * 1.44269502);
++            precise float ty = exp2(fma(od, -0.0135000004, (-(om))) * 1.44269502);
++            precise float tz = exp2(fma(od, -0.0331000015, (-(om))) * 1.44269502);
++            precise vec3 ax = vec3((-(tx)) + 1.0, (-(ty)) + 1.0, (-(tz)) + 1.0);
++            FPAIR(g, u0, v0, zc)
++            g = max(vec4(0.0), g);
++            if (low < 1.0)
++            {
++                precise vec4 e;
++                FPAIR(e, u1, v1, z1)
++                g = max(vec4(0.0), fma((-(vec4(tx, ty, tz, tx))), e, g));
++                FPAIR(e, u0, v2, zc)
++                e = max(vec4(0.0), e);
++                g = fma(fma(ax.xyzx, e, (-(g))), vec4(low), g);
++            }
++            else g = g * ax.xyzx;
++        }
++        precise float t263 = clamp(t79 * 50.0, 0.0, 1.0);
++        precise float p1 = fma(nu, nu, 1.0);
++        precise float mie = fma(t263, -2.0, 3.0) * (t263 * t263) * g.w * (1.0 / max(g.x, 9.99999975E-05));
++        precise float p2 = p1 * 0.0596831031;
++        precise float p3 = p1 * (exp2(log2(abs(fma(nu, -1.60000002, 1.6400001))) * -1.5) * 0.0429718271) * 0.378787875;
++        res.x = max(0.0, fma(p2, g.x, p3 * (g.x * mie))) * (fade * vp_c3.data[163].x);
++        res.y = max(0.0, fma(p2, g.y, p3 * (g.y * mie * 0.429629624))) * (fade * vp_c3.data[163].y);
++        res.z = max(0.0, fma(p2, g.z, p3 * (g.z * mie * 0.175226569))) * (fade * vp_c3.data[163].z);
++    }
++    return res;
+175 1768
++    precise vec4 air = airfog(temp_73, temp_72, temp_74);
++    out_attr4.x = air.x;
++    out_attr4.y = air.y;
++    out_attr4.z = air.z;
++    out_attr4.w = air.w;
+1947 16
+= f6a2a3ff9ab7d158 vert from 8bb7a3ff9ab7d158
+: 0004000000000700030005030404020500804000000001802000000002803000000003817000b00004815000900005816000a00006818000c000000000000000
+0 185
++#define FROW(m, d, s) fma(((-(m)) + sqrt(d + 40449600.0 + 895300.0)) * (1.0 / (s + 946.202942)), 0.4921875, 0.50390625)
++#define FCH(t) (1.0 / fma(t, 2.31929994, sqrt(fma(t * t, 1.51999998, 4.0))))
++#define FATAN(x, xx) fma(xx * fma(xx, fma(xx, -0.823362947, -5.67486715), -6.5655551) * x, 1.0 / fma(xx, fma(xx, xx + 11.3353882, 28.8424683), 19.6966705), x)
++#define FPAIR(o, u, v, z) { precise vec4 p1 = textureLod(vp_t_cb1114128_100B001C, vec3(u + 0.125, v, z), 0.0); precise vec4 p0 = textureLod(vp_t_cb1114128_100B001C, vec3(u, v, z), 0.0); o = fma(vec4(w0), p0, w1 * p1); }
++vec4 airfog(precise float vx, precise float vy, precise float vz)
++{
++    precise vec4 res;
++    precise float vv = fma(vz, vz, fma(vx, vx, vy * vy));
++    precise float dist = sqrt(vv), vi = inversesqrt(vv);
++    precise float dx = vx * vi, dy = vy * vi, dz = vz * vi;
++    precise float py = 9.99999975E-06 * vp_c3.data[68].y, px = 9.99999975E-06 * vp_c3.data[68].x;
++    precise float pz = fma(9.99999975E-06, (vp_c3.data[68].z + (-(vp_c3.data[158].w))) * vp_c3.data[159].y, 6360.00977);
++    precise float past = max(0.0, fma(dist, 9.99999975E-06, (-(vp_c3.data[159].w))));
++    precise float fade = min(past * 0.100000001 * (1.0 / vp_c3.data[159].w), 1.0);
++    res = vec4(0.0, 0.0, 0.0, (-(fade)) + 1.0);
++    if (past > 0.0)
++    {
++        precise float pp = fma(pz, pz, fma(px, px, py * py));
++        precise float mu = fma(pz, dz, fma(px, dx, py * dy)) * inversesqrt(pp);
++        precise float r = max(sqrt(pp), 6360.01465);
++        precise float ri = 1.0 / r, rr = r * r;
++        precise float s76 = sqrt(fma(r, r, -40449600.0));
++        precise float t79 = fma(pz, vp_c3.data[161].z, fma(px, vp_c3.data[161].x, py * vp_c3.data[161].y)) * ri;
++        precise float t80 = sqrt(fma(ri * 6360.0, ri * -6360.0, 1.0));
++        precise float a = t79 * 5.3496213;
++        precise float aa = a * a;
++        precise float nu = fma(dz, vp_c3.data[161].z, fma(dx, vp_c3.data[161].x, dy * vp_c3.data[161].y));
++        precise float slice = floor(fma(nu, 3.5, 3.5));
++        precise float w1 = fma(nu + 1.0, 3.5, (-(slice)));
++        precise float w0 = (-(w1)) + 1.0;
++        precise float u0 = (fma(fma(0.909090877, FATAN(a, aa), 0.74000001), 0.484375, 0.015625) + slice) * 0.125;
++        precise float zc = fma(s76 * 0.00105685578, 0.5, 0.25);
++        precise vec4 g;
++        precise float t = max(dist * 9.99999975E-06, 1.0);
++        if (!(dist * 9.99999975E-06 < 100.0))
++        {
++            precise float gm = r * max((-(t80)) + 0.00499999989, mu);
++            precise float gd = fma(gm, gm, (-(rr)));
++            precise float v2 = FROW(gm, gd, s76);
++            FPAIR(g, u0, v2, zc)
++            g = max(vec4(0.0), g);
++        }
++        else
++        {
++            precise float low = clamp(exp2(dz * -1.44269502) + -0.5, 0.0, 1.0);
++            precise float by = dy, bx = dx, bz = dz, bm = max((-(t80)) + 0.155000001, mu);
++            precise float gm = r * bm;
++            precise float gd = fma(gm, gm, (-(rr)));
++            precise float v2 = FROW(gm, gd, s76);
++            precise float v1 = 0.5, u1 = 0.0, z1 = 0.25;
++            if (low < 1.0)
++            {
++                precise float hz = max(dz, 0.150000006);
++                precise float hn = inversesqrt(fma(hz, hz, fma(dx, dx, dy * dy)));
++                by = dy * hn; bx = dx * hn; bz = hz * hn;
++                precise float qy = fma(by, t, py), qx = fma(bx, t, px), qz = fma(bz, t, pz);
++                bm = fma(bz, qz, fma(bx, qx, by * qy)) * inversesqrt(fma(qz, qz, fma(qx, qx, qy * qy)));
++                precise float ez = fma(dz, t, pz), ey = fma(dy, t, py), ex = fma(dx, t, px);
++                precise float ee = fma(ez, ez, fma(ex, ex, ey * ey));
++                precise float en = inversesqrt(ee);
++                precise float er = max(r, sqrt(ee));
++                precise float em = fma(ez, bz, fma(ex, bx, ey * by)) * en * er;
++                precise float q = fma(ez, vp_c3.data[161].z, fma(ex, vp_c3.data[161].x, ey * vp_c3.data[161].y)) * en * 5.3496213;
++                precise float ed = fma(em, em, (-(er * er)));
++                precise float eh = sqrt(fma(er, er, -40449600.0));
++                v1 = FROW(em, ed, eh);
++                z1 = fma(0.5, eh * 0.00105685578, 0.25);
++                precise float qq = q * q;
++                u1 = (slice + fma(fma(0.909090877, FATAN(q, qq), 0.74000001), 0.484375, 0.015625)) * 0.125;
++            }
++            precise float rm = r * bm;
++            precise float rd = fma(rm, rm, (-(rr)));
++            precise float v0 = FROW(rm, rd, s76);
++            precise float hi = 1.0 / vp_c3.data[159].z;
++            precise float bn = fma(ri, t, bm), ha = fma(1.0 / (r * 2.0), t, bm);
++            precise float k3x = sqrt(r * hi * 0.5), k3y = sqrt(r * 0.416666657);
++            precise float t150 = k3x * bm, t151 = k3x * bn, t163 = k3y * bm, t164 = bn * k3y;
++            precise float od = sqrt(r * (vp_c3.data[159].z * 6.28310013)) * exp2(((-(r)) + 6360.0) * hi * 1.44269502) * (FCH(t150) + (-(FCH(t151) * exp2(hi * (-(t)) * ha * 1.44269502))));
++            precise float om = sqrt(r * 7.53972054) * exp2(fma(r, -1.20224583, 7646.28369)) * (FCH(t163) + (-(FCH(t164) * exp2(ha * (t * -0.833333313) * 1.44269502)))) * 0.00444444455;
++            precise float tx = exp2(fma(od, -0.00579999993, (-(om))) * 1.44269502);
++            precise float ty = exp2(fma(od, -0.0135000004, (-(om))) * 1.44269502);
++            precise float tz = exp2(fma(od, -0.0331000015, (-(om))) * 1.44269502);
++            precise vec3 ax = vec3((-(tx)) + 1.0, (-(ty)) + 1.0, (-(tz)) + 1.0);
++            FPAIR(g, u0, v0, zc)
++            g = max(vec4(0.0), g);
++            if (low < 1.0)
++            {
++                precise vec4 e;
++                FPAIR(e, u1, v1, z1)
++                g = max(vec4(0.0), fma((-(vec4(tx, ty, tz, tx))), e, g));
++                FPAIR(e, u0, v2, zc)
++                e = max(vec4(0.0), e);
++                g = fma(fma(ax.xyzx, e, (-(g))), vec4(low), g);
++            }
++            else g = g * ax.xyzx;
++        }
++        precise float t263 = clamp(t79 * 50.0, 0.0, 1.0);
++        precise float p1 = fma(nu, nu, 1.0);
++        precise float mie = fma(t263, -2.0, 3.0) * (t263 * t263) * g.w * (1.0 / max(g.x, 9.99999975E-05));
++        precise float p2 = p1 * 0.0596831031;
++        precise float p3 = p1 * (exp2(log2(abs(fma(nu, -1.60000002, 1.6400001))) * -1.5) * 0.0429718271) * 0.378787875;
++        res.x = max(0.0, fma(p2, g.x, p3 * (g.x * mie))) * (fade * vp_c3.data[163].x);
++        res.y = max(0.0, fma(p2, g.y, p3 * (g.y * mie * 0.429629624))) * (fade * vp_c3.data[163].y);
++        res.z = max(0.0, fma(p2, g.z, p3 * (g.z * mie * 0.175226569))) * (fade * vp_c3.data[163].z);
++    }
++    return res;
+183 4308
++    precise vec4 air = airfog(temp_875, temp_872, temp_877);
++    out_attr11.x = air.x;
++    out_attr11.y = air.y;
++    out_attr11.z = air.z;
++    out_attr11.w = air.w;
+4495 20
+= f6a2f659bc75075f vert from cf56cd8ef0bdd95b
+: 000200000100070003030204008500803000000001802000000002804000000003818000c00004816000a00005817000b00006819000d000
+0 177
++#define FROW(m, d, s) fma(((-(m)) + sqrt(d + 40449600.0 + 895300.0)) * (1.0 / (s + 946.202942)), 0.4921875, 0.50390625)
++#define FCH(t) (1.0 / fma(t, 2.31929994, sqrt(fma(t * t, 1.51999998, 4.0))))
++#define FATAN(x, xx) fma(xx * fma(xx, fma(xx, -0.823362947, -5.67486715), -6.5655551) * x, 1.0 / fma(xx, fma(xx, xx + 11.3353882, 28.8424683), 19.6966705), x)
++#define FPAIR(o, u, v, z) { precise vec4 p1 = textureLod(vp_t_cb1114128_100C0020, vec3(u + 0.125, v, z), 0.0); precise vec4 p0 = textureLod(vp_t_cb1114128_100C0020, vec3(u, v, z), 0.0); o = fma(vec4(w0), p0, w1 * p1); }
++vec4 airfog(precise float vx, precise float vy, precise float vz)
++{
++    precise vec4 res;
++    precise float vv = fma(vz, vz, fma(vx, vx, vy * vy));
++    precise float dist = sqrt(vv), vi = inversesqrt(vv);
++    precise float dx = vx * vi, dy = vy * vi, dz = vz * vi;
++    precise float py = 9.99999975E-06 * vp_c3.data[68].y, px = 9.99999975E-06 * vp_c3.data[68].x;
++    precise float pz = fma(9.99999975E-06, (vp_c3.data[68].z + (-(vp_c3.data[158].w))) * vp_c3.data[159].y, 6360.00977);
++    precise float past = max(0.0, fma(dist, 9.99999975E-06, (-(vp_c3.data[159].w))));
++    precise float fade = min(past * 0.100000001 * (1.0 / vp_c3.data[159].w), 1.0);
++    res = vec4(0.0, 0.0, 0.0, (-(fade)) + 1.0);
++    if (past > 0.0)
++    {
++        precise float pp = fma(pz, pz, fma(px, px, py * py));
++        precise float mu = fma(pz, dz, fma(px, dx, py * dy)) * inversesqrt(pp);
++        precise float r = max(sqrt(pp), 6360.01465);
++        precise float ri = 1.0 / r, rr = r * r;
++        precise float s76 = sqrt(fma(r, r, -40449600.0));
++        precise float t79 = fma(pz, vp_c3.data[161].z, fma(px, vp_c3.data[161].x, py * vp_c3.data[161].y)) * ri;
++        precise float t80 = sqrt(fma(ri * 6360.0, ri * -6360.0, 1.0));
++        precise float a = t79 * 5.3496213;
++        precise float aa = a * a;
++        precise float nu = fma(dz, vp_c3.data[161].z, fma(dx, vp_c3.data[161].x, dy * vp_c3.data[161].y));
++        precise float slice = floor(fma(nu, 3.5, 3.5));
++        precise float w1 = fma(nu + 1.0, 3.5, (-(slice)));
++        precise float w0 = (-(w1)) + 1.0;
++        precise float u0 = (fma(fma(0.909090877, FATAN(a, aa), 0.74000001), 0.484375, 0.015625) + slice) * 0.125;
++        precise float zc = fma(s76 * 0.00105685578, 0.5, 0.25);
++        precise vec4 g;
++        precise float t = max(dist * 9.99999975E-06, 1.0);
++        if (!(dist * 9.99999975E-06 < 100.0))
++        {
++            precise float gm = r * max((-(t80)) + 0.00499999989, mu);
++            precise float gd = fma(gm, gm, (-(rr)));
++            precise float v2 = FROW(gm, gd, s76);
++            FPAIR(g, u0, v2, zc)
++            g = max(vec4(0.0), g);
+1434 3
++            precise float low = clamp(exp2(dz * -1.44269502) + -0.5, 0.0, 1.0);
++            precise float by = dy, bx = dx, bz = dz, bm = max((-(t80)) + 0.155000001, mu);
++            precise float gm = r * bm;
++            precise float gd = fma(gm, gm, (-(rr)));
++            precise float v2 = FROW(gm, gd, s76);
++            precise float v1 = 0.5, u1 = 0.0, z1 = 0.25;
++            if (low < 1.0)
++            {
++                precise float hz = max(dz, 0.150000006);
++                precise float hn = inversesqrt(fma(hz, hz, fma(dx, dx, dy * dy)));
++                by = dy * hn; bx = dx * hn; bz = hz * hn;
++                precise float qy = fma(by, t, py), qx = fma(bx, t, px), qz = fma(bz, t, pz);
++                bm = fma(bz, qz, fma(bx, qx, by * qy)) * inversesqrt(fma(qz, qz, fma(qx, qx, qy * qy)));
++                precise float ez = fma(dz, t, pz), ey = fma(dy, t, py), ex = fma(dx, t, px);
++                precise float ee = fma(ez, ez, fma(ex, ex, ey * ey));
++                precise float en = inversesqrt(ee);
++                precise float er = max(r, sqrt(ee));
++                precise float em = fma(ez, bz, fma(ex, bx, ey * by)) * en * er;
++                precise float q = fma(ez, vp_c3.data[161].z, fma(ex, vp_c3.data[161].x, ey * vp_c3.data[161].y)) * en * 5.3496213;
++                precise float ed = fma(em, em, (-(er * er)));
++                precise float eh = sqrt(fma(er, er, -40449600.0));
++                v1 = FROW(em, ed, eh);
++                z1 = fma(0.5, eh * 0.00105685578, 0.25);
++                precise float qq = q * q;
++                u1 = (slice + fma(fma(0.909090877, FATAN(q, qq), 0.74000001), 0.484375, 0.015625)) * 0.125;
++            }
++            precise float rm = r * bm;
++            precise float rd = fma(rm, rm, (-(rr)));
++            precise float v0 = FROW(rm, rd, s76);
++            precise float hi = 1.0 / vp_c3.data[159].z;
++            precise float bn = fma(ri, t, bm), ha = fma(1.0 / (r * 2.0), t, bm);
++            precise float k3x = sqrt(r * hi * 0.5), k3y = sqrt(r * 0.416666657);
++            precise float t150 = k3x * bm, t151 = k3x * bn, t163 = k3y * bm, t164 = bn * k3y;
++            precise float od = sqrt(r * (vp_c3.data[159].z * 6.28310013)) * exp2(((-(r)) + 6360.0) * hi * 1.44269502) * (FCH(t150) + (-(FCH(t151) * exp2(hi * (-(t)) * ha * 1.44269502))));
++            precise float om = sqrt(r * 7.53972054) * exp2(fma(r, -1.20224583, 7646.28369)) * (FCH(t163) + (-(FCH(t164) * exp2(ha * (t * -0.833333313) * 1.44269502)))) * 0.00444444455;
++            precise float tx = exp2(fma(od, -0.00579999993, (-(om))) * 1.44269502);
++            precise float ty = exp2(fma(od, -0.0135000004, (-(om))) * 1.44269502);
++            precise float tz = exp2(fma(od, -0.0331000015, (-(om))) * 1.44269502);
++            precise vec3 ax = vec3((-(tx)) + 1.0, (-(ty)) + 1.0, (-(tz)) + 1.0);
++            FPAIR(g, u0, v0, zc)
++            g = max(vec4(0.0), g);
++            if (low < 1.0)
++            {
++                precise vec4 e;
++                FPAIR(e, u1, v1, z1)
++                g = max(vec4(0.0), fma((-(vec4(tx, ty, tz, tx))), e, g));
++                FPAIR(e, u0, v2, zc)
++                e = max(vec4(0.0), e);
++                g = fma(fma(ax.xyzx, e, (-(g))), vec4(low), g);
++            }
++            else g = g * ax.xyzx;
++        }
++        precise float t263 = clamp(t79 * 50.0, 0.0, 1.0);
++        precise float p1 = fma(nu, nu, 1.0);
++        precise float mie = fma(t263, -2.0, 3.0) * (t263 * t263) * g.w * (1.0 / max(g.x, 9.99999975E-05));
++        precise float p2 = p1 * 0.0596831031;
++        precise float p3 = p1 * (exp2(log2(abs(fma(nu, -1.60000002, 1.6400001))) * -1.5) * 0.0429718271) * 0.378787875;
++        res.x = max(0.0, fma(p2, g.x, p3 * (g.x * mie))) * (fade * vp_c3.data[163].x);
++        res.y = max(0.0, fma(p2, g.y, p3 * (g.y * mie * 0.429629624))) * (fade * vp_c3.data[163].y);
++        res.z = max(0.0, fma(p2, g.z, p3 * (g.z * mie * 0.175226569))) * (fade * vp_c3.data[163].z);
++    }
++    return res;
+175 1782
++    precise vec4 air = airfog(temp_71, temp_70, temp_72);
++    out_attr5.x = air.x;
++    out_attr5.y = air.y;
++    out_attr5.z = air.z;
++    out_attr5.w = air.w;
+1961 20

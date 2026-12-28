@@ -1,0 +1,18 @@
+[package]
+name = "engine"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-2.0-only"
+description = "From a dump of Persona 3 Reload for Switch 2 to a title for the first Switch"
+
+[dependencies]
+aes = "0.9"
+memchr = "2"
+sha1 = "0.11"
+sha2 = "0.11"
+bcdec_rs = "0.2"
+jpeg-encoder = "0.7"
+lz4_flex = { version = "0.14", default-features = false, features = ["std"] }
+
+[build-dependencies]
+cc = "1"

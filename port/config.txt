@@ -1,0 +1,44 @@
+# The game's own settings, as the port has them. Two text files of the game are taken from the dump, these lines go into them, and the result is
+# laid over the game's files as its makers lay a patch over them.
+#
+# "@ file [section] prefix": the lines below belong into that section. A line of the same name is replaced, a new one stands at the section's end.
+# Without a section the file has the line already. "+" lines stand at the file's end as they are.
+
+@ SageDeviceProfiles.ini [Sage DeviceProfile] +CVars=
+r.DynamicRes.OperationMode=2
+r.DynamicRes.MinScreenPercentage=60
+r.DynamicRes.MaxScreenPercentage=100
+r.DynamicRes.FrameTimeBudget=33.3
+r.DynamicRes.TargetedGPUHeadRoomPercentage=10
+r.ScreenPercentage=100
+r.TemporalAA.Upsampling=0
+r.DefaultFeature.AntiAliasing=2
+r.PostProcessAAQuality=3
+r.CapsuleShadows=0
+r.HZBOcclusion=0
+r.MotionBlurQuality=0
+r.DefaultFeature.MotionBlur=0
+r.SSR.Quality=0
+r.AmbientOcclusionLevels=0
+r.Shadow.CSM.MaxCascades=2
+r.Shadow.MaxCSMResolution=1024
+r.Shadow.MaxResolution=512
+r.Streaming.PoolSize=760
+t.maxfps=30
+fx.GPUSimulationTextureSizeX=512
+fx.GPUSimulationTextureSizeY=512
+r.TemporalAASamples=16
+r.TemporalAA.AllowDownsampling=0
+g.TimeoutForBlockOnRenderFence=86400000
+
+# The size of the interface and of the picture that goes to the screen; and no watchdog: the port's menu may stay open as long as one likes.
+# Thirty-two megabytes of a glow whose shaders are not in the game: the engine's smallest picture stands in for them.
+@ SageEngine.ini
+r.setres=1280x720
++
++[Core.System]
++HangDuration=0.0
++PresentHangDuration=0.0
++
++[/Script/Engine.Engine]
++DefaultBloomKernelTextureName=/Engine/EngineResources/Black.Black

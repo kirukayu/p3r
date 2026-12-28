@@ -1,0 +1,2969 @@
+= 04d18ca5b34ea824 vert from 04d18ca5b34ea824
+: 000400000000010001030404020503060080200000000000
+0 217
+218 2
+231 4
++    // Bones without a weight are not fetched.
++    vec4 bx00 = texelFetch(vp_t_cb16_8, temp_5);
++    vec4 bx01 = texelFetch(vp_t_cb16_8, temp_5 + 1);
++    vec4 bx02 = texelFetch(vp_t_cb16_8, temp_5 + 2);
++    if (temp_21 != 0.0)
++    {
++        vec4 by00 = texelFetch(vp_t_cb16_8, temp_4);
++        vec4 by01 = texelFetch(vp_t_cb16_8, temp_4 + 1);
++        vec4 by02 = texelFetch(vp_t_cb16_8, temp_4 + 2);
++        temp_33 = fma(bx00.x, temp_20, by00.x * temp_21);
++        temp_34 = fma(bx00.y, temp_20, by00.y * temp_21);
++        temp_35 = fma(bx00.z, temp_20, by00.z * temp_21);
++        temp_36 = fma(bx00.w, temp_20, by00.w * temp_21);
++        temp_37 = fma(bx01.x, temp_20, by01.x * temp_21);
++        temp_38 = fma(bx01.y, temp_20, by01.y * temp_21);
++        temp_39 = fma(bx01.z, temp_20, by01.z * temp_21);
++        temp_40 = fma(bx01.w, temp_20, by01.w * temp_21);
++        temp_41 = fma(bx02.x, temp_20, by02.x * temp_21);
++        temp_42 = fma(bx02.y, temp_20, by02.y * temp_21);
++        temp_43 = fma(bx02.z, temp_20, by02.z * temp_21);
++        temp_44 = fma(bx02.w, temp_20, by02.w * temp_21);
++    }
++    else
++    {
++        temp_33 = bx00.x * temp_20;
++        temp_34 = bx00.y * temp_20;
++        temp_35 = bx00.z * temp_20;
++        temp_36 = bx00.w * temp_20;
++        temp_37 = bx01.x * temp_20;
++        temp_38 = bx01.y * temp_20;
++        temp_39 = bx01.z * temp_20;
++        temp_40 = bx01.w * temp_20;
++        temp_41 = bx02.x * temp_20;
++        temp_42 = bx02.y * temp_20;
++        temp_43 = bx02.z * temp_20;
++        temp_44 = bx02.w * temp_20;
++    }
++    if (temp_22 != 0.0)
++    {
++        vec4 bz00 = texelFetch(vp_t_cb16_8, temp_7);
++        vec4 bz01 = texelFetch(vp_t_cb16_8, temp_7 + 1);
++        vec4 bz02 = texelFetch(vp_t_cb16_8, temp_7 + 2);
++        temp_33 = fma(bz00.x, temp_22, temp_33);
++        temp_34 = fma(bz00.y, temp_22, temp_34);
++        temp_35 = fma(bz00.z, temp_22, temp_35);
++        temp_36 = fma(bz00.w, temp_22, temp_36);
++        temp_37 = fma(bz01.x, temp_22, temp_37);
++        temp_38 = fma(bz01.y, temp_22, temp_38);
++        temp_39 = fma(bz01.z, temp_22, temp_39);
++        temp_40 = fma(bz01.w, temp_22, temp_40);
++        temp_41 = fma(bz02.x, temp_22, temp_41);
++        temp_42 = fma(bz02.y, temp_22, temp_42);
++        temp_43 = fma(bz02.z, temp_22, temp_43);
++        temp_44 = fma(bz02.w, temp_22, temp_44);
++    }
++    if (temp_23 != 0.0)
++    {
++        vec4 bw00 = texelFetch(vp_t_cb16_8, temp_8);
++        vec4 bw01 = texelFetch(vp_t_cb16_8, temp_8 + 1);
++        vec4 bw02 = texelFetch(vp_t_cb16_8, temp_8 + 2);
++        temp_33 = fma(bw00.x, temp_23, temp_33);
++        temp_34 = fma(bw00.y, temp_23, temp_34);
++        temp_35 = fma(bw00.z, temp_23, temp_35);
++        temp_36 = fma(bw00.w, temp_23, temp_36);
++        temp_37 = fma(bw01.x, temp_23, temp_37);
++        temp_38 = fma(bw01.y, temp_23, temp_38);
++        temp_39 = fma(bw01.z, temp_23, temp_39);
++        temp_40 = fma(bw01.w, temp_23, temp_40);
++        temp_41 = fma(bw02.x, temp_23, temp_41);
++        temp_42 = fma(bw02.y, temp_23, temp_42);
++        temp_43 = fma(bw02.z, temp_23, temp_43);
++        temp_44 = fma(bw02.w, temp_23, temp_44);
++    }
+235 14
+261 121
+= 0e0644806d861d7a vert from 0e0644806d861d7a
+: 000300000000010001030304020500802000000000000000
+0 205
+206 2
+219 4
++    // Bones without a weight are not fetched.
++    vec4 bx00 = texelFetch(vp_t_cb16_8, temp_5);
++    vec4 bx01 = texelFetch(vp_t_cb16_8, temp_5 + 1);
++    vec4 bx02 = texelFetch(vp_t_cb16_8, temp_5 + 2);
++    if (temp_21 != 0.0)
++    {
++        vec4 by00 = texelFetch(vp_t_cb16_8, temp_4);
++        vec4 by01 = texelFetch(vp_t_cb16_8, temp_4 + 1);
++        vec4 by02 = texelFetch(vp_t_cb16_8, temp_4 + 2);
++        temp_33 = fma(bx00.x, temp_20, by00.x * temp_21);
++        temp_34 = fma(bx00.y, temp_20, by00.y * temp_21);
++        temp_35 = fma(bx00.z, temp_20, by00.z * temp_21);
++        temp_36 = fma(bx00.w, temp_20, by00.w * temp_21);
++        temp_37 = fma(bx01.x, temp_20, by01.x * temp_21);
++        temp_38 = fma(bx01.y, temp_20, by01.y * temp_21);
++        temp_39 = fma(bx01.z, temp_20, by01.z * temp_21);
++        temp_40 = fma(bx01.w, temp_20, by01.w * temp_21);
++        temp_41 = fma(bx02.x, temp_20, by02.x * temp_21);
++        temp_42 = fma(bx02.y, temp_20, by02.y * temp_21);
++        temp_43 = fma(bx02.z, temp_20, by02.z * temp_21);
++        temp_44 = fma(bx02.w, temp_20, by02.w * temp_21);
++    }
++    else
++    {
++        temp_33 = bx00.x * temp_20;
++        temp_34 = bx00.y * temp_20;
++        temp_35 = bx00.z * temp_20;
++        temp_36 = bx00.w * temp_20;
++        temp_37 = bx01.x * temp_20;
++        temp_38 = bx01.y * temp_20;
++        temp_39 = bx01.z * temp_20;
++        temp_40 = bx01.w * temp_20;
++        temp_41 = bx02.x * temp_20;
++        temp_42 = bx02.y * temp_20;
++        temp_43 = bx02.z * temp_20;
++        temp_44 = bx02.w * temp_20;
++    }
++    if (temp_22 != 0.0)
++    {
++        vec4 bz00 = texelFetch(vp_t_cb16_8, temp_7);
++        vec4 bz01 = texelFetch(vp_t_cb16_8, temp_7 + 1);
++        vec4 bz02 = texelFetch(vp_t_cb16_8, temp_7 + 2);
++        temp_33 = fma(bz00.x, temp_22, temp_33);
++        temp_34 = fma(bz00.y, temp_22, temp_34);
++        temp_35 = fma(bz00.z, temp_22, temp_35);
++        temp_36 = fma(bz00.w, temp_22, temp_36);
++        temp_37 = fma(bz01.x, temp_22, temp_37);
++        temp_38 = fma(bz01.y, temp_22, temp_38);
++        temp_39 = fma(bz01.z, temp_22, temp_39);
++        temp_40 = fma(bz01.w, temp_22, temp_40);
++        temp_41 = fma(bz02.x, temp_22, temp_41);
++        temp_42 = fma(bz02.y, temp_22, temp_42);
++        temp_43 = fma(bz02.z, temp_22, temp_43);
++        temp_44 = fma(bz02.w, temp_22, temp_44);
++    }
++    if (temp_23 != 0.0)
++    {
++        vec4 bw00 = texelFetch(vp_t_cb16_8, temp_8);
++        vec4 bw01 = texelFetch(vp_t_cb16_8, temp_8 + 1);
++        vec4 bw02 = texelFetch(vp_t_cb16_8, temp_8 + 2);
++        temp_33 = fma(bw00.x, temp_23, temp_33);
++        temp_34 = fma(bw00.y, temp_23, temp_34);
++        temp_35 = fma(bw00.z, temp_23, temp_35);
++        temp_36 = fma(bw00.w, temp_23, temp_36);
++        temp_37 = fma(bw01.x, temp_23, temp_37);
++        temp_38 = fma(bw01.y, temp_23, temp_38);
++        temp_39 = fma(bw01.z, temp_23, temp_39);
++        temp_40 = fma(bw01.w, temp_23, temp_40);
++        temp_41 = fma(bw02.x, temp_23, temp_41);
++        temp_42 = fma(bw02.y, temp_23, temp_42);
++        temp_43 = fma(bw02.z, temp_23, temp_43);
++        temp_44 = fma(bw02.w, temp_23, temp_44);
++    }
+223 14
+249 113
+= 13bb8eaa7d639cd4 vert from 13bb8eaa7d639cd4
+: 0003000000000200010302040305008020000000018030000000000000000000
+0 366
++    temp_7 = temp_4 + 1;
+369 2
+372 2
+377 3
++    temp_25 = temp_13 + 1;
++    temp_26 = temp_13 + 2;
+393 4
++        // Bones without a weight are not fetched.
++        vec4 bx10 = texelFetch(vp_t_cb16_C, temp_5);
++        vec4 bx11 = texelFetch(vp_t_cb16_C, temp_5 + 1);
++        vec4 bx12 = texelFetch(vp_t_cb16_C, temp_5 + 2);
++        if (temp_34 != 0.0)
++        {
++            vec4 by10 = texelFetch(vp_t_cb16_C, temp_4);
++            vec4 by11 = texelFetch(vp_t_cb16_C, temp_4 + 1);
++            vec4 by12 = texelFetch(vp_t_cb16_C, temp_4 + 2);
++            temp_195 = fma(bx10.x, temp_33, by10.x * temp_34);
++            temp_196 = fma(bx10.y, temp_33, by10.y * temp_34);
++            temp_197 = fma(bx10.z, temp_33, by10.z * temp_34);
++            temp_198 = fma(bx10.w, temp_33, by10.w * temp_34);
++            temp_199 = fma(bx11.x, temp_33, by11.x * temp_34);
++            temp_200 = fma(bx11.y, temp_33, by11.y * temp_34);
++            temp_201 = fma(bx11.z, temp_33, by11.z * temp_34);
++            temp_202 = fma(bx11.w, temp_33, by11.w * temp_34);
++            temp_203 = fma(bx12.x, temp_33, by12.x * temp_34);
++            temp_204 = fma(bx12.y, temp_33, by12.y * temp_34);
++            temp_205 = fma(bx12.z, temp_33, by12.z * temp_34);
++            temp_206 = fma(bx12.w, temp_33, by12.w * temp_34);
++        }
++        else
++        {
++            temp_195 = bx10.x * temp_33;
++            temp_196 = bx10.y * temp_33;
++            temp_197 = bx10.z * temp_33;
++            temp_198 = bx10.w * temp_33;
++            temp_199 = bx11.x * temp_33;
++            temp_200 = bx11.y * temp_33;
++            temp_201 = bx11.z * temp_33;
++            temp_202 = bx11.w * temp_33;
++            temp_203 = bx12.x * temp_33;
++            temp_204 = bx12.y * temp_33;
++            temp_205 = bx12.z * temp_33;
++            temp_206 = bx12.w * temp_33;
++        }
++        if (temp_35 != 0.0)
++        {
++            vec4 bz10 = texelFetch(vp_t_cb16_C, temp_9);
++            vec4 bz11 = texelFetch(vp_t_cb16_C, temp_9 + 1);
++            vec4 bz12 = texelFetch(vp_t_cb16_C, temp_9 + 2);
++            temp_195 = fma(bz10.x, temp_35, temp_195);
++            temp_196 = fma(bz10.y, temp_35, temp_196);
++            temp_197 = fma(bz10.z, temp_35, temp_197);
++            temp_198 = fma(bz10.w, temp_35, temp_198);
++            temp_199 = fma(bz11.x, temp_35, temp_199);
++            temp_200 = fma(bz11.y, temp_35, temp_200);
++            temp_201 = fma(bz11.z, temp_35, temp_201);
++            temp_202 = fma(bz11.w, temp_35, temp_202);
++            temp_203 = fma(bz12.x, temp_35, temp_203);
++            temp_204 = fma(bz12.y, temp_35, temp_204);
++            temp_205 = fma(bz12.z, temp_35, temp_205);
++            temp_206 = fma(bz12.w, temp_35, temp_206);
++        }
++        if (temp_36 != 0.0)
++        {
++            vec4 bw10 = texelFetch(vp_t_cb16_C, temp_13);
++            vec4 bw11 = texelFetch(vp_t_cb16_C, temp_13 + 1);
++            vec4 bw12 = texelFetch(vp_t_cb16_C, temp_13 + 2);
++            temp_195 = fma(bw10.x, temp_36, temp_195);
++            temp_196 = fma(bw10.y, temp_36, temp_196);
++            temp_197 = fma(bw10.z, temp_36, temp_197);
++            temp_198 = fma(bw10.w, temp_36, temp_198);
++            temp_199 = fma(bw11.x, temp_36, temp_199);
++            temp_200 = fma(bw11.y, temp_36, temp_200);
++            temp_201 = fma(bw11.z, temp_36, temp_201);
++            temp_202 = fma(bw11.w, temp_36, temp_202);
++            temp_203 = fma(bw12.x, temp_36, temp_203);
++            temp_204 = fma(bw12.y, temp_36, temp_204);
++            temp_205 = fma(bw12.z, temp_36, temp_205);
++            temp_206 = fma(bw12.w, temp_36, temp_206);
++        }
++    // Bones without a weight are not fetched.
++    temp_28 = 0.0;
++    temp_29 = 0.0;
++    temp_31 = 0.0;
++    temp_32 = 0.0;
++    vec4 bx00 = texelFetch(vp_t_cb16_8, temp_5);
++    vec4 bx01 = texelFetch(vp_t_cb16_8, temp_5 + 1);
++    vec4 bx02 = texelFetch(vp_t_cb16_8, temp_5 + 2);
++    temp_15 = bx01.w;
++    if (temp_34 != 0.0)
++    {
++        vec4 by00 = texelFetch(vp_t_cb16_8, temp_4);
++        vec4 by01 = texelFetch(vp_t_cb16_8, temp_4 + 1);
++        vec4 by02 = texelFetch(vp_t_cb16_8, temp_4 + 2);
++        temp_56 = fma(bx00.z, temp_33, by00.z * temp_34);
++        temp_57 = fma(bx00.w, temp_33, by00.w * temp_34);
++        temp_58 = fma(bx01.z, temp_33, by01.z * temp_34);
++        temp_59 = fma(bx01.w, temp_33, by01.w * temp_34);
++        temp_60 = fma(bx02.z, temp_33, by02.z * temp_34);
++        temp_61 = fma(bx02.w, temp_33, by02.w * temp_34);
++        temp_62 = fma(bx00.x, temp_33, by00.x * temp_34);
++        temp_63 = fma(bx02.x, temp_33, by02.x * temp_34);
++        temp_64 = fma(bx00.y, temp_33, by00.y * temp_34);
++        temp_65 = fma(bx01.x, temp_33, by01.x * temp_34);
++        temp_66 = fma(bx01.y, temp_33, by01.y * temp_34);
++        temp_67 = fma(bx02.y, temp_33, by02.y * temp_34);
++    }
++    else
++    {
++        temp_56 = bx00.z * temp_33;
++        temp_57 = bx00.w * temp_33;
++        temp_58 = bx01.z * temp_33;
++        temp_59 = bx01.w * temp_33;
++        temp_60 = bx02.z * temp_33;
++        temp_61 = bx02.w * temp_33;
++        temp_62 = bx00.x * temp_33;
++        temp_63 = bx02.x * temp_33;
++        temp_64 = bx00.y * temp_33;
++        temp_65 = bx01.x * temp_33;
++        temp_66 = bx01.y * temp_33;
++        temp_67 = bx02.y * temp_33;
++    }
++    if (temp_35 != 0.0)
++    {
++        vec4 bz00 = texelFetch(vp_t_cb16_8, temp_9);
++        vec4 bz01 = texelFetch(vp_t_cb16_8, temp_9 + 1);
++        vec4 bz02 = texelFetch(vp_t_cb16_8, temp_9 + 2);
++        temp_56 = fma(bz00.z, temp_35, temp_56);
++        temp_57 = fma(bz00.w, temp_35, temp_57);
++        temp_58 = fma(bz01.z, temp_35, temp_58);
++        temp_59 = fma(bz01.w, temp_35, temp_59);
++        temp_60 = fma(bz02.z, temp_35, temp_60);
++        temp_61 = fma(bz02.w, temp_35, temp_61);
++        temp_62 = fma(bz00.x, temp_35, temp_62);
++        temp_63 = fma(bz02.x, temp_35, temp_63);
++        temp_64 = fma(bz00.y, temp_35, temp_64);
++        temp_65 = fma(bz01.x, temp_35, temp_65);
++        temp_66 = fma(bz01.y, temp_35, temp_66);
++        temp_67 = fma(bz02.y, temp_35, temp_67);
++    }
++    temp_52 = temp_56;
++    temp_53 = temp_60;
++    temp_54 = temp_62;
++    temp_55 = temp_63;
++    if (temp_36 != 0.0)
++    {
++        vec4 bw00 = texelFetch(vp_t_cb16_8, temp_13);
++        vec4 bw01 = texelFetch(vp_t_cb16_8, temp_13 + 1);
++        vec4 bw02 = texelFetch(vp_t_cb16_8, temp_13 + 2);
++        temp_56 = fma(bw00.z, temp_36, temp_56);
++        temp_57 = fma(bw00.w, temp_36, temp_57);
++        temp_58 = fma(bw01.z, temp_36, temp_58);
++        temp_59 = fma(bw01.w, temp_36, temp_59);
++        temp_60 = fma(bw02.z, temp_36, temp_60);
++        temp_61 = fma(bw02.w, temp_36, temp_61);
++        temp_62 = fma(bw00.x, temp_36, temp_62);
++        temp_63 = fma(bw02.x, temp_36, temp_63);
++        temp_64 = fma(bw00.y, temp_36, temp_64);
++        temp_65 = fma(bw01.x, temp_36, temp_65);
++        temp_66 = fma(bw01.y, temp_36, temp_66);
++        temp_67 = fma(bw02.y, temp_36, temp_67);
++        temp_28 = bw01.z;
++        temp_29 = bw01.w;
++        temp_31 = bw02.z;
++        temp_32 = bw02.w;
++    }
+397 20
+433 172
+629 128
+= 1a9526b8c7073218 vert from 1a9526b8c7073218
+: 0006000000000100020301040305040605070608008020000000000000000000
+0 272
+273 2
+288 19
++    // Bones without a weight are not fetched.
++    temp_11 = 0.0;
++    temp_12 = 0.0;
++    vec4 bx00 = texelFetch(vp_t_cb16_8, temp_5);
++    vec4 bx01 = texelFetch(vp_t_cb16_8, temp_5 + 1);
++    vec4 bx02 = texelFetch(vp_t_cb16_8, temp_5 + 2);
++    if (temp_30 != 0.0)
++    {
++        vec4 by00 = texelFetch(vp_t_cb16_8, temp_4);
++        vec4 by01 = texelFetch(vp_t_cb16_8, temp_4 + 1);
++        vec4 by02 = texelFetch(vp_t_cb16_8, temp_4 + 2);
++        temp_42 = fma(bx00.y, temp_29, by00.y * temp_30);
++        temp_43 = fma(bx00.w, temp_29, by00.w * temp_30);
++        temp_51 = fma(bx00.x, temp_29, by00.x * temp_30);
++        temp_52 = fma(bx00.z, temp_29, by00.z * temp_30);
++        temp_53 = fma(bx01.x, temp_29, by01.x * temp_30);
++        temp_54 = fma(bx01.y, temp_29, by01.y * temp_30);
++        temp_55 = fma(bx01.z, temp_29, by01.z * temp_30);
++        temp_56 = fma(bx01.w, temp_29, by01.w * temp_30);
++        temp_57 = fma(bx02.x, temp_29, by02.x * temp_30);
++        temp_58 = fma(bx02.y, temp_29, by02.y * temp_30);
++        temp_59 = fma(bx02.z, temp_29, by02.z * temp_30);
++        temp_60 = fma(bx02.w, temp_29, by02.w * temp_30);
++        temp_11 = by01.x;
++        temp_12 = by01.z;
++    }
++    else
++    {
++        temp_42 = bx00.y * temp_29;
++        temp_43 = bx00.w * temp_29;
++        temp_51 = bx00.x * temp_29;
++        temp_52 = bx00.z * temp_29;
++        temp_53 = bx01.x * temp_29;
++        temp_54 = bx01.y * temp_29;
++        temp_55 = bx01.z * temp_29;
++        temp_56 = bx01.w * temp_29;
++        temp_57 = bx02.x * temp_29;
++        temp_58 = bx02.y * temp_29;
++        temp_59 = bx02.z * temp_29;
++        temp_60 = bx02.w * temp_29;
++    }
++    if (temp_31 != 0.0)
++    {
++        vec4 bz00 = texelFetch(vp_t_cb16_8, temp_7);
++        vec4 bz01 = texelFetch(vp_t_cb16_8, temp_7 + 1);
++        vec4 bz02 = texelFetch(vp_t_cb16_8, temp_7 + 2);
++        temp_42 = fma(bz00.y, temp_31, temp_42);
++        temp_43 = fma(bz00.w, temp_31, temp_43);
++        temp_51 = fma(bz00.x, temp_31, temp_51);
++        temp_52 = fma(bz00.z, temp_31, temp_52);
++        temp_53 = fma(bz01.x, temp_31, temp_53);
++        temp_54 = fma(bz01.y, temp_31, temp_54);
++        temp_55 = fma(bz01.z, temp_31, temp_55);
++        temp_56 = fma(bz01.w, temp_31, temp_56);
++        temp_57 = fma(bz02.x, temp_31, temp_57);
++        temp_58 = fma(bz02.y, temp_31, temp_58);
++        temp_59 = fma(bz02.z, temp_31, temp_59);
++        temp_60 = fma(bz02.w, temp_31, temp_60);
++    }
++    temp_50 = temp_55;
++    if (temp_32 != 0.0)
++    {
++        vec4 bw00 = texelFetch(vp_t_cb16_8, temp_8);
++        vec4 bw01 = texelFetch(vp_t_cb16_8, temp_8 + 1);
++        vec4 bw02 = texelFetch(vp_t_cb16_8, temp_8 + 2);
++        temp_42 = fma(bw00.y, temp_32, temp_42);
++        temp_43 = fma(bw00.w, temp_32, temp_43);
++        temp_51 = fma(bw00.x, temp_32, temp_51);
++        temp_52 = fma(bw00.z, temp_32, temp_52);
++        temp_53 = fma(bw01.x, temp_32, temp_53);
++        temp_54 = fma(bw01.y, temp_32, temp_54);
++        temp_55 = fma(bw01.z, temp_32, temp_55);
++        temp_56 = fma(bw01.w, temp_32, temp_56);
++        temp_57 = fma(bw02.x, temp_32, temp_57);
++        temp_58 = fma(bw02.y, temp_32, temp_58);
++        temp_59 = fma(bw02.z, temp_32, temp_59);
++        temp_60 = fma(bw02.w, temp_32, temp_60);
++    }
+307 17
+326 6
+343 193
+= 2eab449b0689386f vert from 2eab449b0689386f
+: 000500000000010001030204030504060507008020000000
+0 251
+252 2
+266 4
++    // Bones without a weight are not fetched.
++    vec4 bx00 = texelFetch(vp_t_cb16_8, temp_5);
++    vec4 bx01 = texelFetch(vp_t_cb16_8, temp_5 + 1);
++    vec4 bx02 = texelFetch(vp_t_cb16_8, temp_5 + 2);
++    temp_14 = bx02.w;
++    if (temp_22 != 0.0)
++    {
++        vec4 by00 = texelFetch(vp_t_cb16_8, temp_4);
++        vec4 by01 = texelFetch(vp_t_cb16_8, temp_4 + 1);
++        vec4 by02 = texelFetch(vp_t_cb16_8, temp_4 + 2);
++        temp_34 = fma(bx00.x, temp_21, by00.x * temp_22);
++        temp_35 = fma(bx00.z, temp_21, by00.z * temp_22);
++        temp_36 = fma(bx00.w, temp_21, by00.w * temp_22);
++        temp_37 = fma(bx01.x, temp_21, by01.x * temp_22);
++        temp_38 = fma(bx01.z, temp_21, by01.z * temp_22);
++        temp_39 = fma(bx01.w, temp_21, by01.w * temp_22);
++        temp_51 = fma(bx02.z, temp_21, by02.z * temp_22);
++        temp_52 = fma(bx00.y, temp_21, by00.y * temp_22);
++        temp_53 = fma(bx01.y, temp_21, by01.y * temp_22);
++        temp_54 = fma(bx02.x, temp_21, by02.x * temp_22);
++        temp_55 = fma(bx02.y, temp_21, by02.y * temp_22);
++        temp_56 = fma(bx02.w, temp_21, by02.w * temp_22);
++    }
++    else
++    {
++        temp_34 = bx00.x * temp_21;
++        temp_35 = bx00.z * temp_21;
++        temp_36 = bx00.w * temp_21;
++        temp_37 = bx01.x * temp_21;
++        temp_38 = bx01.z * temp_21;
++        temp_39 = bx01.w * temp_21;
++        temp_51 = bx02.z * temp_21;
++        temp_52 = bx00.y * temp_21;
++        temp_53 = bx01.y * temp_21;
++        temp_54 = bx02.x * temp_21;
++        temp_55 = bx02.y * temp_21;
++        temp_56 = bx02.w * temp_21;
++    }
++    if (temp_23 != 0.0)
++    {
++        vec4 bz00 = texelFetch(vp_t_cb16_8, temp_7);
++        vec4 bz01 = texelFetch(vp_t_cb16_8, temp_7 + 1);
++        vec4 bz02 = texelFetch(vp_t_cb16_8, temp_7 + 2);
++        temp_34 = fma(bz00.x, temp_23, temp_34);
++        temp_35 = fma(bz00.z, temp_23, temp_35);
++        temp_36 = fma(bz00.w, temp_23, temp_36);
++        temp_37 = fma(bz01.x, temp_23, temp_37);
++        temp_38 = fma(bz01.z, temp_23, temp_38);
++        temp_39 = fma(bz01.w, temp_23, temp_39);
++        temp_51 = fma(bz02.z, temp_23, temp_51);
++        temp_52 = fma(bz00.y, temp_23, temp_52);
++        temp_53 = fma(bz01.y, temp_23, temp_53);
++        temp_54 = fma(bz02.x, temp_23, temp_54);
++        temp_55 = fma(bz02.y, temp_23, temp_55);
++        temp_56 = fma(bz02.w, temp_23, temp_56);
++    }
++    temp_33 = temp_54;
++    if (temp_24 != 0.0)
++    {
++        vec4 bw00 = texelFetch(vp_t_cb16_8, temp_8);
++        vec4 bw01 = texelFetch(vp_t_cb16_8, temp_8 + 1);
++        vec4 bw02 = texelFetch(vp_t_cb16_8, temp_8 + 2);
++        temp_34 = fma(bw00.x, temp_24, temp_34);
++        temp_35 = fma(bw00.z, temp_24, temp_35);
++        temp_36 = fma(bw00.w, temp_24, temp_36);
++        temp_37 = fma(bw01.x, temp_24, temp_37);
++        temp_38 = fma(bw01.z, temp_24, temp_38);
++        temp_39 = fma(bw01.w, temp_24, temp_39);
++        temp_51 = fma(bw02.z, temp_24, temp_51);
++        temp_52 = fma(bw00.y, temp_24, temp_52);
++        temp_53 = fma(bw01.y, temp_24, temp_53);
++        temp_54 = fma(bw02.x, temp_24, temp_54);
++        temp_55 = fma(bw02.y, temp_24, temp_55);
++        temp_56 = fma(bw02.w, temp_24, temp_56);
++    }
+270 8
+285 15
+306 167
+= 2fab5e8126d0266e vert from 2fab5e8126d0266e
+: 000400000000010001030404020503060080200000000000
+0 207
+213 2
+221 4
++    // Bones without a weight are not fetched.
++    vec4 bx00 = texelFetch(vp_t_cb16_8, temp_5);
++    vec4 bx01 = texelFetch(vp_t_cb16_8, temp_5 + 1);
++    vec4 bx02 = texelFetch(vp_t_cb16_8, temp_5 + 2);
++    if (temp_21 != 0.0)
++    {
++        vec4 by00 = texelFetch(vp_t_cb16_8, temp_4);
++        vec4 by01 = texelFetch(vp_t_cb16_8, temp_4 + 1);
++        vec4 by02 = texelFetch(vp_t_cb16_8, temp_4 + 2);
++        temp_27 = fma(bx01.x, temp_20, by01.x * temp_21);
++        temp_28 = fma(bx01.y, temp_20, by01.y * temp_21);
++        temp_32 = fma(bx00.x, temp_20, by00.x * temp_21);
++        temp_33 = fma(bx00.y, temp_20, by00.y * temp_21);
++        temp_34 = fma(bx00.z, temp_20, by00.z * temp_21);
++        temp_35 = fma(bx00.w, temp_20, by00.w * temp_21);
++        temp_36 = fma(bx01.z, temp_20, by01.z * temp_21);
++        temp_37 = fma(bx01.w, temp_20, by01.w * temp_21);
++        temp_38 = fma(bx02.x, temp_20, by02.x * temp_21);
++        temp_39 = fma(bx02.y, temp_20, by02.y * temp_21);
++        temp_40 = fma(bx02.z, temp_20, by02.z * temp_21);
++        temp_41 = fma(bx02.w, temp_20, by02.w * temp_21);
++    }
++    else
++    {
++        temp_27 = bx01.x * temp_20;
++        temp_28 = bx01.y * temp_20;
++        temp_32 = bx00.x * temp_20;
++        temp_33 = bx00.y * temp_20;
++        temp_34 = bx00.z * temp_20;
++        temp_35 = bx00.w * temp_20;
++        temp_36 = bx01.z * temp_20;
++        temp_37 = bx01.w * temp_20;
++        temp_38 = bx02.x * temp_20;
++        temp_39 = bx02.y * temp_20;
++        temp_40 = bx02.z * temp_20;
++        temp_41 = bx02.w * temp_20;
++    }
++    if (temp_22 != 0.0)
++    {
++        vec4 bz00 = texelFetch(vp_t_cb16_8, temp_12);
++        vec4 bz01 = texelFetch(vp_t_cb16_8, temp_12 + 1);
++        vec4 bz02 = texelFetch(vp_t_cb16_8, temp_12 + 2);
++        temp_27 = fma(bz01.x, temp_22, temp_27);
++        temp_28 = fma(bz01.y, temp_22, temp_28);
++        temp_32 = fma(bz00.x, temp_22, temp_32);
++        temp_33 = fma(bz00.y, temp_22, temp_33);
++        temp_34 = fma(bz00.z, temp_22, temp_34);
++        temp_35 = fma(bz00.w, temp_22, temp_35);
++        temp_36 = fma(bz01.z, temp_22, temp_36);
++        temp_37 = fma(bz01.w, temp_22, temp_37);
++        temp_38 = fma(bz02.x, temp_22, temp_38);
++        temp_39 = fma(bz02.y, temp_22, temp_39);
++        temp_40 = fma(bz02.z, temp_22, temp_40);
++        temp_41 = fma(bz02.w, temp_22, temp_41);
++    }
++    if (temp_23 != 0.0)
++    {
++        vec4 bw00 = texelFetch(vp_t_cb16_8, temp_13);
++        vec4 bw01 = texelFetch(vp_t_cb16_8, temp_13 + 1);
++        vec4 bw02 = texelFetch(vp_t_cb16_8, temp_13 + 2);
++        temp_27 = fma(bw01.x, temp_23, temp_27);
++        temp_28 = fma(bw01.y, temp_23, temp_28);
++        temp_32 = fma(bw00.x, temp_23, temp_32);
++        temp_33 = fma(bw00.y, temp_23, temp_33);
++        temp_34 = fma(bw00.z, temp_23, temp_34);
++        temp_35 = fma(bw00.w, temp_23, temp_35);
++        temp_36 = fma(bw01.z, temp_23, temp_36);
++        temp_37 = fma(bw01.w, temp_23, temp_37);
++        temp_38 = fma(bw02.x, temp_23, temp_38);
++        temp_39 = fma(bw02.y, temp_23, temp_39);
++        temp_40 = fma(bw02.z, temp_23, temp_40);
++        temp_41 = fma(bw02.w, temp_23, temp_41);
++    }
+225 3
+230 3
+243 123
+= 414c22eb9108d0ad vert from 414c22eb9108d0ad
+: 000300000000010001030304020500802000000000000000
+0 200
+206 2
+214 4
++    // Bones without a weight are not fetched.
++    vec4 bx00 = texelFetch(vp_t_cb16_8, temp_5);
++    vec4 bx01 = texelFetch(vp_t_cb16_8, temp_5 + 1);
++    vec4 bx02 = texelFetch(vp_t_cb16_8, temp_5 + 2);
++    if (temp_21 != 0.0)
++    {
++        vec4 by00 = texelFetch(vp_t_cb16_8, temp_4);
++        vec4 by01 = texelFetch(vp_t_cb16_8, temp_4 + 1);
++        vec4 by02 = texelFetch(vp_t_cb16_8, temp_4 + 2);
++        temp_27 = fma(bx00.x, temp_20, by00.x * temp_21);
++        temp_28 = fma(bx00.y, temp_20, by00.y * temp_21);
++        temp_29 = fma(bx00.w, temp_20, by00.w * temp_21);
++        temp_36 = fma(bx00.z, temp_20, by00.z * temp_21);
++        temp_37 = fma(bx01.x, temp_20, by01.x * temp_21);
++        temp_38 = fma(bx01.y, temp_20, by01.y * temp_21);
++        temp_39 = fma(bx01.z, temp_20, by01.z * temp_21);
++        temp_40 = fma(bx01.w, temp_20, by01.w * temp_21);
++        temp_41 = fma(bx02.x, temp_20, by02.x * temp_21);
++        temp_42 = fma(bx02.y, temp_20, by02.y * temp_21);
++        temp_43 = fma(bx02.z, temp_20, by02.z * temp_21);
++        temp_44 = fma(bx02.w, temp_20, by02.w * temp_21);
++    }
++    else
++    {
++        temp_27 = bx00.x * temp_20;
++        temp_28 = bx00.y * temp_20;
++        temp_29 = bx00.w * temp_20;
++        temp_36 = bx00.z * temp_20;
++        temp_37 = bx01.x * temp_20;
++        temp_38 = bx01.y * temp_20;
++        temp_39 = bx01.z * temp_20;
++        temp_40 = bx01.w * temp_20;
++        temp_41 = bx02.x * temp_20;
++        temp_42 = bx02.y * temp_20;
++        temp_43 = bx02.z * temp_20;
++        temp_44 = bx02.w * temp_20;
++    }
++    if (temp_22 != 0.0)
++    {
++        vec4 bz00 = texelFetch(vp_t_cb16_8, temp_12);
++        vec4 bz01 = texelFetch(vp_t_cb16_8, temp_12 + 1);
++        vec4 bz02 = texelFetch(vp_t_cb16_8, temp_12 + 2);
++        temp_27 = fma(bz00.x, temp_22, temp_27);
++        temp_28 = fma(bz00.y, temp_22, temp_28);
++        temp_29 = fma(bz00.w, temp_22, temp_29);
++        temp_36 = fma(bz00.z, temp_22, temp_36);
++        temp_37 = fma(bz01.x, temp_22, temp_37);
++        temp_38 = fma(bz01.y, temp_22, temp_38);
++        temp_39 = fma(bz01.z, temp_22, temp_39);
++        temp_40 = fma(bz01.w, temp_22, temp_40);
++        temp_41 = fma(bz02.x, temp_22, temp_41);
++        temp_42 = fma(bz02.y, temp_22, temp_42);
++        temp_43 = fma(bz02.z, temp_22, temp_43);
++        temp_44 = fma(bz02.w, temp_22, temp_44);
++    }
++    if (temp_23 != 0.0)
++    {
++        vec4 bw00 = texelFetch(vp_t_cb16_8, temp_13);
++        vec4 bw01 = texelFetch(vp_t_cb16_8, temp_13 + 1);
++        vec4 bw02 = texelFetch(vp_t_cb16_8, temp_13 + 2);
++        temp_27 = fma(bw00.x, temp_23, temp_27);
++        temp_28 = fma(bw00.y, temp_23, temp_28);
++        temp_29 = fma(bw00.w, temp_23, temp_29);
++        temp_36 = fma(bw00.z, temp_23, temp_36);
++        temp_37 = fma(bw01.x, temp_23, temp_37);
++        temp_38 = fma(bw01.y, temp_23, temp_38);
++        temp_39 = fma(bw01.z, temp_23, temp_39);
++        temp_40 = fma(bw01.w, temp_23, temp_40);
++        temp_41 = fma(bw02.x, temp_23, temp_41);
++        temp_42 = fma(bw02.y, temp_23, temp_42);
++        temp_43 = fma(bw02.z, temp_23, temp_43);
++        temp_44 = fma(bw02.w, temp_23, temp_44);
++    }
+218 3
+224 6
+239 111
+= 44a60258fce4d0b2 vert from 44a60258fce4d0b2
+: 0003000000000200010302040305008020000000018030000000000000000000
+0 363
++    temp_7 = temp_4 + 1;
+366 2
+369 2
+374 3
++    temp_25 = temp_13 + 1;
++    temp_26 = temp_13 + 2;
+390 4
++        // Bones without a weight are not fetched.
++        vec4 bx10 = texelFetch(vp_t_cb16_C, temp_5);
++        vec4 bx11 = texelFetch(vp_t_cb16_C, temp_5 + 1);
++        vec4 bx12 = texelFetch(vp_t_cb16_C, temp_5 + 2);
++        if (temp_34 != 0.0)
++        {
++            vec4 by10 = texelFetch(vp_t_cb16_C, temp_4);
++            vec4 by11 = texelFetch(vp_t_cb16_C, temp_4 + 1);
++            vec4 by12 = texelFetch(vp_t_cb16_C, temp_4 + 2);
++            temp_194 = fma(bx10.x, temp_33, by10.x * temp_34);
++            temp_195 = fma(bx10.y, temp_33, by10.y * temp_34);
++            temp_196 = fma(bx10.z, temp_33, by10.z * temp_34);
++            temp_197 = fma(bx10.w, temp_33, by10.w * temp_34);
++            temp_198 = fma(bx11.x, temp_33, by11.x * temp_34);
++            temp_199 = fma(bx11.y, temp_33, by11.y * temp_34);
++            temp_200 = fma(bx11.z, temp_33, by11.z * temp_34);
++            temp_201 = fma(bx11.w, temp_33, by11.w * temp_34);
++            temp_202 = fma(bx12.x, temp_33, by12.x * temp_34);
++            temp_203 = fma(bx12.y, temp_33, by12.y * temp_34);
++            temp_204 = fma(bx12.z, temp_33, by12.z * temp_34);
++            temp_205 = fma(bx12.w, temp_33, by12.w * temp_34);
++        }
++        else
++        {
++            temp_194 = bx10.x * temp_33;
++            temp_195 = bx10.y * temp_33;
++            temp_196 = bx10.z * temp_33;
++            temp_197 = bx10.w * temp_33;
++            temp_198 = bx11.x * temp_33;
++            temp_199 = bx11.y * temp_33;
++            temp_200 = bx11.z * temp_33;
++            temp_201 = bx11.w * temp_33;
++            temp_202 = bx12.x * temp_33;
++            temp_203 = bx12.y * temp_33;
++            temp_204 = bx12.z * temp_33;
++            temp_205 = bx12.w * temp_33;
++        }
++        if (temp_35 != 0.0)
++        {
++            vec4 bz10 = texelFetch(vp_t_cb16_C, temp_9);
++            vec4 bz11 = texelFetch(vp_t_cb16_C, temp_9 + 1);
++            vec4 bz12 = texelFetch(vp_t_cb16_C, temp_9 + 2);
++            temp_194 = fma(bz10.x, temp_35, temp_194);
++            temp_195 = fma(bz10.y, temp_35, temp_195);
++            temp_196 = fma(bz10.z, temp_35, temp_196);
++            temp_197 = fma(bz10.w, temp_35, temp_197);
++            temp_198 = fma(bz11.x, temp_35, temp_198);
++            temp_199 = fma(bz11.y, temp_35, temp_199);
++            temp_200 = fma(bz11.z, temp_35, temp_200);
++            temp_201 = fma(bz11.w, temp_35, temp_201);
++            temp_202 = fma(bz12.x, temp_35, temp_202);
++            temp_203 = fma(bz12.y, temp_35, temp_203);
++            temp_204 = fma(bz12.z, temp_35, temp_204);
++            temp_205 = fma(bz12.w, temp_35, temp_205);
++        }
++        if (temp_36 != 0.0)
++        {
++            vec4 bw10 = texelFetch(vp_t_cb16_C, temp_13);
++            vec4 bw11 = texelFetch(vp_t_cb16_C, temp_13 + 1);
++            vec4 bw12 = texelFetch(vp_t_cb16_C, temp_13 + 2);
++            temp_194 = fma(bw10.x, temp_36, temp_194);
++            temp_195 = fma(bw10.y, temp_36, temp_195);
++            temp_196 = fma(bw10.z, temp_36, temp_196);
++            temp_197 = fma(bw10.w, temp_36, temp_197);
++            temp_198 = fma(bw11.x, temp_36, temp_198);
++            temp_199 = fma(bw11.y, temp_36, temp_199);
++            temp_200 = fma(bw11.z, temp_36, temp_200);
++            temp_201 = fma(bw11.w, temp_36, temp_201);
++            temp_202 = fma(bw12.x, temp_36, temp_202);
++            temp_203 = fma(bw12.y, temp_36, temp_203);
++            temp_204 = fma(bw12.z, temp_36, temp_204);
++            temp_205 = fma(bw12.w, temp_36, temp_205);
++        }
++    // Bones without a weight are not fetched.
++    temp_28 = 0.0;
++    temp_29 = 0.0;
++    temp_31 = 0.0;
++    temp_32 = 0.0;
++    vec4 bx00 = texelFetch(vp_t_cb16_8, temp_5);
++    vec4 bx01 = texelFetch(vp_t_cb16_8, temp_5 + 1);
++    vec4 bx02 = texelFetch(vp_t_cb16_8, temp_5 + 2);
++    temp_15 = bx01.w;
++    if (temp_34 != 0.0)
++    {
++        vec4 by00 = texelFetch(vp_t_cb16_8, temp_4);
++        vec4 by01 = texelFetch(vp_t_cb16_8, temp_4 + 1);
++        vec4 by02 = texelFetch(vp_t_cb16_8, temp_4 + 2);
++        temp_55 = fma(bx00.z, temp_33, by00.z * temp_34);
++        temp_56 = fma(bx00.w, temp_33, by00.w * temp_34);
++        temp_57 = fma(bx01.z, temp_33, by01.z * temp_34);
++        temp_58 = fma(bx01.w, temp_33, by01.w * temp_34);
++        temp_59 = fma(bx02.z, temp_33, by02.z * temp_34);
++        temp_60 = fma(bx02.w, temp_33, by02.w * temp_34);
++        temp_61 = fma(bx00.x, temp_33, by00.x * temp_34);
++        temp_62 = fma(bx02.x, temp_33, by02.x * temp_34);
++        temp_63 = fma(bx00.y, temp_33, by00.y * temp_34);
++        temp_64 = fma(bx01.x, temp_33, by01.x * temp_34);
++        temp_65 = fma(bx01.y, temp_33, by01.y * temp_34);
++        temp_66 = fma(bx02.y, temp_33, by02.y * temp_34);
++    }
++    else
++    {
++        temp_55 = bx00.z * temp_33;
++        temp_56 = bx00.w * temp_33;
++        temp_57 = bx01.z * temp_33;
++        temp_58 = bx01.w * temp_33;
++        temp_59 = bx02.z * temp_33;
++        temp_60 = bx02.w * temp_33;
++        temp_61 = bx00.x * temp_33;
++        temp_62 = bx02.x * temp_33;
++        temp_63 = bx00.y * temp_33;
++        temp_64 = bx01.x * temp_33;
++        temp_65 = bx01.y * temp_33;
++        temp_66 = bx02.y * temp_33;
++    }
++    if (temp_35 != 0.0)
++    {
++        vec4 bz00 = texelFetch(vp_t_cb16_8, temp_9);
++        vec4 bz01 = texelFetch(vp_t_cb16_8, temp_9 + 1);
++        vec4 bz02 = texelFetch(vp_t_cb16_8, temp_9 + 2);
++        temp_55 = fma(bz00.z, temp_35, temp_55);
++        temp_56 = fma(bz00.w, temp_35, temp_56);
++        temp_57 = fma(bz01.z, temp_35, temp_57);
++        temp_58 = fma(bz01.w, temp_35, temp_58);
++        temp_59 = fma(bz02.z, temp_35, temp_59);
++        temp_60 = fma(bz02.w, temp_35, temp_60);
++        temp_61 = fma(bz00.x, temp_35, temp_61);
++        temp_62 = fma(bz02.x, temp_35, temp_62);
++        temp_63 = fma(bz00.y, temp_35, temp_63);
++        temp_64 = fma(bz01.x, temp_35, temp_64);
++        temp_65 = fma(bz01.y, temp_35, temp_65);
++        temp_66 = fma(bz02.y, temp_35, temp_66);
++    }
++    temp_51 = temp_55;
++    temp_52 = temp_59;
++    temp_53 = temp_61;
++    temp_54 = temp_62;
++    if (temp_36 != 0.0)
++    {
++        vec4 bw00 = texelFetch(vp_t_cb16_8, temp_13);
++        vec4 bw01 = texelFetch(vp_t_cb16_8, temp_13 + 1);
++        vec4 bw02 = texelFetch(vp_t_cb16_8, temp_13 + 2);
++        temp_55 = fma(bw00.z, temp_36, temp_55);
++        temp_56 = fma(bw00.w, temp_36, temp_56);
++        temp_57 = fma(bw01.z, temp_36, temp_57);
++        temp_58 = fma(bw01.w, temp_36, temp_58);
++        temp_59 = fma(bw02.z, temp_36, temp_59);
++        temp_60 = fma(bw02.w, temp_36, temp_60);
++        temp_61 = fma(bw00.x, temp_36, temp_61);
++        temp_62 = fma(bw02.x, temp_36, temp_62);
++        temp_63 = fma(bw00.y, temp_36, temp_63);
++        temp_64 = fma(bw01.x, temp_36, temp_64);
++        temp_65 = fma(bw01.y, temp_36, temp_65);
++        temp_66 = fma(bw02.y, temp_36, temp_66);
++        temp_28 = bw01.z;
++        temp_29 = bw01.w;
++        temp_31 = bw02.z;
++        temp_32 = bw02.w;
++    }
+394 15
+425 172
+621 128
+= 45ea21acb501fa32 vert from 45ea21acb501fa32
+: 00040000000003000103030402050406008030000000018040000000028020000000000000000000
+0 328
+329 2
+344 4
++    // Bones without a weight are not fetched.
++    temp_24 = 0.0;
++    temp_25 = 0.0;
++    vec4 bx00 = texelFetch(vp_t_cb16_10, temp_6);
++    vec4 bx01 = texelFetch(vp_t_cb16_10, temp_6 + 1);
++    vec4 bx02 = texelFetch(vp_t_cb16_10, temp_6 + 2);
++    if (temp_27 != 0.0)
++    {
++        vec4 by00 = texelFetch(vp_t_cb16_10, temp_4);
++        vec4 by01 = texelFetch(vp_t_cb16_10, temp_4 + 1);
++        vec4 by02 = texelFetch(vp_t_cb16_10, temp_4 + 2);
++        temp_36 = fma(bx00.w, temp_26, by00.w * temp_27);
++        temp_37 = fma(bx02.z, temp_26, by02.z * temp_27);
++        temp_38 = fma(bx02.w, temp_26, by02.w * temp_27);
++        temp_42 = fma(bx00.x, temp_26, by00.x * temp_27);
++        temp_43 = fma(bx00.y, temp_26, by00.y * temp_27);
++        temp_44 = fma(bx00.z, temp_26, by00.z * temp_27);
++        temp_45 = fma(bx01.x, temp_26, by01.x * temp_27);
++        temp_46 = fma(bx01.y, temp_26, by01.y * temp_27);
++        temp_68 = fma(bx01.z, temp_26, by01.z * temp_27);
++        temp_69 = fma(bx01.w, temp_26, by01.w * temp_27);
++        temp_70 = fma(bx02.x, temp_26, by02.x * temp_27);
++        temp_71 = fma(bx02.y, temp_26, by02.y * temp_27);
+622 3
++        temp_36 = bx00.w * temp_26;
++        temp_37 = bx02.z * temp_26;
++        temp_38 = bx02.w * temp_26;
++        temp_42 = bx00.x * temp_26;
++        temp_43 = bx00.y * temp_26;
++        temp_44 = bx00.z * temp_26;
++        temp_45 = bx01.x * temp_26;
++        temp_46 = bx01.y * temp_26;
++        temp_68 = bx01.z * temp_26;
++        temp_69 = bx01.w * temp_26;
++        temp_70 = bx02.x * temp_26;
++        temp_71 = bx02.y * temp_26;
++    }
++    if (temp_28 != 0.0)
++    {
++        vec4 bz00 = texelFetch(vp_t_cb16_10, temp_11);
++        vec4 bz01 = texelFetch(vp_t_cb16_10, temp_11 + 1);
++        vec4 bz02 = texelFetch(vp_t_cb16_10, temp_11 + 2);
++        temp_36 = fma(bz00.w, temp_28, temp_36);
++        temp_37 = fma(bz02.z, temp_28, temp_37);
++        temp_38 = fma(bz02.w, temp_28, temp_38);
++        temp_42 = fma(bz00.x, temp_28, temp_42);
++        temp_43 = fma(bz00.y, temp_28, temp_43);
++        temp_44 = fma(bz00.z, temp_28, temp_44);
++        temp_45 = fma(bz01.x, temp_28, temp_45);
++        temp_46 = fma(bz01.y, temp_28, temp_46);
++        temp_68 = fma(bz01.z, temp_28, temp_68);
++        temp_69 = fma(bz01.w, temp_28, temp_69);
++        temp_70 = fma(bz02.x, temp_28, temp_70);
++        temp_71 = fma(bz02.y, temp_28, temp_71);
++    }
++    temp_34 = temp_36;
++    temp_35 = temp_38;
++    if (temp_29 != 0.0)
++    {
++        vec4 bw00 = texelFetch(vp_t_cb16_10, temp_12);
++        vec4 bw01 = texelFetch(vp_t_cb16_10, temp_12 + 1);
++        vec4 bw02 = texelFetch(vp_t_cb16_10, temp_12 + 2);
++        temp_36 = fma(bw00.w, temp_29, temp_36);
++        temp_37 = fma(bw02.z, temp_29, temp_37);
++        temp_38 = fma(bw02.w, temp_29, temp_38);
++        temp_42 = fma(bw00.x, temp_29, temp_42);
++        temp_43 = fma(bw00.y, temp_29, temp_43);
++        temp_44 = fma(bw00.z, temp_29, temp_44);
++        temp_45 = fma(bw01.x, temp_29, temp_45);
++        temp_46 = fma(bw01.y, temp_29, temp_46);
++        temp_68 = fma(bw01.z, temp_29, temp_68);
++        temp_69 = fma(bw01.w, temp_29, temp_69);
++        temp_70 = fma(bw02.x, temp_29, temp_70);
++        temp_71 = fma(bw02.y, temp_29, temp_71);
++        temp_24 = bw02.z;
++        temp_25 = bw02.w;
++    }
+348 4
+357 3
+365 27
+396 250
+= 495a2d039dc8b11e vert from 495a2d039dc8b11e
+: 00040000000003000203050404050306008020000000018130005000028140006000000000000000
+0 472
+478 2
+486 4
++    // Bones without a weight are not fetched.
++    vec4 bx00 = texelFetch(vp_t_cb16_8, temp_33);
++    vec4 bx01 = texelFetch(vp_t_cb16_8, temp_33 + 1);
++    vec4 bx02 = texelFetch(vp_t_cb16_8, temp_33 + 2);
++    if (temp_49 != 0.0)
++    {
++        vec4 by00 = texelFetch(vp_t_cb16_8, temp_32);
++        vec4 by01 = texelFetch(vp_t_cb16_8, temp_32 + 1);
++        vec4 by02 = texelFetch(vp_t_cb16_8, temp_32 + 2);
++        temp_55 = fma(bx00.x, temp_48, by00.x * temp_49);
++        temp_56 = fma(bx00.y, temp_48, by00.y * temp_49);
++        temp_57 = fma(bx00.z, temp_48, by00.z * temp_49);
++        temp_58 = fma(bx00.w, temp_48, by00.w * temp_49);
++        temp_59 = fma(bx01.x, temp_48, by01.x * temp_49);
++        temp_60 = fma(bx01.y, temp_48, by01.y * temp_49);
++        temp_61 = fma(bx01.z, temp_48, by01.z * temp_49);
++        temp_62 = fma(bx01.w, temp_48, by01.w * temp_49);
++        temp_63 = fma(bx02.x, temp_48, by02.x * temp_49);
++        temp_64 = fma(bx02.y, temp_48, by02.y * temp_49);
++        temp_65 = fma(bx02.z, temp_48, by02.z * temp_49);
++        temp_66 = fma(bx02.w, temp_48, by02.w * temp_49);
+814 3
++        temp_55 = bx00.x * temp_48;
++        temp_56 = bx00.y * temp_48;
++        temp_57 = bx00.z * temp_48;
++        temp_58 = bx00.w * temp_48;
++        temp_59 = bx01.x * temp_48;
++        temp_60 = bx01.y * temp_48;
++        temp_61 = bx01.z * temp_48;
++        temp_62 = bx01.w * temp_48;
++        temp_63 = bx02.x * temp_48;
++        temp_64 = bx02.y * temp_48;
++        temp_65 = bx02.z * temp_48;
++        temp_66 = bx02.w * temp_48;
++    }
++    if (temp_50 != 0.0)
++    {
++        vec4 bz00 = texelFetch(vp_t_cb16_8, temp_40);
++        vec4 bz01 = texelFetch(vp_t_cb16_8, temp_40 + 1);
++        vec4 bz02 = texelFetch(vp_t_cb16_8, temp_40 + 2);
++        temp_55 = fma(bz00.x, temp_50, temp_55);
++        temp_56 = fma(bz00.y, temp_50, temp_56);
++        temp_57 = fma(bz00.z, temp_50, temp_57);
++        temp_58 = fma(bz00.w, temp_50, temp_58);
++        temp_59 = fma(bz01.x, temp_50, temp_59);
++        temp_60 = fma(bz01.y, temp_50, temp_60);
++        temp_61 = fma(bz01.z, temp_50, temp_61);
++        temp_62 = fma(bz01.w, temp_50, temp_62);
++        temp_63 = fma(bz02.x, temp_50, temp_63);
++        temp_64 = fma(bz02.y, temp_50, temp_64);
++        temp_65 = fma(bz02.z, temp_50, temp_65);
++        temp_66 = fma(bz02.w, temp_50, temp_66);
++    }
++    if (temp_51 != 0.0)
++    {
++        vec4 bw00 = texelFetch(vp_t_cb16_8, temp_41);
++        vec4 bw01 = texelFetch(vp_t_cb16_8, temp_41 + 1);
++        vec4 bw02 = texelFetch(vp_t_cb16_8, temp_41 + 2);
++        temp_55 = fma(bw00.x, temp_51, temp_55);
++        temp_56 = fma(bw00.y, temp_51, temp_56);
++        temp_57 = fma(bw00.z, temp_51, temp_57);
++        temp_58 = fma(bw00.w, temp_51, temp_58);
++        temp_59 = fma(bw01.x, temp_51, temp_59);
++        temp_60 = fma(bw01.y, temp_51, temp_60);
++        temp_61 = fma(bw01.z, temp_51, temp_61);
++        temp_62 = fma(bw01.w, temp_51, temp_62);
++        temp_63 = fma(bw02.x, temp_51, temp_63);
++        temp_64 = fma(bw02.y, temp_51, temp_64);
++        temp_65 = fma(bw02.z, temp_51, temp_65);
++        temp_66 = fma(bw02.w, temp_51, temp_66);
++    }
+490 3
+505 368
+= 564b9b49a4dc182f vert from 564b9b49a4dc182f
+: 000300000000010002030304010500802000000000000000
+0 169
+175 2
+183 4
++    // Bones without a weight are not fetched.
++    vec4 bx00 = texelFetch(vp_t_cb16_8, temp_5);
++    vec4 bx01 = texelFetch(vp_t_cb16_8, temp_5 + 1);
++    vec4 bx02 = texelFetch(vp_t_cb16_8, temp_5 + 2);
++    if (temp_21 != 0.0)
++    {
++        vec4 by00 = texelFetch(vp_t_cb16_8, temp_4);
++        vec4 by01 = texelFetch(vp_t_cb16_8, temp_4 + 1);
++        vec4 by02 = texelFetch(vp_t_cb16_8, temp_4 + 2);
++        temp_27 = fma(bx00.x, temp_20, by00.x * temp_21);
++        temp_28 = fma(bx00.y, temp_20, by00.y * temp_21);
++        temp_32 = fma(bx00.z, temp_20, by00.z * temp_21);
++        temp_33 = fma(bx00.w, temp_20, by00.w * temp_21);
++        temp_34 = fma(bx01.x, temp_20, by01.x * temp_21);
++        temp_35 = fma(bx01.y, temp_20, by01.y * temp_21);
++        temp_36 = fma(bx01.z, temp_20, by01.z * temp_21);
++        temp_37 = fma(bx01.w, temp_20, by01.w * temp_21);
++        temp_38 = fma(bx02.x, temp_20, by02.x * temp_21);
++        temp_39 = fma(bx02.y, temp_20, by02.y * temp_21);
++        temp_40 = fma(bx02.z, temp_20, by02.z * temp_21);
++        temp_41 = fma(bx02.w, temp_20, by02.w * temp_21);
++    }
++    else
++    {
++        temp_27 = bx00.x * temp_20;
++        temp_28 = bx00.y * temp_20;
++        temp_32 = bx00.z * temp_20;
++        temp_33 = bx00.w * temp_20;
++        temp_34 = bx01.x * temp_20;
++        temp_35 = bx01.y * temp_20;
++        temp_36 = bx01.z * temp_20;
++        temp_37 = bx01.w * temp_20;
++        temp_38 = bx02.x * temp_20;
++        temp_39 = bx02.y * temp_20;
++        temp_40 = bx02.z * temp_20;
++        temp_41 = bx02.w * temp_20;
++    }
++    if (temp_22 != 0.0)
++    {
++        vec4 bz00 = texelFetch(vp_t_cb16_8, temp_12);
++        vec4 bz01 = texelFetch(vp_t_cb16_8, temp_12 + 1);
++        vec4 bz02 = texelFetch(vp_t_cb16_8, temp_12 + 2);
++        temp_27 = fma(bz00.x, temp_22, temp_27);
++        temp_28 = fma(bz00.y, temp_22, temp_28);
++        temp_32 = fma(bz00.z, temp_22, temp_32);
++        temp_33 = fma(bz00.w, temp_22, temp_33);
++        temp_34 = fma(bz01.x, temp_22, temp_34);
++        temp_35 = fma(bz01.y, temp_22, temp_35);
++        temp_36 = fma(bz01.z, temp_22, temp_36);
++        temp_37 = fma(bz01.w, temp_22, temp_37);
++        temp_38 = fma(bz02.x, temp_22, temp_38);
++        temp_39 = fma(bz02.y, temp_22, temp_39);
++        temp_40 = fma(bz02.z, temp_22, temp_40);
++        temp_41 = fma(bz02.w, temp_22, temp_41);
++    }
++    if (temp_23 != 0.0)
++    {
++        vec4 bw00 = texelFetch(vp_t_cb16_8, temp_13);
++        vec4 bw01 = texelFetch(vp_t_cb16_8, temp_13 + 1);
++        vec4 bw02 = texelFetch(vp_t_cb16_8, temp_13 + 2);
++        temp_27 = fma(bw00.x, temp_23, temp_27);
++        temp_28 = fma(bw00.y, temp_23, temp_28);
++        temp_32 = fma(bw00.z, temp_23, temp_32);
++        temp_33 = fma(bw00.w, temp_23, temp_33);
++        temp_34 = fma(bw01.x, temp_23, temp_34);
++        temp_35 = fma(bw01.y, temp_23, temp_35);
++        temp_36 = fma(bw01.z, temp_23, temp_36);
++        temp_37 = fma(bw01.w, temp_23, temp_37);
++        temp_38 = fma(bw02.x, temp_23, temp_38);
++        temp_39 = fma(bw02.y, temp_23, temp_39);
++        temp_40 = fma(bw02.z, temp_23, temp_40);
++        temp_41 = fma(bw02.w, temp_23, temp_41);
++    }
+187 3
+192 3
+205 82
+= 5f1be0468a800169 vert from 5f1be0468a800169
+: 000300000000010001030304020500802000000000000000
+0 202
+208 2
+216 4
++    // Bones without a weight are not fetched.
++    vec4 bx00 = texelFetch(vp_t_cb16_8, temp_5);
++    vec4 bx01 = texelFetch(vp_t_cb16_8, temp_5 + 1);
++    vec4 bx02 = texelFetch(vp_t_cb16_8, temp_5 + 2);
++    if (temp_21 != 0.0)
++    {
++        vec4 by00 = texelFetch(vp_t_cb16_8, temp_4);
++        vec4 by01 = texelFetch(vp_t_cb16_8, temp_4 + 1);
++        vec4 by02 = texelFetch(vp_t_cb16_8, temp_4 + 2);
++        temp_27 = fma(bx00.x, temp_20, by00.x * temp_21);
++        temp_28 = fma(bx00.y, temp_20, by00.y * temp_21);
++        temp_29 = fma(bx00.w, temp_20, by00.w * temp_21);
++        temp_36 = fma(bx00.z, temp_20, by00.z * temp_21);
++        temp_37 = fma(bx01.x, temp_20, by01.x * temp_21);
++        temp_38 = fma(bx01.y, temp_20, by01.y * temp_21);
++        temp_39 = fma(bx01.z, temp_20, by01.z * temp_21);
++        temp_40 = fma(bx01.w, temp_20, by01.w * temp_21);
++        temp_41 = fma(bx02.x, temp_20, by02.x * temp_21);
++        temp_42 = fma(bx02.y, temp_20, by02.y * temp_21);
++        temp_43 = fma(bx02.z, temp_20, by02.z * temp_21);
++        temp_44 = fma(bx02.w, temp_20, by02.w * temp_21);
++    }
++    else
++    {
++        temp_27 = bx00.x * temp_20;
++        temp_28 = bx00.y * temp_20;
++        temp_29 = bx00.w * temp_20;
++        temp_36 = bx00.z * temp_20;
++        temp_37 = bx01.x * temp_20;
++        temp_38 = bx01.y * temp_20;
++        temp_39 = bx01.z * temp_20;
++        temp_40 = bx01.w * temp_20;
++        temp_41 = bx02.x * temp_20;
++        temp_42 = bx02.y * temp_20;
++        temp_43 = bx02.z * temp_20;
++        temp_44 = bx02.w * temp_20;
++    }
++    if (temp_22 != 0.0)
++    {
++        vec4 bz00 = texelFetch(vp_t_cb16_8, temp_12);
++        vec4 bz01 = texelFetch(vp_t_cb16_8, temp_12 + 1);
++        vec4 bz02 = texelFetch(vp_t_cb16_8, temp_12 + 2);
++        temp_27 = fma(bz00.x, temp_22, temp_27);
++        temp_28 = fma(bz00.y, temp_22, temp_28);
++        temp_29 = fma(bz00.w, temp_22, temp_29);
++        temp_36 = fma(bz00.z, temp_22, temp_36);
++        temp_37 = fma(bz01.x, temp_22, temp_37);
++        temp_38 = fma(bz01.y, temp_22, temp_38);
++        temp_39 = fma(bz01.z, temp_22, temp_39);
++        temp_40 = fma(bz01.w, temp_22, temp_40);
++        temp_41 = fma(bz02.x, temp_22, temp_41);
++        temp_42 = fma(bz02.y, temp_22, temp_42);
++        temp_43 = fma(bz02.z, temp_22, temp_43);
++        temp_44 = fma(bz02.w, temp_22, temp_44);
++    }
++    if (temp_23 != 0.0)
++    {
++        vec4 bw00 = texelFetch(vp_t_cb16_8, temp_13);
++        vec4 bw01 = texelFetch(vp_t_cb16_8, temp_13 + 1);
++        vec4 bw02 = texelFetch(vp_t_cb16_8, temp_13 + 2);
++        temp_27 = fma(bw00.x, temp_23, temp_27);
++        temp_28 = fma(bw00.y, temp_23, temp_28);
++        temp_29 = fma(bw00.w, temp_23, temp_29);
++        temp_36 = fma(bw00.z, temp_23, temp_36);
++        temp_37 = fma(bw01.x, temp_23, temp_37);
++        temp_38 = fma(bw01.y, temp_23, temp_38);
++        temp_39 = fma(bw01.z, temp_23, temp_39);
++        temp_40 = fma(bw01.w, temp_23, temp_40);
++        temp_41 = fma(bw02.x, temp_23, temp_41);
++        temp_42 = fma(bw02.y, temp_23, temp_42);
++        temp_43 = fma(bw02.z, temp_23, temp_43);
++        temp_44 = fma(bw02.w, temp_23, temp_44);
++    }
+220 3
+226 6
+241 118
+= 7726c4e66b80330d vert from 7726c4e66b80330d
+: 0005000000000200010302040305040605070080200000000180300000000000
+0 395
++    temp_9 = temp_5 + 1;
+400 8
++        // Bones without a weight are not fetched.
++        temp_202 = 0.0;
++        temp_204 = 0.0;
++        temp_205 = 0.0;
++        temp_206 = 0.0;
++        temp_208 = 0.0;
++        temp_209 = 0.0;
++        temp_210 = 0.0;
++        temp_212 = 0.0;
++        vec4 bx10 = texelFetch(vp_t_cb16_C, temp_5);
++        vec4 bx11 = texelFetch(vp_t_cb16_C, temp_5 + 1);
++        vec4 bx12 = texelFetch(vp_t_cb16_C, temp_5 + 2);
++        if (temp_13 != 0.0)
++        {
++            vec4 by10 = texelFetch(vp_t_cb16_C, temp_4);
++            vec4 by11 = texelFetch(vp_t_cb16_C, temp_4 + 1);
++            vec4 by12 = texelFetch(vp_t_cb16_C, temp_4 + 2);
++            temp_214 = fma(bx11.x, temp_12, by11.x * temp_13);
++            temp_215 = fma(bx11.y, temp_12, by11.y * temp_13);
++            temp_216 = fma(bx11.w, temp_12, by11.w * temp_13);
++            temp_217 = fma(bx11.z, temp_12, by11.z * temp_13);
++            temp_218 = fma(bx12.x, temp_12, by12.x * temp_13);
++            temp_219 = fma(bx12.y, temp_12, by12.y * temp_13);
++            temp_220 = fma(bx12.z, temp_12, by12.z * temp_13);
++            temp_221 = fma(bx12.w, temp_12, by12.w * temp_13);
++            temp_222 = fma(bx10.x, temp_12, by10.x * temp_13);
++            temp_223 = fma(bx10.y, temp_12, by10.y * temp_13);
++            temp_224 = fma(bx10.w, temp_12, by10.w * temp_13);
++            temp_225 = fma(bx10.z, temp_12, by10.z * temp_13);
++        }
++        else
++        {
++            temp_214 = bx11.x * temp_12;
++            temp_215 = bx11.y * temp_12;
++            temp_216 = bx11.w * temp_12;
++            temp_217 = bx11.z * temp_12;
++            temp_218 = bx12.x * temp_12;
++            temp_219 = bx12.y * temp_12;
++            temp_220 = bx12.z * temp_12;
++            temp_221 = bx12.w * temp_12;
++            temp_222 = bx10.x * temp_12;
++            temp_223 = bx10.y * temp_12;
++            temp_224 = bx10.w * temp_12;
++            temp_225 = bx10.z * temp_12;
++        }
++        if (temp_14 != 0.0)
++        {
++            vec4 bz10 = texelFetch(vp_t_cb16_C, temp_17);
++            vec4 bz11 = texelFetch(vp_t_cb16_C, temp_17 + 1);
++            vec4 bz12 = texelFetch(vp_t_cb16_C, temp_17 + 2);
++            temp_214 = fma(bz11.x, temp_14, temp_214);
++            temp_215 = fma(bz11.y, temp_14, temp_215);
++            temp_216 = fma(bz11.w, temp_14, temp_216);
++            temp_217 = fma(bz11.z, temp_14, temp_217);
++            temp_218 = fma(bz12.x, temp_14, temp_218);
++            temp_219 = fma(bz12.y, temp_14, temp_219);
++            temp_220 = fma(bz12.z, temp_14, temp_220);
++            temp_221 = fma(bz12.w, temp_14, temp_221);
++            temp_222 = fma(bz10.x, temp_14, temp_222);
++            temp_223 = fma(bz10.y, temp_14, temp_223);
++            temp_224 = fma(bz10.w, temp_14, temp_224);
++            temp_225 = fma(bz10.z, temp_14, temp_225);
++            temp_202 = bz11.w;
++            temp_204 = bz12.y;
++            temp_205 = bz12.z;
++            temp_206 = bz12.w;
++        }
++        if (temp_15 != 0.0)
++        {
++            vec4 bw10 = texelFetch(vp_t_cb16_C, temp_19);
++            vec4 bw11 = texelFetch(vp_t_cb16_C, temp_19 + 1);
++            vec4 bw12 = texelFetch(vp_t_cb16_C, temp_19 + 2);
++            temp_214 = fma(bw11.x, temp_15, temp_214);
++            temp_215 = fma(bw11.y, temp_15, temp_215);
++            temp_216 = fma(bw11.w, temp_15, temp_216);
++            temp_217 = fma(bw11.z, temp_15, temp_217);
++            temp_218 = fma(bw12.x, temp_15, temp_218);
++            temp_219 = fma(bw12.y, temp_15, temp_219);
++            temp_220 = fma(bw12.z, temp_15, temp_220);
++            temp_221 = fma(bw12.w, temp_15, temp_221);
++            temp_222 = fma(bw10.x, temp_15, temp_222);
++            temp_223 = fma(bw10.y, temp_15, temp_223);
++            temp_224 = fma(bw10.w, temp_15, temp_224);
++            temp_225 = fma(bw10.z, temp_15, temp_225);
++            temp_208 = bw10.x;
++            temp_209 = bw10.y;
++            temp_210 = bw10.w;
++            temp_212 = bw11.w;
++        }
++    // Bones without a weight are not fetched.
++    temp_25 = 0.0;
++    temp_30 = 0.0;
++    temp_31 = 0.0;
++    temp_32 = 0.0;
++    temp_33 = 0.0;
++    vec4 bx00 = texelFetch(vp_t_cb16_8, temp_5);
++    vec4 bx01 = texelFetch(vp_t_cb16_8, temp_5 + 1);
++    vec4 bx02 = texelFetch(vp_t_cb16_8, temp_5 + 2);
++    if (temp_13 != 0.0)
++    {
++        vec4 by00 = texelFetch(vp_t_cb16_8, temp_4);
++        vec4 by01 = texelFetch(vp_t_cb16_8, temp_4 + 1);
++        vec4 by02 = texelFetch(vp_t_cb16_8, temp_4 + 2);
++        temp_38 = fma(bx00.x, temp_12, by00.x * temp_13);
++        temp_39 = fma(bx01.y, temp_12, by01.y * temp_13);
++        temp_40 = fma(bx00.z, temp_12, by00.z * temp_13);
++        temp_41 = fma(bx00.w, temp_12, by00.w * temp_13);
++        temp_42 = fma(bx01.w, temp_12, by01.w * temp_13);
++        temp_43 = fma(bx01.z, temp_12, by01.z * temp_13);
++        temp_44 = fma(bx02.x, temp_12, by02.x * temp_13);
++        temp_45 = fma(bx02.y, temp_12, by02.y * temp_13);
++        temp_46 = fma(bx00.y, temp_12, by00.y * temp_13);
++        temp_47 = fma(bx01.x, temp_12, by01.x * temp_13);
++        temp_48 = fma(bx02.z, temp_12, by02.z * temp_13);
++        temp_49 = fma(bx02.w, temp_12, by02.w * temp_13);
++        temp_25 = by02.y;
++    }
++    else
++    {
++        temp_38 = bx00.x * temp_12;
++        temp_39 = bx01.y * temp_12;
++        temp_40 = bx00.z * temp_12;
++        temp_41 = bx00.w * temp_12;
++        temp_42 = bx01.w * temp_12;
++        temp_43 = bx01.z * temp_12;
++        temp_44 = bx02.x * temp_12;
++        temp_45 = bx02.y * temp_12;
++        temp_46 = bx00.y * temp_12;
++        temp_47 = bx01.x * temp_12;
++        temp_48 = bx02.z * temp_12;
++        temp_49 = bx02.w * temp_12;
++    }
++    if (temp_14 != 0.0)
++    {
++        vec4 bz00 = texelFetch(vp_t_cb16_8, temp_17);
++        vec4 bz01 = texelFetch(vp_t_cb16_8, temp_17 + 1);
++        vec4 bz02 = texelFetch(vp_t_cb16_8, temp_17 + 2);
++        temp_38 = fma(bz00.x, temp_14, temp_38);
++        temp_39 = fma(bz01.y, temp_14, temp_39);
++        temp_40 = fma(bz00.z, temp_14, temp_40);
++        temp_41 = fma(bz00.w, temp_14, temp_41);
++        temp_42 = fma(bz01.w, temp_14, temp_42);
++        temp_43 = fma(bz01.z, temp_14, temp_43);
++        temp_44 = fma(bz02.x, temp_14, temp_44);
++        temp_45 = fma(bz02.y, temp_14, temp_45);
++        temp_46 = fma(bz00.y, temp_14, temp_46);
++        temp_47 = fma(bz01.x, temp_14, temp_47);
++        temp_48 = fma(bz02.z, temp_14, temp_48);
++        temp_49 = fma(bz02.w, temp_14, temp_49);
++        temp_30 = bz02.x;
++        temp_31 = bz02.y;
++        temp_32 = bz02.z;
++        temp_33 = bz02.w;
++    }
++    if (temp_15 != 0.0)
++    {
++        vec4 bw00 = texelFetch(vp_t_cb16_8, temp_19);
++        vec4 bw01 = texelFetch(vp_t_cb16_8, temp_19 + 1);
++        vec4 bw02 = texelFetch(vp_t_cb16_8, temp_19 + 2);
++        temp_38 = fma(bw00.x, temp_15, temp_38);
++        temp_39 = fma(bw01.y, temp_15, temp_39);
++        temp_40 = fma(bw00.z, temp_15, temp_40);
++        temp_41 = fma(bw00.w, temp_15, temp_41);
++        temp_42 = fma(bw01.w, temp_15, temp_42);
++        temp_43 = fma(bw01.z, temp_15, temp_43);
++        temp_44 = fma(bw02.x, temp_15, temp_44);
++        temp_45 = fma(bw02.y, temp_15, temp_45);
++        temp_46 = fma(bw00.y, temp_15, temp_46);
++        temp_47 = fma(bw01.x, temp_15, temp_47);
++        temp_48 = fma(bw02.z, temp_15, temp_48);
++        temp_49 = fma(bw02.w, temp_15, temp_49);
++    }
+408 4
+425 1
+438 197
+667 149
+= 7e8279416ef0966b vert from 087a500add2e4e45
+: 000300000000010001030304020500802000000000000000
+0 203
+204 2
+217 4
++    // Bones without a weight are not fetched.
++    vec4 bx00 = texelFetch(vp_t_cb16_8, temp_5);
++    vec4 bx01 = texelFetch(vp_t_cb16_8, temp_5 + 1);
++    vec4 bx02 = texelFetch(vp_t_cb16_8, temp_5 + 2);
++    if (temp_21 != 0.0)
++    {
++        vec4 by00 = texelFetch(vp_t_cb16_8, temp_4);
++        vec4 by01 = texelFetch(vp_t_cb16_8, temp_4 + 1);
++        vec4 by02 = texelFetch(vp_t_cb16_8, temp_4 + 2);
++        temp_33 = fma(bx00.x, temp_20, by00.x * temp_21);
++        temp_34 = fma(bx00.y, temp_20, by00.y * temp_21);
++        temp_35 = fma(bx00.z, temp_20, by00.z * temp_21);
++        temp_36 = fma(bx00.w, temp_20, by00.w * temp_21);
++        temp_37 = fma(bx01.x, temp_20, by01.x * temp_21);
++        temp_38 = fma(bx01.y, temp_20, by01.y * temp_21);
++        temp_39 = fma(bx01.z, temp_20, by01.z * temp_21);
++        temp_40 = fma(bx01.w, temp_20, by01.w * temp_21);
++        temp_41 = fma(bx02.x, temp_20, by02.x * temp_21);
++        temp_42 = fma(bx02.y, temp_20, by02.y * temp_21);
++        temp_43 = fma(bx02.z, temp_20, by02.z * temp_21);
++        temp_44 = fma(bx02.w, temp_20, by02.w * temp_21);
++    }
++    else
++    {
++        temp_33 = bx00.x * temp_20;
++        temp_34 = bx00.y * temp_20;
++        temp_35 = bx00.z * temp_20;
++        temp_36 = bx00.w * temp_20;
++        temp_37 = bx01.x * temp_20;
++        temp_38 = bx01.y * temp_20;
++        temp_39 = bx01.z * temp_20;
++        temp_40 = bx01.w * temp_20;
++        temp_41 = bx02.x * temp_20;
++        temp_42 = bx02.y * temp_20;
++        temp_43 = bx02.z * temp_20;
++        temp_44 = bx02.w * temp_20;
++    }
++    if (temp_22 != 0.0)
++    {
++        vec4 bz00 = texelFetch(vp_t_cb16_8, temp_7);
++        vec4 bz01 = texelFetch(vp_t_cb16_8, temp_7 + 1);
++        vec4 bz02 = texelFetch(vp_t_cb16_8, temp_7 + 2);
++        temp_33 = fma(bz00.x, temp_22, temp_33);
++        temp_34 = fma(bz00.y, temp_22, temp_34);
++        temp_35 = fma(bz00.z, temp_22, temp_35);
++        temp_36 = fma(bz00.w, temp_22, temp_36);
++        temp_37 = fma(bz01.x, temp_22, temp_37);
++        temp_38 = fma(bz01.y, temp_22, temp_38);
++        temp_39 = fma(bz01.z, temp_22, temp_39);
++        temp_40 = fma(bz01.w, temp_22, temp_40);
++        temp_41 = fma(bz02.x, temp_22, temp_41);
++        temp_42 = fma(bz02.y, temp_22, temp_42);
++        temp_43 = fma(bz02.z, temp_22, temp_43);
++        temp_44 = fma(bz02.w, temp_22, temp_44);
++    }
++    if (temp_23 != 0.0)
++    {
++        vec4 bw00 = texelFetch(vp_t_cb16_8, temp_8);
++        vec4 bw01 = texelFetch(vp_t_cb16_8, temp_8 + 1);
++        vec4 bw02 = texelFetch(vp_t_cb16_8, temp_8 + 2);
++        temp_33 = fma(bw00.x, temp_23, temp_33);
++        temp_34 = fma(bw00.y, temp_23, temp_34);
++        temp_35 = fma(bw00.z, temp_23, temp_35);
++        temp_36 = fma(bw00.w, temp_23, temp_36);
++        temp_37 = fma(bw01.x, temp_23, temp_37);
++        temp_38 = fma(bw01.y, temp_23, temp_38);
++        temp_39 = fma(bw01.z, temp_23, temp_39);
++        temp_40 = fma(bw01.w, temp_23, temp_40);
++        temp_41 = fma(bw02.x, temp_23, temp_41);
++        temp_42 = fma(bw02.y, temp_23, temp_42);
++        temp_43 = fma(bw02.z, temp_23, temp_43);
++        temp_44 = fma(bw02.w, temp_23, temp_44);
++    }
+221 10
+243 113
+= 81005ce6eb6c448e vert from 81005ce6eb6c448e
+: 0003000000000200010302040305008020000000018030000000000000000000
+0 355
++    temp_9 = temp_4 + 1;
++    temp_12 = temp_5 + 1;
++    temp_14 = temp_4 + 2;
+365 2
++    temp_19 = temp_16 + 1;
+372 2
++    temp_27 = temp_24 + 1;
++    temp_28 = temp_24 + 2;
+381 5
++        // Bones without a weight are not fetched.
++        temp_170 = 0.0;
++        vec4 bx10 = texelFetch(vp_t_cb16_C, temp_5);
++        vec4 bx11 = texelFetch(vp_t_cb16_C, temp_5 + 1);
++        vec4 bx12 = texelFetch(vp_t_cb16_C, temp_5 + 2);
++        if (temp_34 != 0.0)
++        {
++            vec4 by10 = texelFetch(vp_t_cb16_C, temp_4);
++            vec4 by11 = texelFetch(vp_t_cb16_C, temp_4 + 1);
++            vec4 by12 = texelFetch(vp_t_cb16_C, temp_4 + 2);
++            temp_176 = fma(bx11.y, temp_33, by11.y * temp_34);
++            temp_177 = fma(bx11.w, temp_33, by11.w * temp_34);
++            temp_178 = fma(bx12.y, temp_33, by12.y * temp_34);
++            temp_179 = fma(bx12.z, temp_33, by12.z * temp_34);
++            temp_180 = fma(bx12.w, temp_33, by12.w * temp_34);
++            temp_181 = fma(bx10.y, temp_33, by10.y * temp_34);
++            temp_182 = fma(bx12.x, temp_33, by12.x * temp_34);
++            temp_183 = fma(bx10.x, temp_33, by10.x * temp_34);
++            temp_184 = fma(bx10.z, temp_33, by10.z * temp_34);
++            temp_185 = fma(bx10.w, temp_33, by10.w * temp_34);
++            temp_186 = fma(bx11.x, temp_33, by11.x * temp_34);
++            temp_187 = fma(bx11.z, temp_33, by11.z * temp_34);
++        }
++        else
++        {
++            temp_176 = bx11.y * temp_33;
++            temp_177 = bx11.w * temp_33;
++            temp_178 = bx12.y * temp_33;
++            temp_179 = bx12.z * temp_33;
++            temp_180 = bx12.w * temp_33;
++            temp_181 = bx10.y * temp_33;
++            temp_182 = bx12.x * temp_33;
++            temp_183 = bx10.x * temp_33;
++            temp_184 = bx10.z * temp_33;
++            temp_185 = bx10.w * temp_33;
++            temp_186 = bx11.x * temp_33;
++            temp_187 = bx11.z * temp_33;
++        }
++        if (temp_35 != 0.0)
++        {
++            vec4 bz10 = texelFetch(vp_t_cb16_C, temp_16);
++            vec4 bz11 = texelFetch(vp_t_cb16_C, temp_16 + 1);
++            vec4 bz12 = texelFetch(vp_t_cb16_C, temp_16 + 2);
++            temp_176 = fma(bz11.y, temp_35, temp_176);
++            temp_177 = fma(bz11.w, temp_35, temp_177);
++            temp_178 = fma(bz12.y, temp_35, temp_178);
++            temp_179 = fma(bz12.z, temp_35, temp_179);
++            temp_180 = fma(bz12.w, temp_35, temp_180);
++            temp_181 = fma(bz10.y, temp_35, temp_181);
++            temp_182 = fma(bz12.x, temp_35, temp_182);
++            temp_183 = fma(bz10.x, temp_35, temp_183);
++            temp_184 = fma(bz10.z, temp_35, temp_184);
++            temp_185 = fma(bz10.w, temp_35, temp_185);
++            temp_186 = fma(bz11.x, temp_35, temp_186);
++            temp_187 = fma(bz11.z, temp_35, temp_187);
++        }
++        temp_172 = temp_178;
++        temp_173 = temp_180;
++        temp_174 = temp_181;
++        temp_175 = temp_182;
++        if (temp_36 != 0.0)
++        {
++            vec4 bw10 = texelFetch(vp_t_cb16_C, temp_24);
++            vec4 bw11 = texelFetch(vp_t_cb16_C, temp_24 + 1);
++            vec4 bw12 = texelFetch(vp_t_cb16_C, temp_24 + 2);
++            temp_176 = fma(bw11.y, temp_36, temp_176);
++            temp_177 = fma(bw11.w, temp_36, temp_177);
++            temp_178 = fma(bw12.y, temp_36, temp_178);
++            temp_179 = fma(bw12.z, temp_36, temp_179);
++            temp_180 = fma(bw12.w, temp_36, temp_180);
++            temp_181 = fma(bw10.y, temp_36, temp_181);
++            temp_182 = fma(bw12.x, temp_36, temp_182);
++            temp_183 = fma(bw10.x, temp_36, temp_183);
++            temp_184 = fma(bw10.z, temp_36, temp_184);
++            temp_185 = fma(bw10.w, temp_36, temp_185);
++            temp_186 = fma(bw11.x, temp_36, temp_186);
++            temp_187 = fma(bw11.z, temp_36, temp_187);
++            temp_170 = bw11.w;
++        }
++    // Bones without a weight are not fetched.
++    temp_31 = 0.0;
++    temp_7 = 0.0;
++    temp_8 = 0.0;
++    vec4 bx00 = texelFetch(vp_t_cb16_8, temp_5);
++    vec4 bx01 = texelFetch(vp_t_cb16_8, temp_5 + 1);
++    vec4 bx02 = texelFetch(vp_t_cb16_8, temp_5 + 2);
++    temp_11 = bx00.y;
++    if (temp_34 != 0.0)
++    {
++        vec4 by00 = texelFetch(vp_t_cb16_8, temp_4);
++        vec4 by01 = texelFetch(vp_t_cb16_8, temp_4 + 1);
++        vec4 by02 = texelFetch(vp_t_cb16_8, temp_4 + 2);
++        temp_40 = fma(bx00.x, temp_33, by00.x * temp_34);
++        temp_41 = fma(bx00.y, temp_33, by00.y * temp_34);
++        temp_42 = fma(bx00.z, temp_33, by00.z * temp_34);
++        temp_43 = fma(bx00.w, temp_33, by00.w * temp_34);
++        temp_50 = fma(bx02.y, temp_33, by02.y * temp_34);
++        temp_51 = fma(bx01.x, temp_33, by01.x * temp_34);
++        temp_52 = fma(bx01.y, temp_33, by01.y * temp_34);
++        temp_53 = fma(bx01.z, temp_33, by01.z * temp_34);
++        temp_54 = fma(bx02.z, temp_33, by02.z * temp_34);
++        temp_55 = fma(bx01.w, temp_33, by01.w * temp_34);
++        temp_56 = fma(bx02.x, temp_33, by02.x * temp_34);
++        temp_57 = fma(bx02.w, temp_33, by02.w * temp_34);
++        temp_7 = by00.y;
++        temp_8 = by00.w;
++    }
++    else
++    {
++        temp_40 = bx00.x * temp_33;
++        temp_41 = bx00.y * temp_33;
++        temp_42 = bx00.z * temp_33;
++        temp_43 = bx00.w * temp_33;
++        temp_50 = bx02.y * temp_33;
++        temp_51 = bx01.x * temp_33;
++        temp_52 = bx01.y * temp_33;
++        temp_53 = bx01.z * temp_33;
++        temp_54 = bx02.z * temp_33;
++        temp_55 = bx01.w * temp_33;
++        temp_56 = bx02.x * temp_33;
++        temp_57 = bx02.w * temp_33;
++    }
++    if (temp_35 != 0.0)
++    {
++        vec4 bz00 = texelFetch(vp_t_cb16_8, temp_16);
++        vec4 bz01 = texelFetch(vp_t_cb16_8, temp_16 + 1);
++        vec4 bz02 = texelFetch(vp_t_cb16_8, temp_16 + 2);
++        temp_40 = fma(bz00.x, temp_35, temp_40);
++        temp_41 = fma(bz00.y, temp_35, temp_41);
++        temp_42 = fma(bz00.z, temp_35, temp_42);
++        temp_43 = fma(bz00.w, temp_35, temp_43);
++        temp_50 = fma(bz02.y, temp_35, temp_50);
++        temp_51 = fma(bz01.x, temp_35, temp_51);
++        temp_52 = fma(bz01.y, temp_35, temp_52);
++        temp_53 = fma(bz01.z, temp_35, temp_53);
++        temp_54 = fma(bz02.z, temp_35, temp_54);
++        temp_55 = fma(bz01.w, temp_35, temp_55);
++        temp_56 = fma(bz02.x, temp_35, temp_56);
++        temp_57 = fma(bz02.w, temp_35, temp_57);
++    }
++    if (temp_36 != 0.0)
++    {
++        vec4 bw00 = texelFetch(vp_t_cb16_8, temp_24);
++        vec4 bw01 = texelFetch(vp_t_cb16_8, temp_24 + 1);
++        vec4 bw02 = texelFetch(vp_t_cb16_8, temp_24 + 2);
++        temp_40 = fma(bw00.x, temp_36, temp_40);
++        temp_41 = fma(bw00.y, temp_36, temp_41);
++        temp_42 = fma(bw00.z, temp_36, temp_42);
++        temp_43 = fma(bw00.w, temp_36, temp_43);
++        temp_50 = fma(bw02.y, temp_36, temp_50);
++        temp_51 = fma(bw01.x, temp_36, temp_51);
++        temp_52 = fma(bw01.y, temp_36, temp_52);
++        temp_53 = fma(bw01.z, temp_36, temp_53);
++        temp_54 = fma(bw02.z, temp_36, temp_54);
++        temp_55 = fma(bw01.w, temp_36, temp_55);
++        temp_56 = fma(bw02.x, temp_36, temp_56);
++        temp_57 = fma(bw02.w, temp_36, temp_57);
++        temp_31 = bw02.z;
++    }
+386 3
+393 6
+407 150
+586 148
+= 89fb681767244949 vert from 89fb681767244949
+: 000400000000010001030404020503060080200000000000
+0 209
+210 2
+223 4
++    // Bones without a weight are not fetched.
++    vec4 bx00 = texelFetch(vp_t_cb16_8, temp_5);
++    vec4 bx01 = texelFetch(vp_t_cb16_8, temp_5 + 1);
++    vec4 bx02 = texelFetch(vp_t_cb16_8, temp_5 + 2);
++    if (temp_21 != 0.0)
++    {
++        vec4 by00 = texelFetch(vp_t_cb16_8, temp_4);
++        vec4 by01 = texelFetch(vp_t_cb16_8, temp_4 + 1);
++        vec4 by02 = texelFetch(vp_t_cb16_8, temp_4 + 2);
++        temp_33 = fma(bx00.x, temp_20, by00.x * temp_21);
++        temp_34 = fma(bx00.y, temp_20, by00.y * temp_21);
++        temp_35 = fma(bx00.z, temp_20, by00.z * temp_21);
++        temp_36 = fma(bx00.w, temp_20, by00.w * temp_21);
++        temp_37 = fma(bx01.x, temp_20, by01.x * temp_21);
++        temp_38 = fma(bx01.y, temp_20, by01.y * temp_21);
++        temp_39 = fma(bx01.z, temp_20, by01.z * temp_21);
++        temp_40 = fma(bx01.w, temp_20, by01.w * temp_21);
++        temp_41 = fma(bx02.x, temp_20, by02.x * temp_21);
++        temp_42 = fma(bx02.y, temp_20, by02.y * temp_21);
++        temp_43 = fma(bx02.z, temp_20, by02.z * temp_21);
++        temp_44 = fma(bx02.w, temp_20, by02.w * temp_21);
++    }
++    else
++    {
++        temp_33 = bx00.x * temp_20;
++        temp_34 = bx00.y * temp_20;
++        temp_35 = bx00.z * temp_20;
++        temp_36 = bx00.w * temp_20;
++        temp_37 = bx01.x * temp_20;
++        temp_38 = bx01.y * temp_20;
++        temp_39 = bx01.z * temp_20;
++        temp_40 = bx01.w * temp_20;
++        temp_41 = bx02.x * temp_20;
++        temp_42 = bx02.y * temp_20;
++        temp_43 = bx02.z * temp_20;
++        temp_44 = bx02.w * temp_20;
++    }
++    if (temp_22 != 0.0)
++    {
++        vec4 bz00 = texelFetch(vp_t_cb16_8, temp_7);
++        vec4 bz01 = texelFetch(vp_t_cb16_8, temp_7 + 1);
++        vec4 bz02 = texelFetch(vp_t_cb16_8, temp_7 + 2);
++        temp_33 = fma(bz00.x, temp_22, temp_33);
++        temp_34 = fma(bz00.y, temp_22, temp_34);
++        temp_35 = fma(bz00.z, temp_22, temp_35);
++        temp_36 = fma(bz00.w, temp_22, temp_36);
++        temp_37 = fma(bz01.x, temp_22, temp_37);
++        temp_38 = fma(bz01.y, temp_22, temp_38);
++        temp_39 = fma(bz01.z, temp_22, temp_39);
++        temp_40 = fma(bz01.w, temp_22, temp_40);
++        temp_41 = fma(bz02.x, temp_22, temp_41);
++        temp_42 = fma(bz02.y, temp_22, temp_42);
++        temp_43 = fma(bz02.z, temp_22, temp_43);
++        temp_44 = fma(bz02.w, temp_22, temp_44);
++    }
++    if (temp_23 != 0.0)
++    {
++        vec4 bw00 = texelFetch(vp_t_cb16_8, temp_8);
++        vec4 bw01 = texelFetch(vp_t_cb16_8, temp_8 + 1);
++        vec4 bw02 = texelFetch(vp_t_cb16_8, temp_8 + 2);
++        temp_33 = fma(bw00.x, temp_23, temp_33);
++        temp_34 = fma(bw00.y, temp_23, temp_34);
++        temp_35 = fma(bw00.z, temp_23, temp_35);
++        temp_36 = fma(bw00.w, temp_23, temp_36);
++        temp_37 = fma(bw01.x, temp_23, temp_37);
++        temp_38 = fma(bw01.y, temp_23, temp_38);
++        temp_39 = fma(bw01.z, temp_23, temp_39);
++        temp_40 = fma(bw01.w, temp_23, temp_40);
++        temp_41 = fma(bw02.x, temp_23, temp_41);
++        temp_42 = fma(bw02.y, temp_23, temp_42);
++        temp_43 = fma(bw02.z, temp_23, temp_43);
++        temp_44 = fma(bw02.w, temp_23, temp_44);
++    }
+227 10
+249 123
+= 8cd9966fefbd8122 vert from 8cd9966fefbd8122
+: 00040000000003000203050404050306008020000000018130005000028140006000000000000000
+0 469
+475 2
+483 4
++    // Bones without a weight are not fetched.
++    vec4 bx00 = texelFetch(vp_t_cb16_8, temp_33);
++    vec4 bx01 = texelFetch(vp_t_cb16_8, temp_33 + 1);
++    vec4 bx02 = texelFetch(vp_t_cb16_8, temp_33 + 2);
++    if (temp_49 != 0.0)
++    {
++        vec4 by00 = texelFetch(vp_t_cb16_8, temp_32);
++        vec4 by01 = texelFetch(vp_t_cb16_8, temp_32 + 1);
++        vec4 by02 = texelFetch(vp_t_cb16_8, temp_32 + 2);
++        temp_55 = fma(bx00.x, temp_48, by00.x * temp_49);
++        temp_56 = fma(bx00.y, temp_48, by00.y * temp_49);
++        temp_57 = fma(bx00.z, temp_48, by00.z * temp_49);
++        temp_58 = fma(bx00.w, temp_48, by00.w * temp_49);
++        temp_59 = fma(bx01.x, temp_48, by01.x * temp_49);
++        temp_60 = fma(bx01.y, temp_48, by01.y * temp_49);
++        temp_61 = fma(bx01.z, temp_48, by01.z * temp_49);
++        temp_62 = fma(bx01.w, temp_48, by01.w * temp_49);
++        temp_63 = fma(bx02.x, temp_48, by02.x * temp_49);
++        temp_64 = fma(bx02.y, temp_48, by02.y * temp_49);
++        temp_65 = fma(bx02.z, temp_48, by02.z * temp_49);
++        temp_66 = fma(bx02.w, temp_48, by02.w * temp_49);
+811 3
++        temp_55 = bx00.x * temp_48;
++        temp_56 = bx00.y * temp_48;
++        temp_57 = bx00.z * temp_48;
++        temp_58 = bx00.w * temp_48;
++        temp_59 = bx01.x * temp_48;
++        temp_60 = bx01.y * temp_48;
++        temp_61 = bx01.z * temp_48;
++        temp_62 = bx01.w * temp_48;
++        temp_63 = bx02.x * temp_48;
++        temp_64 = bx02.y * temp_48;
++        temp_65 = bx02.z * temp_48;
++        temp_66 = bx02.w * temp_48;
++    }
++    if (temp_50 != 0.0)
++    {
++        vec4 bz00 = texelFetch(vp_t_cb16_8, temp_40);
++        vec4 bz01 = texelFetch(vp_t_cb16_8, temp_40 + 1);
++        vec4 bz02 = texelFetch(vp_t_cb16_8, temp_40 + 2);
++        temp_55 = fma(bz00.x, temp_50, temp_55);
++        temp_56 = fma(bz00.y, temp_50, temp_56);
++        temp_57 = fma(bz00.z, temp_50, temp_57);
++        temp_58 = fma(bz00.w, temp_50, temp_58);
++        temp_59 = fma(bz01.x, temp_50, temp_59);
++        temp_60 = fma(bz01.y, temp_50, temp_60);
++        temp_61 = fma(bz01.z, temp_50, temp_61);
++        temp_62 = fma(bz01.w, temp_50, temp_62);
++        temp_63 = fma(bz02.x, temp_50, temp_63);
++        temp_64 = fma(bz02.y, temp_50, temp_64);
++        temp_65 = fma(bz02.z, temp_50, temp_65);
++        temp_66 = fma(bz02.w, temp_50, temp_66);
++    }
++    if (temp_51 != 0.0)
++    {
++        vec4 bw00 = texelFetch(vp_t_cb16_8, temp_41);
++        vec4 bw01 = texelFetch(vp_t_cb16_8, temp_41 + 1);
++        vec4 bw02 = texelFetch(vp_t_cb16_8, temp_41 + 2);
++        temp_55 = fma(bw00.x, temp_51, temp_55);
++        temp_56 = fma(bw00.y, temp_51, temp_56);
++        temp_57 = fma(bw00.z, temp_51, temp_57);
++        temp_58 = fma(bw00.w, temp_51, temp_58);
++        temp_59 = fma(bw01.x, temp_51, temp_59);
++        temp_60 = fma(bw01.y, temp_51, temp_60);
++        temp_61 = fma(bw01.z, temp_51, temp_61);
++        temp_62 = fma(bw01.w, temp_51, temp_62);
++        temp_63 = fma(bw02.x, temp_51, temp_63);
++        temp_64 = fma(bw02.y, temp_51, temp_64);
++        temp_65 = fma(bw02.z, temp_51, temp_65);
++        temp_66 = fma(bw02.w, temp_51, temp_66);
++    }
+487 3
+502 365
+= 8d3debed44dfc9dc vert from 8d3debed44dfc9dc
+: 000300000000010001030304020500802000000000000000
+0 198
+204 2
+212 4
++    // Bones without a weight are not fetched.
++    vec4 bx00 = texelFetch(vp_t_cb16_8, temp_5);
++    vec4 bx01 = texelFetch(vp_t_cb16_8, temp_5 + 1);
++    vec4 bx02 = texelFetch(vp_t_cb16_8, temp_5 + 2);
++    if (temp_21 != 0.0)
++    {
++        vec4 by00 = texelFetch(vp_t_cb16_8, temp_4);
++        vec4 by01 = texelFetch(vp_t_cb16_8, temp_4 + 1);
++        vec4 by02 = texelFetch(vp_t_cb16_8, temp_4 + 2);
++        temp_27 = fma(bx00.x, temp_20, by00.x * temp_21);
++        temp_28 = fma(bx00.y, temp_20, by00.y * temp_21);
++        temp_29 = fma(bx00.w, temp_20, by00.w * temp_21);
++        temp_36 = fma(bx00.z, temp_20, by00.z * temp_21);
++        temp_37 = fma(bx01.x, temp_20, by01.x * temp_21);
++        temp_38 = fma(bx01.y, temp_20, by01.y * temp_21);
++        temp_39 = fma(bx01.z, temp_20, by01.z * temp_21);
++        temp_40 = fma(bx01.w, temp_20, by01.w * temp_21);
++        temp_41 = fma(bx02.x, temp_20, by02.x * temp_21);
++        temp_42 = fma(bx02.y, temp_20, by02.y * temp_21);
++        temp_43 = fma(bx02.z, temp_20, by02.z * temp_21);
++        temp_44 = fma(bx02.w, temp_20, by02.w * temp_21);
++    }
++    else
++    {
++        temp_27 = bx00.x * temp_20;
++        temp_28 = bx00.y * temp_20;
++        temp_29 = bx00.w * temp_20;
++        temp_36 = bx00.z * temp_20;
++        temp_37 = bx01.x * temp_20;
++        temp_38 = bx01.y * temp_20;
++        temp_39 = bx01.z * temp_20;
++        temp_40 = bx01.w * temp_20;
++        temp_41 = bx02.x * temp_20;
++        temp_42 = bx02.y * temp_20;
++        temp_43 = bx02.z * temp_20;
++        temp_44 = bx02.w * temp_20;
++    }
++    if (temp_22 != 0.0)
++    {
++        vec4 bz00 = texelFetch(vp_t_cb16_8, temp_12);
++        vec4 bz01 = texelFetch(vp_t_cb16_8, temp_12 + 1);
++        vec4 bz02 = texelFetch(vp_t_cb16_8, temp_12 + 2);
++        temp_27 = fma(bz00.x, temp_22, temp_27);
++        temp_28 = fma(bz00.y, temp_22, temp_28);
++        temp_29 = fma(bz00.w, temp_22, temp_29);
++        temp_36 = fma(bz00.z, temp_22, temp_36);
++        temp_37 = fma(bz01.x, temp_22, temp_37);
++        temp_38 = fma(bz01.y, temp_22, temp_38);
++        temp_39 = fma(bz01.z, temp_22, temp_39);
++        temp_40 = fma(bz01.w, temp_22, temp_40);
++        temp_41 = fma(bz02.x, temp_22, temp_41);
++        temp_42 = fma(bz02.y, temp_22, temp_42);
++        temp_43 = fma(bz02.z, temp_22, temp_43);
++        temp_44 = fma(bz02.w, temp_22, temp_44);
++    }
++    if (temp_23 != 0.0)
++    {
++        vec4 bw00 = texelFetch(vp_t_cb16_8, temp_13);
++        vec4 bw01 = texelFetch(vp_t_cb16_8, temp_13 + 1);
++        vec4 bw02 = texelFetch(vp_t_cb16_8, temp_13 + 2);
++        temp_27 = fma(bw00.x, temp_23, temp_27);
++        temp_28 = fma(bw00.y, temp_23, temp_28);
++        temp_29 = fma(bw00.w, temp_23, temp_29);
++        temp_36 = fma(bw00.z, temp_23, temp_36);
++        temp_37 = fma(bw01.x, temp_23, temp_37);
++        temp_38 = fma(bw01.y, temp_23, temp_38);
++        temp_39 = fma(bw01.z, temp_23, temp_39);
++        temp_40 = fma(bw01.w, temp_23, temp_40);
++        temp_41 = fma(bw02.x, temp_23, temp_41);
++        temp_42 = fma(bw02.y, temp_23, temp_42);
++        temp_43 = fma(bw02.z, temp_23, temp_43);
++        temp_44 = fma(bw02.w, temp_23, temp_44);
++    }
+216 3
+222 6
+237 108
+= 96c502615018e980 vert from 96c502615018e980
+: 000500000000010002030104030504060507008020000000
+0 259
+260 2
+273 4
++    // Bones without a weight are not fetched.
++    vec4 bx00 = texelFetch(vp_t_cb16_8, temp_5);
++    vec4 bx01 = texelFetch(vp_t_cb16_8, temp_5 + 1);
++    vec4 bx02 = texelFetch(vp_t_cb16_8, temp_5 + 2);
++    if (temp_21 != 0.0)
++    {
++        vec4 by00 = texelFetch(vp_t_cb16_8, temp_4);
++        vec4 by01 = texelFetch(vp_t_cb16_8, temp_4 + 1);
++        vec4 by02 = texelFetch(vp_t_cb16_8, temp_4 + 2);
++        temp_47 = fma(bx00.x, temp_20, by00.x * temp_21);
++        temp_48 = fma(bx00.y, temp_20, by00.y * temp_21);
++        temp_49 = fma(bx00.z, temp_20, by00.z * temp_21);
++        temp_50 = fma(bx00.w, temp_20, by00.w * temp_21);
++        temp_51 = fma(bx01.x, temp_20, by01.x * temp_21);
++        temp_52 = fma(bx01.y, temp_20, by01.y * temp_21);
++        temp_53 = fma(bx01.z, temp_20, by01.z * temp_21);
++        temp_54 = fma(bx01.w, temp_20, by01.w * temp_21);
++        temp_55 = fma(bx02.x, temp_20, by02.x * temp_21);
++        temp_56 = fma(bx02.y, temp_20, by02.y * temp_21);
++        temp_57 = fma(bx02.z, temp_20, by02.z * temp_21);
++        temp_58 = fma(bx02.w, temp_20, by02.w * temp_21);
++    }
++    else
++    {
++        temp_47 = bx00.x * temp_20;
++        temp_48 = bx00.y * temp_20;
++        temp_49 = bx00.z * temp_20;
++        temp_50 = bx00.w * temp_20;
++        temp_51 = bx01.x * temp_20;
++        temp_52 = bx01.y * temp_20;
++        temp_53 = bx01.z * temp_20;
++        temp_54 = bx01.w * temp_20;
++        temp_55 = bx02.x * temp_20;
++        temp_56 = bx02.y * temp_20;
++        temp_57 = bx02.z * temp_20;
++        temp_58 = bx02.w * temp_20;
++    }
++    if (temp_22 != 0.0)
++    {
++        vec4 bz00 = texelFetch(vp_t_cb16_8, temp_7);
++        vec4 bz01 = texelFetch(vp_t_cb16_8, temp_7 + 1);
++        vec4 bz02 = texelFetch(vp_t_cb16_8, temp_7 + 2);
++        temp_47 = fma(bz00.x, temp_22, temp_47);
++        temp_48 = fma(bz00.y, temp_22, temp_48);
++        temp_49 = fma(bz00.z, temp_22, temp_49);
++        temp_50 = fma(bz00.w, temp_22, temp_50);
++        temp_51 = fma(bz01.x, temp_22, temp_51);
++        temp_52 = fma(bz01.y, temp_22, temp_52);
++        temp_53 = fma(bz01.z, temp_22, temp_53);
++        temp_54 = fma(bz01.w, temp_22, temp_54);
++        temp_55 = fma(bz02.x, temp_22, temp_55);
++        temp_56 = fma(bz02.y, temp_22, temp_56);
++        temp_57 = fma(bz02.z, temp_22, temp_57);
++        temp_58 = fma(bz02.w, temp_22, temp_58);
++    }
++    temp_46 = temp_57;
++    if (temp_23 != 0.0)
++    {
++        vec4 bw00 = texelFetch(vp_t_cb16_8, temp_8);
++        vec4 bw01 = texelFetch(vp_t_cb16_8, temp_8 + 1);
++        vec4 bw02 = texelFetch(vp_t_cb16_8, temp_8 + 2);
++        temp_47 = fma(bw00.x, temp_23, temp_47);
++        temp_48 = fma(bw00.y, temp_23, temp_48);
++        temp_49 = fma(bw00.z, temp_23, temp_49);
++        temp_50 = fma(bw00.w, temp_23, temp_50);
++        temp_51 = fma(bw01.x, temp_23, temp_51);
++        temp_52 = fma(bw01.y, temp_23, temp_52);
++        temp_53 = fma(bw01.z, temp_23, temp_53);
++        temp_54 = fma(bw01.w, temp_23, temp_54);
++        temp_55 = fma(bw02.x, temp_23, temp_55);
++        temp_56 = fma(bw02.y, temp_23, temp_56);
++        temp_57 = fma(bw02.z, temp_23, temp_57);
++        temp_58 = fma(bw02.w, temp_23, temp_58);
++    }
+277 39
+329 182
+= 9ac44b25f8f5b92c vert from 9ac44b25f8f5b92c
+: 000500000000010001030204030504060507008020000000
+0 253
+254 2
+268 4
++    // Bones without a weight are not fetched.
++    vec4 bx00 = texelFetch(vp_t_cb16_8, temp_5);
++    vec4 bx01 = texelFetch(vp_t_cb16_8, temp_5 + 1);
++    vec4 bx02 = texelFetch(vp_t_cb16_8, temp_5 + 2);
++    temp_14 = bx02.w;
++    if (temp_22 != 0.0)
++    {
++        vec4 by00 = texelFetch(vp_t_cb16_8, temp_4);
++        vec4 by01 = texelFetch(vp_t_cb16_8, temp_4 + 1);
++        vec4 by02 = texelFetch(vp_t_cb16_8, temp_4 + 2);
++        temp_34 = fma(bx00.x, temp_21, by00.x * temp_22);
++        temp_35 = fma(bx00.z, temp_21, by00.z * temp_22);
++        temp_36 = fma(bx00.w, temp_21, by00.w * temp_22);
++        temp_37 = fma(bx01.x, temp_21, by01.x * temp_22);
++        temp_38 = fma(bx01.z, temp_21, by01.z * temp_22);
++        temp_39 = fma(bx01.w, temp_21, by01.w * temp_22);
++        temp_51 = fma(bx02.z, temp_21, by02.z * temp_22);
++        temp_52 = fma(bx00.y, temp_21, by00.y * temp_22);
++        temp_53 = fma(bx01.y, temp_21, by01.y * temp_22);
++        temp_54 = fma(bx02.x, temp_21, by02.x * temp_22);
++        temp_55 = fma(bx02.y, temp_21, by02.y * temp_22);
++        temp_56 = fma(bx02.w, temp_21, by02.w * temp_22);
++    }
++    else
++    {
++        temp_34 = bx00.x * temp_21;
++        temp_35 = bx00.z * temp_21;
++        temp_36 = bx00.w * temp_21;
++        temp_37 = bx01.x * temp_21;
++        temp_38 = bx01.z * temp_21;
++        temp_39 = bx01.w * temp_21;
++        temp_51 = bx02.z * temp_21;
++        temp_52 = bx00.y * temp_21;
++        temp_53 = bx01.y * temp_21;
++        temp_54 = bx02.x * temp_21;
++        temp_55 = bx02.y * temp_21;
++        temp_56 = bx02.w * temp_21;
++    }
++    if (temp_23 != 0.0)
++    {
++        vec4 bz00 = texelFetch(vp_t_cb16_8, temp_7);
++        vec4 bz01 = texelFetch(vp_t_cb16_8, temp_7 + 1);
++        vec4 bz02 = texelFetch(vp_t_cb16_8, temp_7 + 2);
++        temp_34 = fma(bz00.x, temp_23, temp_34);
++        temp_35 = fma(bz00.z, temp_23, temp_35);
++        temp_36 = fma(bz00.w, temp_23, temp_36);
++        temp_37 = fma(bz01.x, temp_23, temp_37);
++        temp_38 = fma(bz01.z, temp_23, temp_38);
++        temp_39 = fma(bz01.w, temp_23, temp_39);
++        temp_51 = fma(bz02.z, temp_23, temp_51);
++        temp_52 = fma(bz00.y, temp_23, temp_52);
++        temp_53 = fma(bz01.y, temp_23, temp_53);
++        temp_54 = fma(bz02.x, temp_23, temp_54);
++        temp_55 = fma(bz02.y, temp_23, temp_55);
++        temp_56 = fma(bz02.w, temp_23, temp_56);
++    }
++    temp_33 = temp_54;
++    if (temp_24 != 0.0)
++    {
++        vec4 bw00 = texelFetch(vp_t_cb16_8, temp_8);
++        vec4 bw01 = texelFetch(vp_t_cb16_8, temp_8 + 1);
++        vec4 bw02 = texelFetch(vp_t_cb16_8, temp_8 + 2);
++        temp_34 = fma(bw00.x, temp_24, temp_34);
++        temp_35 = fma(bw00.z, temp_24, temp_35);
++        temp_36 = fma(bw00.w, temp_24, temp_36);
++        temp_37 = fma(bw01.x, temp_24, temp_37);
++        temp_38 = fma(bw01.z, temp_24, temp_38);
++        temp_39 = fma(bw01.w, temp_24, temp_39);
++        temp_51 = fma(bw02.z, temp_24, temp_51);
++        temp_52 = fma(bw00.y, temp_24, temp_52);
++        temp_53 = fma(bw01.y, temp_24, temp_53);
++        temp_54 = fma(bw02.x, temp_24, temp_54);
++        temp_55 = fma(bw02.y, temp_24, temp_55);
++        temp_56 = fma(bw02.w, temp_24, temp_56);
++    }
+272 8
+287 15
+308 170
+= 9c1b390dfc48b569 vert from 5af79216ea1549b9
+: 000300000000010001030304020500802000000000000000
+0 164
+170 2
+178 4
++    // Bones without a weight are not fetched.
++    vec4 bx00 = texelFetch(vp_t_cb16_8, temp_5);
++    vec4 bx01 = texelFetch(vp_t_cb16_8, temp_5 + 1);
++    vec4 bx02 = texelFetch(vp_t_cb16_8, temp_5 + 2);
++    if (temp_21 != 0.0)
++    {
++        vec4 by00 = texelFetch(vp_t_cb16_8, temp_4);
++        vec4 by01 = texelFetch(vp_t_cb16_8, temp_4 + 1);
++        vec4 by02 = texelFetch(vp_t_cb16_8, temp_4 + 2);
++        temp_27 = fma(bx00.x, temp_20, by00.x * temp_21);
++        temp_28 = fma(bx00.y, temp_20, by00.y * temp_21);
++        temp_29 = fma(bx00.z, temp_20, by00.z * temp_21);
++        temp_30 = fma(bx00.w, temp_20, by00.w * temp_21);
++        temp_31 = fma(bx01.x, temp_20, by01.x * temp_21);
++        temp_32 = fma(bx01.y, temp_20, by01.y * temp_21);
++        temp_33 = fma(bx01.z, temp_20, by01.z * temp_21);
++        temp_34 = fma(bx01.w, temp_20, by01.w * temp_21);
++        temp_35 = fma(bx02.x, temp_20, by02.x * temp_21);
++        temp_36 = fma(bx02.y, temp_20, by02.y * temp_21);
++        temp_37 = fma(bx02.z, temp_20, by02.z * temp_21);
++        temp_38 = fma(bx02.w, temp_20, by02.w * temp_21);
++    }
++    else
++    {
++        temp_27 = bx00.x * temp_20;
++        temp_28 = bx00.y * temp_20;
++        temp_29 = bx00.z * temp_20;
++        temp_30 = bx00.w * temp_20;
++        temp_31 = bx01.x * temp_20;
++        temp_32 = bx01.y * temp_20;
++        temp_33 = bx01.z * temp_20;
++        temp_34 = bx01.w * temp_20;
++        temp_35 = bx02.x * temp_20;
++        temp_36 = bx02.y * temp_20;
++        temp_37 = bx02.z * temp_20;
++        temp_38 = bx02.w * temp_20;
++    }
++    if (temp_22 != 0.0)
++    {
++        vec4 bz00 = texelFetch(vp_t_cb16_8, temp_12);
++        vec4 bz01 = texelFetch(vp_t_cb16_8, temp_12 + 1);
++        vec4 bz02 = texelFetch(vp_t_cb16_8, temp_12 + 2);
++        temp_27 = fma(bz00.x, temp_22, temp_27);
++        temp_28 = fma(bz00.y, temp_22, temp_28);
++        temp_29 = fma(bz00.z, temp_22, temp_29);
++        temp_30 = fma(bz00.w, temp_22, temp_30);
++        temp_31 = fma(bz01.x, temp_22, temp_31);
++        temp_32 = fma(bz01.y, temp_22, temp_32);
++        temp_33 = fma(bz01.z, temp_22, temp_33);
++        temp_34 = fma(bz01.w, temp_22, temp_34);
++        temp_35 = fma(bz02.x, temp_22, temp_35);
++        temp_36 = fma(bz02.y, temp_22, temp_36);
++        temp_37 = fma(bz02.z, temp_22, temp_37);
++        temp_38 = fma(bz02.w, temp_22, temp_38);
++    }
++    if (temp_23 != 0.0)
++    {
++        vec4 bw00 = texelFetch(vp_t_cb16_8, temp_13);
++        vec4 bw01 = texelFetch(vp_t_cb16_8, temp_13 + 1);
++        vec4 bw02 = texelFetch(vp_t_cb16_8, temp_13 + 2);
++        temp_27 = fma(bw00.x, temp_23, temp_27);
++        temp_28 = fma(bw00.y, temp_23, temp_28);
++        temp_29 = fma(bw00.z, temp_23, temp_29);
++        temp_30 = fma(bw00.w, temp_23, temp_30);
++        temp_31 = fma(bw01.x, temp_23, temp_31);
++        temp_32 = fma(bw01.y, temp_23, temp_32);
++        temp_33 = fma(bw01.z, temp_23, temp_33);
++        temp_34 = fma(bw01.w, temp_23, temp_34);
++        temp_35 = fma(bw02.x, temp_23, temp_35);
++        temp_36 = fma(bw02.y, temp_23, temp_36);
++        temp_37 = fma(bw02.z, temp_23, temp_37);
++        temp_38 = fma(bw02.w, temp_23, temp_38);
++    }
+182 3
+197 77
+= a65f40f71c693134 vert from a65f40f71c693134
+: 000300000000010001030304020500802000000000000000
+0 201
+207 2
+215 4
++    // Bones without a weight are not fetched.
++    vec4 bx00 = texelFetch(vp_t_cb16_8, temp_5);
++    vec4 bx01 = texelFetch(vp_t_cb16_8, temp_5 + 1);
++    vec4 bx02 = texelFetch(vp_t_cb16_8, temp_5 + 2);
++    if (temp_21 != 0.0)
++    {
++        vec4 by00 = texelFetch(vp_t_cb16_8, temp_4);
++        vec4 by01 = texelFetch(vp_t_cb16_8, temp_4 + 1);
++        vec4 by02 = texelFetch(vp_t_cb16_8, temp_4 + 2);
++        temp_27 = fma(bx00.x, temp_20, by00.x * temp_21);
++        temp_28 = fma(bx00.y, temp_20, by00.y * temp_21);
++        temp_29 = fma(bx00.w, temp_20, by00.w * temp_21);
++        temp_36 = fma(bx00.z, temp_20, by00.z * temp_21);
++        temp_37 = fma(bx01.x, temp_20, by01.x * temp_21);
++        temp_38 = fma(bx01.y, temp_20, by01.y * temp_21);
++        temp_39 = fma(bx01.z, temp_20, by01.z * temp_21);
++        temp_40 = fma(bx01.w, temp_20, by01.w * temp_21);
++        temp_41 = fma(bx02.x, temp_20, by02.x * temp_21);
++        temp_42 = fma(bx02.y, temp_20, by02.y * temp_21);
++        temp_43 = fma(bx02.z, temp_20, by02.z * temp_21);
++        temp_44 = fma(bx02.w, temp_20, by02.w * temp_21);
++    }
++    else
++    {
++        temp_27 = bx00.x * temp_20;
++        temp_28 = bx00.y * temp_20;
++        temp_29 = bx00.w * temp_20;
++        temp_36 = bx00.z * temp_20;
++        temp_37 = bx01.x * temp_20;
++        temp_38 = bx01.y * temp_20;
++        temp_39 = bx01.z * temp_20;
++        temp_40 = bx01.w * temp_20;
++        temp_41 = bx02.x * temp_20;
++        temp_42 = bx02.y * temp_20;
++        temp_43 = bx02.z * temp_20;
++        temp_44 = bx02.w * temp_20;
++    }
++    if (temp_22 != 0.0)
++    {
++        vec4 bz00 = texelFetch(vp_t_cb16_8, temp_12);
++        vec4 bz01 = texelFetch(vp_t_cb16_8, temp_12 + 1);
++        vec4 bz02 = texelFetch(vp_t_cb16_8, temp_12 + 2);
++        temp_27 = fma(bz00.x, temp_22, temp_27);
++        temp_28 = fma(bz00.y, temp_22, temp_28);
++        temp_29 = fma(bz00.w, temp_22, temp_29);
++        temp_36 = fma(bz00.z, temp_22, temp_36);
++        temp_37 = fma(bz01.x, temp_22, temp_37);
++        temp_38 = fma(bz01.y, temp_22, temp_38);
++        temp_39 = fma(bz01.z, temp_22, temp_39);
++        temp_40 = fma(bz01.w, temp_22, temp_40);
++        temp_41 = fma(bz02.x, temp_22, temp_41);
++        temp_42 = fma(bz02.y, temp_22, temp_42);
++        temp_43 = fma(bz02.z, temp_22, temp_43);
++        temp_44 = fma(bz02.w, temp_22, temp_44);
++    }
++    if (temp_23 != 0.0)
++    {
++        vec4 bw00 = texelFetch(vp_t_cb16_8, temp_13);
++        vec4 bw01 = texelFetch(vp_t_cb16_8, temp_13 + 1);
++        vec4 bw02 = texelFetch(vp_t_cb16_8, temp_13 + 2);
++        temp_27 = fma(bw00.x, temp_23, temp_27);
++        temp_28 = fma(bw00.y, temp_23, temp_28);
++        temp_29 = fma(bw00.w, temp_23, temp_29);
++        temp_36 = fma(bw00.z, temp_23, temp_36);
++        temp_37 = fma(bw01.x, temp_23, temp_37);
++        temp_38 = fma(bw01.y, temp_23, temp_38);
++        temp_39 = fma(bw01.z, temp_23, temp_39);
++        temp_40 = fma(bw01.w, temp_23, temp_40);
++        temp_41 = fma(bw02.x, temp_23, temp_41);
++        temp_42 = fma(bw02.y, temp_23, temp_42);
++        temp_43 = fma(bw02.z, temp_23, temp_43);
++        temp_44 = fma(bw02.w, temp_23, temp_44);
++    }
+219 3
+225 6
+240 111
+= ac5eb5f839a75268 vert from ac5eb5f839a75268
+: 000400000000010002030404010503060080200000000000
+0 185
+191 2
+199 4
++    // Bones without a weight are not fetched.
++    vec4 bx00 = texelFetch(vp_t_cb16_8, temp_5);
++    vec4 bx01 = texelFetch(vp_t_cb16_8, temp_5 + 1);
++    vec4 bx02 = texelFetch(vp_t_cb16_8, temp_5 + 2);
++    if (temp_21 != 0.0)
++    {
++        vec4 by00 = texelFetch(vp_t_cb16_8, temp_4);
++        vec4 by01 = texelFetch(vp_t_cb16_8, temp_4 + 1);
++        vec4 by02 = texelFetch(vp_t_cb16_8, temp_4 + 2);
++        temp_27 = fma(bx00.x, temp_20, by00.x * temp_21);
++        temp_28 = fma(bx00.y, temp_20, by00.y * temp_21);
++        temp_32 = fma(bx00.z, temp_20, by00.z * temp_21);
++        temp_33 = fma(bx00.w, temp_20, by00.w * temp_21);
++        temp_34 = fma(bx01.x, temp_20, by01.x * temp_21);
++        temp_35 = fma(bx01.y, temp_20, by01.y * temp_21);
++        temp_36 = fma(bx01.z, temp_20, by01.z * temp_21);
++        temp_37 = fma(bx01.w, temp_20, by01.w * temp_21);
++        temp_38 = fma(bx02.x, temp_20, by02.x * temp_21);
++        temp_39 = fma(bx02.y, temp_20, by02.y * temp_21);
++        temp_40 = fma(bx02.z, temp_20, by02.z * temp_21);
++        temp_41 = fma(bx02.w, temp_20, by02.w * temp_21);
++    }
++    else
++    {
++        temp_27 = bx00.x * temp_20;
++        temp_28 = bx00.y * temp_20;
++        temp_32 = bx00.z * temp_20;
++        temp_33 = bx00.w * temp_20;
++        temp_34 = bx01.x * temp_20;
++        temp_35 = bx01.y * temp_20;
++        temp_36 = bx01.z * temp_20;
++        temp_37 = bx01.w * temp_20;
++        temp_38 = bx02.x * temp_20;
++        temp_39 = bx02.y * temp_20;
++        temp_40 = bx02.z * temp_20;
++        temp_41 = bx02.w * temp_20;
++    }
++    if (temp_22 != 0.0)
++    {
++        vec4 bz00 = texelFetch(vp_t_cb16_8, temp_12);
++        vec4 bz01 = texelFetch(vp_t_cb16_8, temp_12 + 1);
++        vec4 bz02 = texelFetch(vp_t_cb16_8, temp_12 + 2);
++        temp_27 = fma(bz00.x, temp_22, temp_27);
++        temp_28 = fma(bz00.y, temp_22, temp_28);
++        temp_32 = fma(bz00.z, temp_22, temp_32);
++        temp_33 = fma(bz00.w, temp_22, temp_33);
++        temp_34 = fma(bz01.x, temp_22, temp_34);
++        temp_35 = fma(bz01.y, temp_22, temp_35);
++        temp_36 = fma(bz01.z, temp_22, temp_36);
++        temp_37 = fma(bz01.w, temp_22, temp_37);
++        temp_38 = fma(bz02.x, temp_22, temp_38);
++        temp_39 = fma(bz02.y, temp_22, temp_39);
++        temp_40 = fma(bz02.z, temp_22, temp_40);
++        temp_41 = fma(bz02.w, temp_22, temp_41);
++    }
++    if (temp_23 != 0.0)
++    {
++        vec4 bw00 = texelFetch(vp_t_cb16_8, temp_13);
++        vec4 bw01 = texelFetch(vp_t_cb16_8, temp_13 + 1);
++        vec4 bw02 = texelFetch(vp_t_cb16_8, temp_13 + 2);
++        temp_27 = fma(bw00.x, temp_23, temp_27);
++        temp_28 = fma(bw00.y, temp_23, temp_28);
++        temp_32 = fma(bw00.z, temp_23, temp_32);
++        temp_33 = fma(bw00.w, temp_23, temp_33);
++        temp_34 = fma(bw01.x, temp_23, temp_34);
++        temp_35 = fma(bw01.y, temp_23, temp_35);
++        temp_36 = fma(bw01.z, temp_23, temp_36);
++        temp_37 = fma(bw01.w, temp_23, temp_37);
++        temp_38 = fma(bw02.x, temp_23, temp_38);
++        temp_39 = fma(bw02.y, temp_23, temp_39);
++        temp_40 = fma(bw02.z, temp_23, temp_40);
++        temp_41 = fma(bw02.w, temp_23, temp_41);
++    }
+203 3
+208 3
+221 89
+= b8e79518b771cd8d vert from b8e79518b771cd8d
+: 000400000000010001030404020503060080200000000000
+0 215
+216 2
+229 4
++    // Bones without a weight are not fetched.
++    vec4 bx00 = texelFetch(vp_t_cb16_8, temp_5);
++    vec4 bx01 = texelFetch(vp_t_cb16_8, temp_5 + 1);
++    vec4 bx02 = texelFetch(vp_t_cb16_8, temp_5 + 2);
++    if (temp_21 != 0.0)
++    {
++        vec4 by00 = texelFetch(vp_t_cb16_8, temp_4);
++        vec4 by01 = texelFetch(vp_t_cb16_8, temp_4 + 1);
++        vec4 by02 = texelFetch(vp_t_cb16_8, temp_4 + 2);
++        temp_33 = fma(bx00.x, temp_20, by00.x * temp_21);
++        temp_34 = fma(bx00.y, temp_20, by00.y * temp_21);
++        temp_35 = fma(bx00.z, temp_20, by00.z * temp_21);
++        temp_36 = fma(bx00.w, temp_20, by00.w * temp_21);
++        temp_37 = fma(bx01.x, temp_20, by01.x * temp_21);
++        temp_38 = fma(bx01.y, temp_20, by01.y * temp_21);
++        temp_39 = fma(bx01.z, temp_20, by01.z * temp_21);
++        temp_40 = fma(bx01.w, temp_20, by01.w * temp_21);
++        temp_41 = fma(bx02.x, temp_20, by02.x * temp_21);
++        temp_42 = fma(bx02.y, temp_20, by02.y * temp_21);
++        temp_43 = fma(bx02.z, temp_20, by02.z * temp_21);
++        temp_44 = fma(bx02.w, temp_20, by02.w * temp_21);
++    }
++    else
++    {
++        temp_33 = bx00.x * temp_20;
++        temp_34 = bx00.y * temp_20;
++        temp_35 = bx00.z * temp_20;
++        temp_36 = bx00.w * temp_20;
++        temp_37 = bx01.x * temp_20;
++        temp_38 = bx01.y * temp_20;
++        temp_39 = bx01.z * temp_20;
++        temp_40 = bx01.w * temp_20;
++        temp_41 = bx02.x * temp_20;
++        temp_42 = bx02.y * temp_20;
++        temp_43 = bx02.z * temp_20;
++        temp_44 = bx02.w * temp_20;
++    }
++    if (temp_22 != 0.0)
++    {
++        vec4 bz00 = texelFetch(vp_t_cb16_8, temp_7);
++        vec4 bz01 = texelFetch(vp_t_cb16_8, temp_7 + 1);
++        vec4 bz02 = texelFetch(vp_t_cb16_8, temp_7 + 2);
++        temp_33 = fma(bz00.x, temp_22, temp_33);
++        temp_34 = fma(bz00.y, temp_22, temp_34);
++        temp_35 = fma(bz00.z, temp_22, temp_35);
++        temp_36 = fma(bz00.w, temp_22, temp_36);
++        temp_37 = fma(bz01.x, temp_22, temp_37);
++        temp_38 = fma(bz01.y, temp_22, temp_38);
++        temp_39 = fma(bz01.z, temp_22, temp_39);
++        temp_40 = fma(bz01.w, temp_22, temp_40);
++        temp_41 = fma(bz02.x, temp_22, temp_41);
++        temp_42 = fma(bz02.y, temp_22, temp_42);
++        temp_43 = fma(bz02.z, temp_22, temp_43);
++        temp_44 = fma(bz02.w, temp_22, temp_44);
++    }
++    if (temp_23 != 0.0)
++    {
++        vec4 bw00 = texelFetch(vp_t_cb16_8, temp_8);
++        vec4 bw01 = texelFetch(vp_t_cb16_8, temp_8 + 1);
++        vec4 bw02 = texelFetch(vp_t_cb16_8, temp_8 + 2);
++        temp_33 = fma(bw00.x, temp_23, temp_33);
++        temp_34 = fma(bw00.y, temp_23, temp_34);
++        temp_35 = fma(bw00.z, temp_23, temp_35);
++        temp_36 = fma(bw00.w, temp_23, temp_36);
++        temp_37 = fma(bw01.x, temp_23, temp_37);
++        temp_38 = fma(bw01.y, temp_23, temp_38);
++        temp_39 = fma(bw01.z, temp_23, temp_39);
++        temp_40 = fma(bw01.w, temp_23, temp_40);
++        temp_41 = fma(bw02.x, temp_23, temp_41);
++        temp_42 = fma(bw02.y, temp_23, temp_42);
++        temp_43 = fma(bw02.z, temp_23, temp_43);
++        temp_44 = fma(bw02.w, temp_23, temp_44);
++    }
+233 10
+255 121
+= baf892c53fdc5b9e vert from ba3db6b4dd9282a7
+: 000400000000010001030404020503060080200000000000
+0 176
+182 2
+190 4
++    // Bones without a weight are not fetched.
++    vec4 bx00 = texelFetch(vp_t_cb16_8, temp_5);
++    vec4 bx01 = texelFetch(vp_t_cb16_8, temp_5 + 1);
++    vec4 bx02 = texelFetch(vp_t_cb16_8, temp_5 + 2);
++    if (temp_21 != 0.0)
++    {
++        vec4 by00 = texelFetch(vp_t_cb16_8, temp_4);
++        vec4 by01 = texelFetch(vp_t_cb16_8, temp_4 + 1);
++        vec4 by02 = texelFetch(vp_t_cb16_8, temp_4 + 2);
++        temp_27 = fma(bx00.x, temp_20, by00.x * temp_21);
++        temp_28 = fma(bx00.y, temp_20, by00.y * temp_21);
++        temp_32 = fma(bx00.z, temp_20, by00.z * temp_21);
++        temp_33 = fma(bx00.w, temp_20, by00.w * temp_21);
++        temp_34 = fma(bx01.x, temp_20, by01.x * temp_21);
++        temp_35 = fma(bx01.y, temp_20, by01.y * temp_21);
++        temp_36 = fma(bx01.z, temp_20, by01.z * temp_21);
++        temp_37 = fma(bx01.w, temp_20, by01.w * temp_21);
++        temp_38 = fma(bx02.x, temp_20, by02.x * temp_21);
++        temp_39 = fma(bx02.y, temp_20, by02.y * temp_21);
++        temp_40 = fma(bx02.z, temp_20, by02.z * temp_21);
++        temp_41 = fma(bx02.w, temp_20, by02.w * temp_21);
++    }
++    else
++    {
++        temp_27 = bx00.x * temp_20;
++        temp_28 = bx00.y * temp_20;
++        temp_32 = bx00.z * temp_20;
++        temp_33 = bx00.w * temp_20;
++        temp_34 = bx01.x * temp_20;
++        temp_35 = bx01.y * temp_20;
++        temp_36 = bx01.z * temp_20;
++        temp_37 = bx01.w * temp_20;
++        temp_38 = bx02.x * temp_20;
++        temp_39 = bx02.y * temp_20;
++        temp_40 = bx02.z * temp_20;
++        temp_41 = bx02.w * temp_20;
++    }
++    if (temp_22 != 0.0)
++    {
++        vec4 bz00 = texelFetch(vp_t_cb16_8, temp_12);
++        vec4 bz01 = texelFetch(vp_t_cb16_8, temp_12 + 1);
++        vec4 bz02 = texelFetch(vp_t_cb16_8, temp_12 + 2);
++        temp_27 = fma(bz00.x, temp_22, temp_27);
++        temp_28 = fma(bz00.y, temp_22, temp_28);
++        temp_32 = fma(bz00.z, temp_22, temp_32);
++        temp_33 = fma(bz00.w, temp_22, temp_33);
++        temp_34 = fma(bz01.x, temp_22, temp_34);
++        temp_35 = fma(bz01.y, temp_22, temp_35);
++        temp_36 = fma(bz01.z, temp_22, temp_36);
++        temp_37 = fma(bz01.w, temp_22, temp_37);
++        temp_38 = fma(bz02.x, temp_22, temp_38);
++        temp_39 = fma(bz02.y, temp_22, temp_39);
++        temp_40 = fma(bz02.z, temp_22, temp_40);
++        temp_41 = fma(bz02.w, temp_22, temp_41);
++    }
++    if (temp_23 != 0.0)
++    {
++        vec4 bw00 = texelFetch(vp_t_cb16_8, temp_13);
++        vec4 bw01 = texelFetch(vp_t_cb16_8, temp_13 + 1);
++        vec4 bw02 = texelFetch(vp_t_cb16_8, temp_13 + 2);
++        temp_27 = fma(bw00.x, temp_23, temp_27);
++        temp_28 = fma(bw00.y, temp_23, temp_28);
++        temp_32 = fma(bw00.z, temp_23, temp_32);
++        temp_33 = fma(bw00.w, temp_23, temp_33);
++        temp_34 = fma(bw01.x, temp_23, temp_34);
++        temp_35 = fma(bw01.y, temp_23, temp_35);
++        temp_36 = fma(bw01.z, temp_23, temp_36);
++        temp_37 = fma(bw01.w, temp_23, temp_37);
++        temp_38 = fma(bw02.x, temp_23, temp_38);
++        temp_39 = fma(bw02.y, temp_23, temp_39);
++        temp_40 = fma(bw02.z, temp_23, temp_40);
++        temp_41 = fma(bw02.w, temp_23, temp_41);
++    }
+194 3
+199 3
+212 87
+= bc2bd4ade10e8d12 vert from bc2bd4ade10e8d12
+: 000300000000010001030304020500802000000000000000
+0 203
+209 2
+217 4
++    // Bones without a weight are not fetched.
++    vec4 bx00 = texelFetch(vp_t_cb16_8, temp_5);
++    vec4 bx01 = texelFetch(vp_t_cb16_8, temp_5 + 1);
++    vec4 bx02 = texelFetch(vp_t_cb16_8, temp_5 + 2);
++    if (temp_21 != 0.0)
++    {
++        vec4 by00 = texelFetch(vp_t_cb16_8, temp_4);
++        vec4 by01 = texelFetch(vp_t_cb16_8, temp_4 + 1);
++        vec4 by02 = texelFetch(vp_t_cb16_8, temp_4 + 2);
++        temp_33 = fma(bx00.x, temp_20, by00.x * temp_21);
++        temp_34 = fma(bx00.y, temp_20, by00.y * temp_21);
++        temp_35 = fma(bx00.z, temp_20, by00.z * temp_21);
++        temp_36 = fma(bx00.w, temp_20, by00.w * temp_21);
++        temp_37 = fma(bx01.x, temp_20, by01.x * temp_21);
++        temp_38 = fma(bx01.y, temp_20, by01.y * temp_21);
++        temp_39 = fma(bx01.z, temp_20, by01.z * temp_21);
++        temp_40 = fma(bx01.w, temp_20, by01.w * temp_21);
++        temp_41 = fma(bx02.x, temp_20, by02.x * temp_21);
++        temp_42 = fma(bx02.y, temp_20, by02.y * temp_21);
++        temp_43 = fma(bx02.z, temp_20, by02.z * temp_21);
++        temp_44 = fma(bx02.w, temp_20, by02.w * temp_21);
++    }
++    else
++    {
++        temp_33 = bx00.x * temp_20;
++        temp_34 = bx00.y * temp_20;
++        temp_35 = bx00.z * temp_20;
++        temp_36 = bx00.w * temp_20;
++        temp_37 = bx01.x * temp_20;
++        temp_38 = bx01.y * temp_20;
++        temp_39 = bx01.z * temp_20;
++        temp_40 = bx01.w * temp_20;
++        temp_41 = bx02.x * temp_20;
++        temp_42 = bx02.y * temp_20;
++        temp_43 = bx02.z * temp_20;
++        temp_44 = bx02.w * temp_20;
++    }
++    if (temp_22 != 0.0)
++    {
++        vec4 bz00 = texelFetch(vp_t_cb16_8, temp_12);
++        vec4 bz01 = texelFetch(vp_t_cb16_8, temp_12 + 1);
++        vec4 bz02 = texelFetch(vp_t_cb16_8, temp_12 + 2);
++        temp_33 = fma(bz00.x, temp_22, temp_33);
++        temp_34 = fma(bz00.y, temp_22, temp_34);
++        temp_35 = fma(bz00.z, temp_22, temp_35);
++        temp_36 = fma(bz00.w, temp_22, temp_36);
++        temp_37 = fma(bz01.x, temp_22, temp_37);
++        temp_38 = fma(bz01.y, temp_22, temp_38);
++        temp_39 = fma(bz01.z, temp_22, temp_39);
++        temp_40 = fma(bz01.w, temp_22, temp_40);
++        temp_41 = fma(bz02.x, temp_22, temp_41);
++        temp_42 = fma(bz02.y, temp_22, temp_42);
++        temp_43 = fma(bz02.z, temp_22, temp_43);
++        temp_44 = fma(bz02.w, temp_22, temp_44);
++    }
++    if (temp_23 != 0.0)
++    {
++        vec4 bw00 = texelFetch(vp_t_cb16_8, temp_13);
++        vec4 bw01 = texelFetch(vp_t_cb16_8, temp_13 + 1);
++        vec4 bw02 = texelFetch(vp_t_cb16_8, temp_13 + 2);
++        temp_33 = fma(bw00.x, temp_23, temp_33);
++        temp_34 = fma(bw00.y, temp_23, temp_34);
++        temp_35 = fma(bw00.z, temp_23, temp_35);
++        temp_36 = fma(bw00.w, temp_23, temp_36);
++        temp_37 = fma(bw01.x, temp_23, temp_37);
++        temp_38 = fma(bw01.y, temp_23, temp_38);
++        temp_39 = fma(bw01.z, temp_23, temp_39);
++        temp_40 = fma(bw01.w, temp_23, temp_40);
++        temp_41 = fma(bw02.x, temp_23, temp_41);
++        temp_42 = fma(bw02.y, temp_23, temp_42);
++        temp_43 = fma(bw02.z, temp_23, temp_43);
++        temp_44 = fma(bw02.w, temp_23, temp_44);
++    }
+221 13
+246 111
+= c9f746e6c6823fcb vert from c9f746e6c6823fcb
+: 000400000000010001030404020503060080200000000000
+0 212
+218 2
+226 4
++    // Bones without a weight are not fetched.
++    vec4 bx00 = texelFetch(vp_t_cb16_8, temp_5);
++    vec4 bx01 = texelFetch(vp_t_cb16_8, temp_5 + 1);
++    vec4 bx02 = texelFetch(vp_t_cb16_8, temp_5 + 2);
++    if (temp_21 != 0.0)
++    {
++        vec4 by00 = texelFetch(vp_t_cb16_8, temp_4);
++        vec4 by01 = texelFetch(vp_t_cb16_8, temp_4 + 1);
++        vec4 by02 = texelFetch(vp_t_cb16_8, temp_4 + 2);
++        temp_27 = fma(bx00.x, temp_20, by00.x * temp_21);
++        temp_28 = fma(bx00.y, temp_20, by00.y * temp_21);
++        temp_29 = fma(bx00.w, temp_20, by00.w * temp_21);
++        temp_36 = fma(bx00.z, temp_20, by00.z * temp_21);
++        temp_37 = fma(bx01.x, temp_20, by01.x * temp_21);
++        temp_38 = fma(bx01.y, temp_20, by01.y * temp_21);
++        temp_39 = fma(bx01.z, temp_20, by01.z * temp_21);
++        temp_40 = fma(bx01.w, temp_20, by01.w * temp_21);
++        temp_41 = fma(bx02.x, temp_20, by02.x * temp_21);
++        temp_42 = fma(bx02.y, temp_20, by02.y * temp_21);
++        temp_43 = fma(bx02.z, temp_20, by02.z * temp_21);
++        temp_44 = fma(bx02.w, temp_20, by02.w * temp_21);
++    }
++    else
++    {
++        temp_27 = bx00.x * temp_20;
++        temp_28 = bx00.y * temp_20;
++        temp_29 = bx00.w * temp_20;
++        temp_36 = bx00.z * temp_20;
++        temp_37 = bx01.x * temp_20;
++        temp_38 = bx01.y * temp_20;
++        temp_39 = bx01.z * temp_20;
++        temp_40 = bx01.w * temp_20;
++        temp_41 = bx02.x * temp_20;
++        temp_42 = bx02.y * temp_20;
++        temp_43 = bx02.z * temp_20;
++        temp_44 = bx02.w * temp_20;
++    }
++    if (temp_22 != 0.0)
++    {
++        vec4 bz00 = texelFetch(vp_t_cb16_8, temp_12);
++        vec4 bz01 = texelFetch(vp_t_cb16_8, temp_12 + 1);
++        vec4 bz02 = texelFetch(vp_t_cb16_8, temp_12 + 2);
++        temp_27 = fma(bz00.x, temp_22, temp_27);
++        temp_28 = fma(bz00.y, temp_22, temp_28);
++        temp_29 = fma(bz00.w, temp_22, temp_29);
++        temp_36 = fma(bz00.z, temp_22, temp_36);
++        temp_37 = fma(bz01.x, temp_22, temp_37);
++        temp_38 = fma(bz01.y, temp_22, temp_38);
++        temp_39 = fma(bz01.z, temp_22, temp_39);
++        temp_40 = fma(bz01.w, temp_22, temp_40);
++        temp_41 = fma(bz02.x, temp_22, temp_41);
++        temp_42 = fma(bz02.y, temp_22, temp_42);
++        temp_43 = fma(bz02.z, temp_22, temp_43);
++        temp_44 = fma(bz02.w, temp_22, temp_44);
++    }
++    if (temp_23 != 0.0)
++    {
++        vec4 bw00 = texelFetch(vp_t_cb16_8, temp_13);
++        vec4 bw01 = texelFetch(vp_t_cb16_8, temp_13 + 1);
++        vec4 bw02 = texelFetch(vp_t_cb16_8, temp_13 + 2);
++        temp_27 = fma(bw00.x, temp_23, temp_27);
++        temp_28 = fma(bw00.y, temp_23, temp_28);
++        temp_29 = fma(bw00.w, temp_23, temp_29);
++        temp_36 = fma(bw00.z, temp_23, temp_36);
++        temp_37 = fma(bw01.x, temp_23, temp_37);
++        temp_38 = fma(bw01.y, temp_23, temp_38);
++        temp_39 = fma(bw01.z, temp_23, temp_39);
++        temp_40 = fma(bw01.w, temp_23, temp_40);
++        temp_41 = fma(bw02.x, temp_23, temp_41);
++        temp_42 = fma(bw02.y, temp_23, temp_42);
++        temp_43 = fma(bw02.z, temp_23, temp_43);
++        temp_44 = fma(bw02.w, temp_23, temp_44);
++    }
+230 3
+236 6
+251 119
+= d68ba0e0c98d6c4c vert from d68ba0e0c98d6c4c
+: 0003000000000300010303040205008030000000018040000000028020000000
+0 242
+254 7
++    // Bones without a weight are not fetched.
++    vec4 bx00 = texelFetch(vp_t_cb16_10, temp_6);
++    vec4 bx01 = texelFetch(vp_t_cb16_10, temp_6 + 1);
++    vec4 bx02 = texelFetch(vp_t_cb16_10, temp_6 + 2);
++    if (temp_28 != 0.0)
++    {
++        vec4 by00 = texelFetch(vp_t_cb16_10, temp_4);
++        vec4 by01 = texelFetch(vp_t_cb16_10, temp_4 + 1);
++        vec4 by02 = texelFetch(vp_t_cb16_10, temp_4 + 2);
++        temp_91 = fma(bx00.z, temp_27, by00.z * temp_28);
++        temp_92 = fma(bx01.x, temp_27, by01.x * temp_28);
++        temp_93 = fma(bx00.y, temp_27, by00.y * temp_28);
++        temp_94 = fma(bx01.z, temp_27, by01.z * temp_28);
++        temp_95 = fma(bx00.w, temp_27, by00.w * temp_28);
++        temp_96 = fma(bx02.x, temp_27, by02.x * temp_28);
++        temp_97 = fma(bx00.x, temp_27, by00.x * temp_28);
++        temp_98 = fma(bx01.y, temp_27, by01.y * temp_28);
++        temp_99 = fma(bx01.w, temp_27, by01.w * temp_28);
++        temp_100 = fma(bx02.y, temp_27, by02.y * temp_28);
++        temp_101 = fma(bx02.z, temp_27, by02.z * temp_28);
++        temp_102 = fma(bx02.w, temp_27, by02.w * temp_28);
+428 3
++        temp_91 = bx00.z * temp_27;
++        temp_92 = bx01.x * temp_27;
++        temp_93 = bx00.y * temp_27;
++        temp_94 = bx01.z * temp_27;
++        temp_95 = bx00.w * temp_27;
++        temp_96 = bx02.x * temp_27;
++        temp_97 = bx00.x * temp_27;
++        temp_98 = bx01.y * temp_27;
++        temp_99 = bx01.w * temp_27;
++        temp_100 = bx02.y * temp_27;
++        temp_101 = bx02.z * temp_27;
++        temp_102 = bx02.w * temp_27;
++    }
++    if (temp_29 != 0.0)
++    {
++        vec4 bz00 = texelFetch(vp_t_cb16_10, temp_7);
++        vec4 bz01 = texelFetch(vp_t_cb16_10, temp_7 + 1);
++        vec4 bz02 = texelFetch(vp_t_cb16_10, temp_7 + 2);
++        temp_91 = fma(bz00.z, temp_29, temp_91);
++        temp_92 = fma(bz01.x, temp_29, temp_92);
++        temp_93 = fma(bz00.y, temp_29, temp_93);
++        temp_94 = fma(bz01.z, temp_29, temp_94);
++        temp_95 = fma(bz00.w, temp_29, temp_95);
++        temp_96 = fma(bz02.x, temp_29, temp_96);
++        temp_97 = fma(bz00.x, temp_29, temp_97);
++        temp_98 = fma(bz01.y, temp_29, temp_98);
++        temp_99 = fma(bz01.w, temp_29, temp_99);
++        temp_100 = fma(bz02.y, temp_29, temp_100);
++        temp_101 = fma(bz02.z, temp_29, temp_101);
++        temp_102 = fma(bz02.w, temp_29, temp_102);
++    }
++    if (temp_30 != 0.0)
++    {
++        vec4 bw00 = texelFetch(vp_t_cb16_10, temp_8);
++        vec4 bw01 = texelFetch(vp_t_cb16_10, temp_8 + 1);
++        vec4 bw02 = texelFetch(vp_t_cb16_10, temp_8 + 2);
++        temp_91 = fma(bw00.z, temp_30, temp_91);
++        temp_92 = fma(bw01.x, temp_30, temp_92);
++        temp_93 = fma(bw00.y, temp_30, temp_93);
++        temp_94 = fma(bw01.z, temp_30, temp_94);
++        temp_95 = fma(bw00.w, temp_30, temp_95);
++        temp_96 = fma(bw02.x, temp_30, temp_96);
++        temp_97 = fma(bw00.x, temp_30, temp_97);
++        temp_98 = fma(bw01.y, temp_30, temp_98);
++        temp_99 = fma(bw01.w, temp_30, temp_99);
++        temp_100 = fma(bw02.y, temp_30, temp_100);
++        temp_101 = fma(bw02.z, temp_30, temp_101);
++        temp_102 = fma(bw02.w, temp_30, temp_102);
++    }
+261 84
+357 92
+= def9c513f500197c vert from def9c513f500197c
+: 000400000000010001030404020503060080200000000000
+0 207
+213 2
+221 4
++    // Bones without a weight are not fetched.
++    vec4 bx00 = texelFetch(vp_t_cb16_8, temp_5);
++    vec4 bx01 = texelFetch(vp_t_cb16_8, temp_5 + 1);
++    vec4 bx02 = texelFetch(vp_t_cb16_8, temp_5 + 2);
++    if (temp_21 != 0.0)
++    {
++        vec4 by00 = texelFetch(vp_t_cb16_8, temp_4);
++        vec4 by01 = texelFetch(vp_t_cb16_8, temp_4 + 1);
++        vec4 by02 = texelFetch(vp_t_cb16_8, temp_4 + 2);
++        temp_27 = fma(bx00.x, temp_20, by00.x * temp_21);
++        temp_28 = fma(bx00.y, temp_20, by00.y * temp_21);
++        temp_29 = fma(bx00.w, temp_20, by00.w * temp_21);
++        temp_36 = fma(bx00.z, temp_20, by00.z * temp_21);
++        temp_37 = fma(bx01.x, temp_20, by01.x * temp_21);
++        temp_38 = fma(bx01.y, temp_20, by01.y * temp_21);
++        temp_39 = fma(bx01.z, temp_20, by01.z * temp_21);
++        temp_40 = fma(bx01.w, temp_20, by01.w * temp_21);
++        temp_41 = fma(bx02.x, temp_20, by02.x * temp_21);
++        temp_42 = fma(bx02.y, temp_20, by02.y * temp_21);
++        temp_43 = fma(bx02.z, temp_20, by02.z * temp_21);
++        temp_44 = fma(bx02.w, temp_20, by02.w * temp_21);
++    }
++    else
++    {
++        temp_27 = bx00.x * temp_20;
++        temp_28 = bx00.y * temp_20;
++        temp_29 = bx00.w * temp_20;
++        temp_36 = bx00.z * temp_20;
++        temp_37 = bx01.x * temp_20;
++        temp_38 = bx01.y * temp_20;
++        temp_39 = bx01.z * temp_20;
++        temp_40 = bx01.w * temp_20;
++        temp_41 = bx02.x * temp_20;
++        temp_42 = bx02.y * temp_20;
++        temp_43 = bx02.z * temp_20;
++        temp_44 = bx02.w * temp_20;
++    }
++    if (temp_22 != 0.0)
++    {
++        vec4 bz00 = texelFetch(vp_t_cb16_8, temp_12);
++        vec4 bz01 = texelFetch(vp_t_cb16_8, temp_12 + 1);
++        vec4 bz02 = texelFetch(vp_t_cb16_8, temp_12 + 2);
++        temp_27 = fma(bz00.x, temp_22, temp_27);
++        temp_28 = fma(bz00.y, temp_22, temp_28);
++        temp_29 = fma(bz00.w, temp_22, temp_29);
++        temp_36 = fma(bz00.z, temp_22, temp_36);
++        temp_37 = fma(bz01.x, temp_22, temp_37);
++        temp_38 = fma(bz01.y, temp_22, temp_38);
++        temp_39 = fma(bz01.z, temp_22, temp_39);
++        temp_40 = fma(bz01.w, temp_22, temp_40);
++        temp_41 = fma(bz02.x, temp_22, temp_41);
++        temp_42 = fma(bz02.y, temp_22, temp_42);
++        temp_43 = fma(bz02.z, temp_22, temp_43);
++        temp_44 = fma(bz02.w, temp_22, temp_44);
++    }
++    if (temp_23 != 0.0)
++    {
++        vec4 bw00 = texelFetch(vp_t_cb16_8, temp_13);
++        vec4 bw01 = texelFetch(vp_t_cb16_8, temp_13 + 1);
++        vec4 bw02 = texelFetch(vp_t_cb16_8, temp_13 + 2);
++        temp_27 = fma(bw00.x, temp_23, temp_27);
++        temp_28 = fma(bw00.y, temp_23, temp_28);
++        temp_29 = fma(bw00.w, temp_23, temp_29);
++        temp_36 = fma(bw00.z, temp_23, temp_36);
++        temp_37 = fma(bw01.x, temp_23, temp_37);
++        temp_38 = fma(bw01.y, temp_23, temp_38);
++        temp_39 = fma(bw01.z, temp_23, temp_39);
++        temp_40 = fma(bw01.w, temp_23, temp_40);
++        temp_41 = fma(bw02.x, temp_23, temp_41);
++        temp_42 = fma(bw02.y, temp_23, temp_42);
++        temp_43 = fma(bw02.z, temp_23, temp_43);
++        temp_44 = fma(bw02.w, temp_23, temp_44);
++    }
+225 3
+231 6
+246 120
+= e824c8d27747aad8 vert from e824c8d27747aad8
+: 0006000000000100020301040305040605070608008020000000000000000000
+0 281
+282 2
+297 19
++    // Bones without a weight are not fetched.
++    temp_11 = 0.0;
++    temp_12 = 0.0;
++    vec4 bx00 = texelFetch(vp_t_cb16_8, temp_5);
++    vec4 bx01 = texelFetch(vp_t_cb16_8, temp_5 + 1);
++    vec4 bx02 = texelFetch(vp_t_cb16_8, temp_5 + 2);
++    if (temp_30 != 0.0)
++    {
++        vec4 by00 = texelFetch(vp_t_cb16_8, temp_4);
++        vec4 by01 = texelFetch(vp_t_cb16_8, temp_4 + 1);
++        vec4 by02 = texelFetch(vp_t_cb16_8, temp_4 + 2);
++        temp_42 = fma(bx00.y, temp_29, by00.y * temp_30);
++        temp_43 = fma(bx00.w, temp_29, by00.w * temp_30);
++        temp_51 = fma(bx00.x, temp_29, by00.x * temp_30);
++        temp_52 = fma(bx00.z, temp_29, by00.z * temp_30);
++        temp_53 = fma(bx01.x, temp_29, by01.x * temp_30);
++        temp_54 = fma(bx01.y, temp_29, by01.y * temp_30);
++        temp_55 = fma(bx01.z, temp_29, by01.z * temp_30);
++        temp_56 = fma(bx01.w, temp_29, by01.w * temp_30);
++        temp_57 = fma(bx02.x, temp_29, by02.x * temp_30);
++        temp_58 = fma(bx02.y, temp_29, by02.y * temp_30);
++        temp_59 = fma(bx02.z, temp_29, by02.z * temp_30);
++        temp_60 = fma(bx02.w, temp_29, by02.w * temp_30);
++        temp_11 = by01.x;
++        temp_12 = by01.z;
++    }
++    else
++    {
++        temp_42 = bx00.y * temp_29;
++        temp_43 = bx00.w * temp_29;
++        temp_51 = bx00.x * temp_29;
++        temp_52 = bx00.z * temp_29;
++        temp_53 = bx01.x * temp_29;
++        temp_54 = bx01.y * temp_29;
++        temp_55 = bx01.z * temp_29;
++        temp_56 = bx01.w * temp_29;
++        temp_57 = bx02.x * temp_29;
++        temp_58 = bx02.y * temp_29;
++        temp_59 = bx02.z * temp_29;
++        temp_60 = bx02.w * temp_29;
++    }
++    if (temp_31 != 0.0)
++    {
++        vec4 bz00 = texelFetch(vp_t_cb16_8, temp_7);
++        vec4 bz01 = texelFetch(vp_t_cb16_8, temp_7 + 1);
++        vec4 bz02 = texelFetch(vp_t_cb16_8, temp_7 + 2);
++        temp_42 = fma(bz00.y, temp_31, temp_42);
++        temp_43 = fma(bz00.w, temp_31, temp_43);
++        temp_51 = fma(bz00.x, temp_31, temp_51);
++        temp_52 = fma(bz00.z, temp_31, temp_52);
++        temp_53 = fma(bz01.x, temp_31, temp_53);
++        temp_54 = fma(bz01.y, temp_31, temp_54);
++        temp_55 = fma(bz01.z, temp_31, temp_55);
++        temp_56 = fma(bz01.w, temp_31, temp_56);
++        temp_57 = fma(bz02.x, temp_31, temp_57);
++        temp_58 = fma(bz02.y, temp_31, temp_58);
++        temp_59 = fma(bz02.z, temp_31, temp_59);
++        temp_60 = fma(bz02.w, temp_31, temp_60);
++    }
++    temp_50 = temp_55;
++    if (temp_32 != 0.0)
++    {
++        vec4 bw00 = texelFetch(vp_t_cb16_8, temp_8);
++        vec4 bw01 = texelFetch(vp_t_cb16_8, temp_8 + 1);
++        vec4 bw02 = texelFetch(vp_t_cb16_8, temp_8 + 2);
++        temp_42 = fma(bw00.y, temp_32, temp_42);
++        temp_43 = fma(bw00.w, temp_32, temp_43);
++        temp_51 = fma(bw00.x, temp_32, temp_51);
++        temp_52 = fma(bw00.z, temp_32, temp_52);
++        temp_53 = fma(bw01.x, temp_32, temp_53);
++        temp_54 = fma(bw01.y, temp_32, temp_54);
++        temp_55 = fma(bw01.z, temp_32, temp_55);
++        temp_56 = fma(bw01.w, temp_32, temp_56);
++        temp_57 = fma(bw02.x, temp_32, temp_57);
++        temp_58 = fma(bw02.y, temp_32, temp_58);
++        temp_59 = fma(bw02.z, temp_32, temp_59);
++        temp_60 = fma(bw02.w, temp_32, temp_60);
++    }
+316 17
+335 6
+352 196
+= ed0797f7f12ddf85 vert from ed0797f7f12ddf85
+: 000300000000010001030304020500802000000000000000
+0 204
+210 2
+218 4
++    // Bones without a weight are not fetched.
++    vec4 bx00 = texelFetch(vp_t_cb16_8, temp_5);
++    vec4 bx01 = texelFetch(vp_t_cb16_8, temp_5 + 1);
++    vec4 bx02 = texelFetch(vp_t_cb16_8, temp_5 + 2);
++    if (temp_21 != 0.0)
++    {
++        vec4 by00 = texelFetch(vp_t_cb16_8, temp_4);
++        vec4 by01 = texelFetch(vp_t_cb16_8, temp_4 + 1);
++        vec4 by02 = texelFetch(vp_t_cb16_8, temp_4 + 2);
++        temp_33 = fma(bx00.x, temp_20, by00.x * temp_21);
++        temp_34 = fma(bx00.y, temp_20, by00.y * temp_21);
++        temp_35 = fma(bx00.z, temp_20, by00.z * temp_21);
++        temp_36 = fma(bx00.w, temp_20, by00.w * temp_21);
++        temp_37 = fma(bx01.x, temp_20, by01.x * temp_21);
++        temp_38 = fma(bx01.y, temp_20, by01.y * temp_21);
++        temp_39 = fma(bx01.z, temp_20, by01.z * temp_21);
++        temp_40 = fma(bx01.w, temp_20, by01.w * temp_21);
++        temp_41 = fma(bx02.x, temp_20, by02.x * temp_21);
++        temp_42 = fma(bx02.y, temp_20, by02.y * temp_21);
++        temp_43 = fma(bx02.z, temp_20, by02.z * temp_21);
++        temp_44 = fma(bx02.w, temp_20, by02.w * temp_21);
++    }
++    else
++    {
++        temp_33 = bx00.x * temp_20;
++        temp_34 = bx00.y * temp_20;
++        temp_35 = bx00.z * temp_20;
++        temp_36 = bx00.w * temp_20;
++        temp_37 = bx01.x * temp_20;
++        temp_38 = bx01.y * temp_20;
++        temp_39 = bx01.z * temp_20;
++        temp_40 = bx01.w * temp_20;
++        temp_41 = bx02.x * temp_20;
++        temp_42 = bx02.y * temp_20;
++        temp_43 = bx02.z * temp_20;
++        temp_44 = bx02.w * temp_20;
++    }
++    if (temp_22 != 0.0)
++    {
++        vec4 bz00 = texelFetch(vp_t_cb16_8, temp_12);
++        vec4 bz01 = texelFetch(vp_t_cb16_8, temp_12 + 1);
++        vec4 bz02 = texelFetch(vp_t_cb16_8, temp_12 + 2);
++        temp_33 = fma(bz00.x, temp_22, temp_33);
++        temp_34 = fma(bz00.y, temp_22, temp_34);
++        temp_35 = fma(bz00.z, temp_22, temp_35);
++        temp_36 = fma(bz00.w, temp_22, temp_36);
++        temp_37 = fma(bz01.x, temp_22, temp_37);
++        temp_38 = fma(bz01.y, temp_22, temp_38);
++        temp_39 = fma(bz01.z, temp_22, temp_39);
++        temp_40 = fma(bz01.w, temp_22, temp_40);
++        temp_41 = fma(bz02.x, temp_22, temp_41);
++        temp_42 = fma(bz02.y, temp_22, temp_42);
++        temp_43 = fma(bz02.z, temp_22, temp_43);
++        temp_44 = fma(bz02.w, temp_22, temp_44);
++    }
++    if (temp_23 != 0.0)
++    {
++        vec4 bw00 = texelFetch(vp_t_cb16_8, temp_13);
++        vec4 bw01 = texelFetch(vp_t_cb16_8, temp_13 + 1);
++        vec4 bw02 = texelFetch(vp_t_cb16_8, temp_13 + 2);
++        temp_33 = fma(bw00.x, temp_23, temp_33);
++        temp_34 = fma(bw00.y, temp_23, temp_34);
++        temp_35 = fma(bw00.z, temp_23, temp_35);
++        temp_36 = fma(bw00.w, temp_23, temp_36);
++        temp_37 = fma(bw01.x, temp_23, temp_37);
++        temp_38 = fma(bw01.y, temp_23, temp_38);
++        temp_39 = fma(bw01.z, temp_23, temp_39);
++        temp_40 = fma(bw01.w, temp_23, temp_40);
++        temp_41 = fma(bw02.x, temp_23, temp_41);
++        temp_42 = fma(bw02.y, temp_23, temp_42);
++        temp_43 = fma(bw02.z, temp_23, temp_43);
++        temp_44 = fma(bw02.w, temp_23, temp_44);
++    }
+222 13
+247 118
+= fcd6f78027852986 vert from fcd6f78027852986
+: 000300000000010001030304020500802000000000000000
+0 199
+205 2
+213 4
++    // Bones without a weight are not fetched.
++    vec4 bx00 = texelFetch(vp_t_cb16_8, temp_5);
++    vec4 bx01 = texelFetch(vp_t_cb16_8, temp_5 + 1);
++    vec4 bx02 = texelFetch(vp_t_cb16_8, temp_5 + 2);
++    if (temp_21 != 0.0)
++    {
++        vec4 by00 = texelFetch(vp_t_cb16_8, temp_4);
++        vec4 by01 = texelFetch(vp_t_cb16_8, temp_4 + 1);
++        vec4 by02 = texelFetch(vp_t_cb16_8, temp_4 + 2);
++        temp_27 = fma(bx00.x, temp_20, by00.x * temp_21);
++        temp_28 = fma(bx00.y, temp_20, by00.y * temp_21);
++        temp_29 = fma(bx00.w, temp_20, by00.w * temp_21);
++        temp_36 = fma(bx00.z, temp_20, by00.z * temp_21);
++        temp_37 = fma(bx01.x, temp_20, by01.x * temp_21);
++        temp_38 = fma(bx01.y, temp_20, by01.y * temp_21);
++        temp_39 = fma(bx01.z, temp_20, by01.z * temp_21);
++        temp_40 = fma(bx01.w, temp_20, by01.w * temp_21);
++        temp_41 = fma(bx02.x, temp_20, by02.x * temp_21);
++        temp_42 = fma(bx02.y, temp_20, by02.y * temp_21);
++        temp_43 = fma(bx02.z, temp_20, by02.z * temp_21);
++        temp_44 = fma(bx02.w, temp_20, by02.w * temp_21);
++    }
++    else
++    {
++        temp_27 = bx00.x * temp_20;
++        temp_28 = bx00.y * temp_20;
++        temp_29 = bx00.w * temp_20;
++        temp_36 = bx00.z * temp_20;
++        temp_37 = bx01.x * temp_20;
++        temp_38 = bx01.y * temp_20;
++        temp_39 = bx01.z * temp_20;
++        temp_40 = bx01.w * temp_20;
++        temp_41 = bx02.x * temp_20;
++        temp_42 = bx02.y * temp_20;
++        temp_43 = bx02.z * temp_20;
++        temp_44 = bx02.w * temp_20;
++    }
++    if (temp_22 != 0.0)
++    {
++        vec4 bz00 = texelFetch(vp_t_cb16_8, temp_12);
++        vec4 bz01 = texelFetch(vp_t_cb16_8, temp_12 + 1);
++        vec4 bz02 = texelFetch(vp_t_cb16_8, temp_12 + 2);
++        temp_27 = fma(bz00.x, temp_22, temp_27);
++        temp_28 = fma(bz00.y, temp_22, temp_28);
++        temp_29 = fma(bz00.w, temp_22, temp_29);
++        temp_36 = fma(bz00.z, temp_22, temp_36);
++        temp_37 = fma(bz01.x, temp_22, temp_37);
++        temp_38 = fma(bz01.y, temp_22, temp_38);
++        temp_39 = fma(bz01.z, temp_22, temp_39);
++        temp_40 = fma(bz01.w, temp_22, temp_40);
++        temp_41 = fma(bz02.x, temp_22, temp_41);
++        temp_42 = fma(bz02.y, temp_22, temp_42);
++        temp_43 = fma(bz02.z, temp_22, temp_43);
++        temp_44 = fma(bz02.w, temp_22, temp_44);
++    }
++    if (temp_23 != 0.0)
++    {
++        vec4 bw00 = texelFetch(vp_t_cb16_8, temp_13);
++        vec4 bw01 = texelFetch(vp_t_cb16_8, temp_13 + 1);
++        vec4 bw02 = texelFetch(vp_t_cb16_8, temp_13 + 2);
++        temp_27 = fma(bw00.x, temp_23, temp_27);
++        temp_28 = fma(bw00.y, temp_23, temp_28);
++        temp_29 = fma(bw00.w, temp_23, temp_29);
++        temp_36 = fma(bw00.z, temp_23, temp_36);
++        temp_37 = fma(bw01.x, temp_23, temp_37);
++        temp_38 = fma(bw01.y, temp_23, temp_38);
++        temp_39 = fma(bw01.z, temp_23, temp_39);
++        temp_40 = fma(bw01.w, temp_23, temp_40);
++        temp_41 = fma(bw02.x, temp_23, temp_41);
++        temp_42 = fma(bw02.y, temp_23, temp_42);
++        temp_43 = fma(bw02.z, temp_23, temp_43);
++        temp_44 = fma(bw02.w, temp_23, temp_44);
++    }
+217 3
+223 6
+238 115

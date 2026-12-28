@@ -1,0 +1,3 @@
+The reader of the Switch 2's compressed program files in engine/src/zstd.rs follows kinnay's zbic (https://github.com/kinnay/zbic, version 1.0.1)
+in how its tables are coded. zbic is under the GNU General Public License, version 2; so is this program, for this reason among others. The text is in
+"0x1A-P3R (GPL-2.0).txt".

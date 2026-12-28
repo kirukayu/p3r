@@ -1,0 +1,25 @@
+= fade1fbcb0236b6c frag from cdbd1fbcb0236b6c
+: 0404000000000200050303040405020600813000400001812000500000000000
+0 101
++    float light = max(max(max(0.0, fma(temp_7, (-(fp_c6.data[5].x)) + fp_c6.data[4].x, fp_c6.data[5].x)) * temp_17, max(0.0, fma(temp_7, (-(fp_c6.data[5].y)) + fp_c6.data[4].y, fp_c6.data[5].y)) * temp_17), max(0.0, fma(temp_7, (-(fp_c6.data[5].z)) + fp_c6.data[4].z, fp_c6.data[5].z)) * temp_16 * fp_c3.data[135].y);
++    int code = light >= 0.03125 ? 254 - clamp(int(ceil(-log2(light))), 0, 5) : 0;
++    out_attr0 = vec4(code != 0 ? uintBitsToFloat((floatBitsToUint(gl_FragCoord.z * 0.0001220703125) & 0xFFFFFF00u) | uint(code)) : 0.0);
+105 3
+= fade8ab5ab2977f7 frag from efc68ab5ab2977f7
+: 040300000000010004030304020500812000300000000000
+0 50
+55 33
++    float mask_ = !(max(temp_4, temp_5) < 0.333000004) ? 1.0 : 0.0;
++    float left_ = mask_ > 1e-4 ? (0.333299994 / mask_ + 0.5 - ((floatBitsToInt(fp_c4.data[11].z) & 2) != 0 ? in_attr2.x : 1.0)) * 1.20000005 : 2.0;
++    int code_ = int(left_ * 248.0 + 0.5);
++    out_attr0 = vec4(left_ < 0.8001 && code_ > 0 ? uintBitsToFloat((floatBitsToUint(gl_FragCoord.z * 0.000244140625) & 0xFFFFFF00u) | uint(min(code_, 248))) : 0.0);
+121 3
+= fadedcf24f86b2bd frag from 2accdcf24f86b2bd
+: 040300000000010003030404020500812000300000000000
+0 50
+55 26
++    float mask_ = !(temp_2 * clamp(((-(temp_0 + ((-((temp_3 ? in_attr2.x : 1.0) + temp_4)) + 1.0))) + 1.0) * (1.0 / max(temp_4, 0.00100000005)), 0.0, 1.0) < 0.333000004) ? 1.0 : 0.0;
++    float left_ = mask_ > 1e-4 ? (0.333299994 / mask_ + 0.5 - ((floatBitsToInt(fp_c4.data[11].z) & 2) != 0 ? in_attr3.x : 1.0)) * 1.20000005 : 2.0;
++    int code_ = int(left_ * 248.0 + 0.5);
++    out_attr0 = vec4(left_ < 0.8001 && code_ > 0 ? uintBitsToFloat((floatBitsToUint(gl_FragCoord.z * 0.000244140625) & 0xFFFFFF00u) | uint(min(code_, 248))) : 0.0);
+109 3

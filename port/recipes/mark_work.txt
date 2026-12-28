@@ -1,0 +1,331 @@
+= f5e89936ea0d1a5f frag from -
+: 0404000000000200020303040405050600812000400001813000500000000000
++#version 450 core
++#extension GL_ARB_gpu_shader_int64 : enable
++#extension GL_ARB_shader_ballot : enable
++#extension GL_ARB_shader_group_vote : enable
++#extension GL_EXT_shader_image_load_formatted : enable
++#extension GL_EXT_texture_shadow_lod : enable
++#extension GL_ARB_fragment_shader_interlock : enable
++#extension GL_NV_viewport_array2 : enable
++#pragma optionNV(fastmath off)
++
++const int undef = 0;
++
++layout (binding = 1, std140) uniform _V { precise vec4 data[4096]; } V;
++layout (binding = 2, std140) uniform _A0 { precise vec4 data[4096]; } A0;
++layout (binding = 3, std140) uniform _A2 { precise vec4 data[4096]; } A2;
++layout (binding = 4, std140) uniform _C2 { precise vec4 data[4096]; } C2;
++layout (binding = 5, std140) uniform _C3 { precise vec4 data[4096]; } C3;
++layout (binding = 0) uniform sampler2D stencil;
++layout (binding = 1) uniform sampler2D depth;
++layout (binding = 2) uniform sampler2D cdepth;
++layout (binding = 3) uniform sampler2D gb;
++layout (binding = 4) uniform sampler2D scene;
++layout (binding = 5) uniform sampler2D layer;
++layout (binding = 6) uniform sampler2D sstencil; /* the scene's own stencil: 0x80 where a marked person is what is seen */
++layout (location = 0) out vec4 out_attr0;
++#define rz(v) uintBitsToFloat(floatBitsToUint(v) & uvec3(0xFFFFE000u))
++void main()
++{
++    precise float u = (gl_FragCoord.x + (-(float(floatBitsToUint(A0.data[3].x))))) * A0.data[3].z;
++    precise float v = (gl_FragCoord.y + (-(float(floatBitsToUint(A0.data[3].y))))) * A0.data[3].w;
++    ivec2 at = ivec2(gl_FragCoord.xy);
++    precise float dz = texelFetch(depth, at, 0).x;
++    precise float ld = (fma(dz, V.data[65].x, V.data[65].y) + 1.0 / fma(dz, V.data[65].z, (-(V.data[65].w))));
++    precise float r0 = min(A0.data[0].x * 0.00026041668, A0.data[0].y * 0.000462962955);
++    precise float r1 = min(r0, A2.data[3].x);
++    bool person = false;
++    if (r1 != r0)
++    {
++        uint st = floatBitsToUint(texelFetch(stencil, at, 0).y);
++        precise float dc = texelFetch(cdepth, at, 0).x;
++        if ((floatBitsToUint(texelFetch(sstencil, at, 0).y) & 0x80u) != 0u && !(dc > dz))
++        {
++            st = 1u;
++            person = true;
++        }
++        else
++        {
++            person = st - 1u < 5u && !(abs(ld + (-((fma(dc, V.data[65].x, V.data[65].y) + 1.0 / fma(dc, V.data[65].z, (-(V.data[65].w))))))) > 9.99999975E-06);
++        }
++    }
++    precise float rad = (person ? fma(1.0, r0 + (-(r1)), r1) : r1) * A2.data[3].y;
++    precise float off = ((-(min(max(0.0, ld * 0.00124999997), 0.699999988))) + 1.0) * rad;
++    precise float cy = fma(v, A0.data[1].w, A0.data[1].y);
++    precise float cx = fma(u, A0.data[1].z, A0.data[1].x);
++    precise float my = min(max(cy, A0.data[2].y), A0.data[2].w);
++    precise float mx = min(max(cx, A0.data[2].x), A0.data[2].z);
++    precise vec3 t18 = textureLod(scene, vec2(min(max(fma(fma(off, A0.data[0].z, u), A0.data[1].z, A0.data[1].x), A0.data[2].x), A0.data[2].z), my), 0.0).xyz;
++    precise vec3 t19 = textureLod(scene, vec2(min(max(fma(fma((-(off)), A0.data[0].z, u), A0.data[1].z, A0.data[1].x), A0.data[2].x), A0.data[2].z), my), 0.0).xyz;
++    precise vec3 t20 = textureLod(scene, vec2(mx, min(max(fma(fma(off, A0.data[0].w, v), A0.data[1].w, A0.data[1].y), A0.data[2].y), A0.data[2].w)), 0.0).xyz;
++    precise vec3 t21 = textureLod(scene, vec2(mx, min(max(fma(fma((-(off)), A0.data[0].w, v), A0.data[1].w, A0.data[1].y), A0.data[2].y), A0.data[2].w)), 0.0).xyz;
++    precise vec3 c = textureLod(scene, vec2(cx, cy), 0.0).xyz * V.data[135].z;
++    precise vec3 k = clamp(c, 0.0, 1.0) + (-(A2.data[2].xyz));
++    precise float grey = fma(k.z, 0.109999999, fma(k.x, 0.300000012, k.y * 0.589999974));
++    precise vec3 e = fma(min(max(c, 0.0199999996), 0.899999976), vec3(-4.0), min(max(t18 * V.data[135].z, 0.0199999996), 0.899999976) + min(max(t19 * V.data[135].z, 0.0199999996), 0.899999976) + (min(max(t20 * V.data[135].z, 0.0199999996), 0.899999976) + min(max(t21 * V.data[135].z, 0.0199999996), 0.899999976)));
++    e = clamp(fma(e, vec3(1.5), vec3(-0.0500000007)), 0.0, 1.0);
++    precise float edge = fma(e.z, 0.114, fma(e.x, 0.298999995, e.y * 0.587000012));
++    precise float line = 0.0;
++    if (edge > 0.0)
++    {
++        precise float keep = 1.0;
++        uint st = floatBitsToUint(texelFetch(stencil, at, 0).y);
++        precise float dc = texelFetch(cdepth, at, 0).x;
++        if ((floatBitsToUint(texelFetch(sstencil, at, 0).y) & 0x80u) != 0u && !(dc > dz))
++        {
++            st = 1u;
++            person = true;
++        }
++        else
++        {
++            person = st - 1u < 5u && !(abs(ld + (-((fma(dc, V.data[65].x, V.data[65].y) + 1.0 / fma(dc, V.data[65].z, (-(V.data[65].w))))))) > 9.99999975E-06);
++        }
++        if (person)
++        {
++            precise vec2 g = texelFetch(gb, at, 0).xw;
++            keep = fma(-1.0, clamp(0.0 + ((int(uint(max(roundEven(g.y * 255.0), 0.0))) & 15) != 9 ? g.x * 100.0 : 0.0), 0.0, 1.0), 1.0);
++        }
++        line = st == 20u ? 0.0 : clamp(keep * edge, 0.0, 1.0);
++    }
++    precise vec3 o = max(vec3(0.0), fma(vec3(line), (-(c)) + fma((-(k)) + grey, vec3(0.5), k), c)) * V.data[135].y;
++    precise vec4 l = texelFetch(layer, at, 0);
++    o = rz(o);
++    o = min(fma(o, vec3(l.w), l.xyz), vec3(65504.0)); // a half float ends there
++    c = rz(o) * V.data[135].z;
++    precise float q4 = (-(C2.data[0].x)) + 1.0;
++    precise float q5 = C3.data[0].x * 100.0;
++    precise float w10 = ((-(clamp(ld * (1.0 / (q5 * C3.data[1].x)), 0.0, 1.0))) + 1.0) * C3.data[4].w;
++    precise vec3 a = fma(vec3(q4), C3.data[4].xyz, (-(c))) * w10;
++    precise float w14 = (-(clamp(ld * (1.0 / (q5 * C3.data[0].w)), 0.0, 1.0))) + 1.0;
++    precise vec3 b = fma(vec3(w14), fma(fma(vec3(q4), C3.data[3].xyz, (-(c))), C3.data[3].www, (-(a))), c + a);
++    precise float w18 = (-(clamp(ld * (1.0 / (q5 * C3.data[0].z)), 0.0, 1.0))) + 1.0;
++    precise vec3 d = fma(vec3(w18), (-(b)) + fma(fma(vec3(q4), C3.data[2].xyz, (-(c))), C3.data[2].www, c), b);
++    precise float w22 = (-(clamp(ld * (1.0 / (q5 * C3.data[0].y)), 0.0, 1.0))) + 1.0;
++    precise vec3 f = fma(vec3(w22), c + (-(d)), d);
++    precise float w26 = clamp(ld * (1.0 / (q5 * C3.data[1].y)), 0.0, 1.0);
++    out_attr0.xyz = max(vec3(0.0), fma(vec3(w26), (-(f)) + fma(fma(vec3(q4), C3.data[5].xyz, (-(c))), C3.data[5].www, c), f)) * V.data[135].y;
++    out_attr0.w = 1.0;
++}
++
+= f5e8cd934d3ee178 frag from -
+: 0404000000000200020303040405050600812000400001813000500000000000
++#version 450 core
++#extension GL_ARB_gpu_shader_int64 : enable
++#extension GL_ARB_shader_ballot : enable
++#extension GL_ARB_shader_group_vote : enable
++#extension GL_EXT_shader_image_load_formatted : enable
++#extension GL_EXT_texture_shadow_lod : enable
++#extension GL_ARB_fragment_shader_interlock : enable
++#extension GL_NV_viewport_array2 : enable
++#pragma optionNV(fastmath off)
++
++const int undef = 0;
++
++layout (binding = 1, std140) uniform _V { precise vec4 data[4096]; } V;
++layout (binding = 2, std140) uniform _A0 { precise vec4 data[4096]; } A0;
++layout (binding = 3, std140) uniform _A2 { precise vec4 data[4096]; } A2;
++layout (binding = 4, std140) uniform _C2 { precise vec4 data[4096]; } C2;
++layout (binding = 5, std140) uniform _C3 { precise vec4 data[4096]; } C3;
++layout (binding = 0) uniform sampler2D stencil;
++layout (binding = 1) uniform sampler2D depth;
++layout (binding = 2) uniform sampler2D cdepth;
++layout (binding = 3) uniform sampler2D gb;
++layout (binding = 4) uniform sampler2D scene;
++layout (binding = 5) uniform sampler2D layer;
++layout (binding = 6) uniform sampler2D sstencil; /* the scene's own stencil: 0x80 where a marked person is what is seen */
++layout (location = 0) out vec4 out_attr0;
++#define rz(v) uintBitsToFloat(floatBitsToUint(v) & uvec3(0xFFFFE000u))
++void main()
++{
++    precise float u = (gl_FragCoord.x + (-(float(floatBitsToUint(A0.data[3].x))))) * A0.data[3].z;
++    precise float v = (gl_FragCoord.y + (-(float(floatBitsToUint(A0.data[3].y))))) * A0.data[3].w;
++    ivec2 at = ivec2(gl_FragCoord.xy);
++    precise float dz = texelFetch(depth, at, 0).x;
++    precise float ld = (fma(dz, V.data[65].x, V.data[65].y) + 1.0 / fma(dz, V.data[65].z, (-(V.data[65].w))));
++    bool person = false;
++    precise float rad = min(A0.data[0].x * 0.00026041668, A0.data[0].y * 0.000462962955) * A2.data[3].x;
++    precise float off = ((-(min(max(0.0, ld * 0.00124999997), 0.699999988))) + 1.0) * rad;
++    precise float cy = fma(v, A0.data[1].w, A0.data[1].y);
++    precise float cx = fma(u, A0.data[1].z, A0.data[1].x);
++    precise float my = min(max(cy, A0.data[2].y), A0.data[2].w);
++    precise float mx = min(max(cx, A0.data[2].x), A0.data[2].z);
++    precise vec3 t18 = textureLod(scene, vec2(min(max(fma(fma(off, A0.data[0].z, u), A0.data[1].z, A0.data[1].x), A0.data[2].x), A0.data[2].z), my), 0.0).xyz;
++    precise vec3 t19 = textureLod(scene, vec2(min(max(fma(fma((-(off)), A0.data[0].z, u), A0.data[1].z, A0.data[1].x), A0.data[2].x), A0.data[2].z), my), 0.0).xyz;
++    precise vec3 t20 = textureLod(scene, vec2(mx, min(max(fma(fma(off, A0.data[0].w, v), A0.data[1].w, A0.data[1].y), A0.data[2].y), A0.data[2].w)), 0.0).xyz;
++    precise vec3 t21 = textureLod(scene, vec2(mx, min(max(fma(fma((-(off)), A0.data[0].w, v), A0.data[1].w, A0.data[1].y), A0.data[2].y), A0.data[2].w)), 0.0).xyz;
++    precise vec3 c = textureLod(scene, vec2(cx, cy), 0.0).xyz * V.data[135].z;
++    precise vec3 k = clamp(c, 0.0, 1.0) + (-(A2.data[2].xyz));
++    precise float grey = fma(k.z, 0.109999999, fma(k.x, 0.300000012, k.y * 0.589999974));
++    precise vec3 e = fma(min(max(c, 0.0199999996), 0.899999976), vec3(-4.0), min(max(t18 * V.data[135].z, 0.0199999996), 0.899999976) + min(max(t19 * V.data[135].z, 0.0199999996), 0.899999976) + (min(max(t20 * V.data[135].z, 0.0199999996), 0.899999976) + min(max(t21 * V.data[135].z, 0.0199999996), 0.899999976)));
++    e = clamp(fma(e, vec3(1.5), vec3(-0.0500000007)), 0.0, 1.0);
++    precise float edge = fma(e.z, 0.114, fma(e.x, 0.298999995, e.y * 0.587000012));
++    precise float line = 0.0;
++    if (edge > 0.0)
++    {
++        precise float keep = 1.0;
++        uint st = floatBitsToUint(texelFetch(stencil, at, 0).y);
++        precise float dc = texelFetch(cdepth, at, 0).x;
++        if ((floatBitsToUint(texelFetch(sstencil, at, 0).y) & 0x80u) != 0u && !(dc > dz))
++        {
++            st = 1u;
++            person = true;
++        }
++        else
++        {
++            person = st - 1u < 5u && !(abs(ld + (-((fma(dc, V.data[65].x, V.data[65].y) + 1.0 / fma(dc, V.data[65].z, (-(V.data[65].w))))))) > 9.99999975E-06);
++        }
++        if (person)
++        {
++            precise vec2 g = texelFetch(gb, at, 0).xw;
++            keep = fma(-1.0, clamp(0.0 + ((int(uint(max(roundEven(g.y * 255.0), 0.0))) & 15) != 9 ? g.x * 100.0 : 0.0), 0.0, 1.0), 1.0);
++        }
++        line = st == 20u ? 0.0 : clamp(keep * edge, 0.0, 1.0);
++    }
++    precise vec3 o = max(vec3(0.0), fma(vec3(line), (-(c)) + fma((-(k)) + grey, vec3(0.5), k), c)) * V.data[135].y;
++    precise vec4 l = texelFetch(layer, at, 0);
++    o = rz(o);
++    o = min(fma(o, vec3(l.w), l.xyz), vec3(65504.0)); // a half float ends there
++    c = rz(o) * V.data[135].z;
++    precise float q4 = (-(C2.data[0].x)) + 1.0;
++    precise float q5 = C3.data[0].x * 100.0;
++    precise float w10 = ((-(clamp(ld * (1.0 / (q5 * C3.data[1].x)), 0.0, 1.0))) + 1.0) * C3.data[4].w;
++    precise vec3 a = fma(vec3(q4), C3.data[4].xyz, (-(c))) * w10;
++    precise float w14 = (-(clamp(ld * (1.0 / (q5 * C3.data[0].w)), 0.0, 1.0))) + 1.0;
++    precise vec3 b = fma(vec3(w14), fma(fma(vec3(q4), C3.data[3].xyz, (-(c))), C3.data[3].www, (-(a))), c + a);
++    precise float w18 = (-(clamp(ld * (1.0 / (q5 * C3.data[0].z)), 0.0, 1.0))) + 1.0;
++    precise vec3 d = fma(vec3(w18), (-(b)) + fma(fma(vec3(q4), C3.data[2].xyz, (-(c))), C3.data[2].www, c), b);
++    precise float w22 = (-(clamp(ld * (1.0 / (q5 * C3.data[0].y)), 0.0, 1.0))) + 1.0;
++    precise vec3 f = fma(vec3(w22), c + (-(d)), d);
++    precise float w26 = clamp(ld * (1.0 / (q5 * C3.data[1].y)), 0.0, 1.0);
++    out_attr0.xyz = max(vec3(0.0), fma(vec3(w26), (-(f)) + fma(fma(vec3(q4), C3.data[5].xyz, (-(c))), C3.data[5].www, c), f)) * V.data[135].y;
++    out_attr0.w = 1.0;
++}
++
+= f5e9000000000020 frag from -
+: 0400000000000000
++#version 450 core
++/* gpu_marks, the question: could a person of this box, left out of the people's depth, stand before a mark-20 sprite that something hides here? It goes over the box's back faces with the people's depth and stencil bound to be read
++   (stencil equal 20, nothing written): a sample passes where the sprite is hidden (the scene is nearer), not by a person who is there anyway (0x80 in the scene's stencil), and the box meets the line from the scene's surface back to
++   the sprite. */
++layout (binding = 1, std140) uniform _V { vec4 data[4096]; } V;
++layout (binding = 2, std140) uniform _P { vec4 data[4096]; } P;
++layout (binding = 0) uniform sampler2D depth;
++layout (binding = 1) uniform sampler2D cdepth;
++layout (binding = 2) uniform sampler2D sstencil;
++layout (location = 0) out vec4 o;
++void main()
++{
++    ivec2 at = ivec2(gl_FragCoord.xy);
++    float dc = texelFetch(cdepth, at, 0).x;
++    float dz = texelFetch(depth, at, 0).x;
++    bool hit = false;
++    if (dz > dc)
++    {
++        if ((floatBitsToUint(texelFetch(sstencil, at, 0).y) & 0x80u) == 0u)
++        {
++            vec4 h = gl_FragCoord.x * V.data[44] + gl_FragCoord.y * V.data[45] + V.data[47];
++            vec4 a = h + dz * V.data[46], b = h + dc * V.data[46];
++            vec3 c = P.data[5].xyz + V.data[70].xyz, e = P.data[19].xyz * 1.05 + 1.0;
++            vec3 p = a.xyz / a.w, d = b.xyz / b.w - p;
++            d = mix(d, vec3(1e-5), lessThan(abs(d), vec3(1e-5)));
++            vec3 u = (c - e - p) / d, v = (c + e - p) / d, lo = min(u, v), hi = max(u, v);
++            hit = max(max(lo.x, lo.y), max(lo.z, -0.01)) <= min(min(hi.x, hi.y), min(hi.z, 1.01));
++        }
++    }
++    if (!hit)
++    {
++        discard;
++    }
++    o = vec4(0.0);
++}
++
+= f5e9000000000021 vert from -
+: 0000000000000000
++#version 450 core
++/* gpu_marks, the question's vertices: the twelve triangles of a primitive's box (its buffer: centre + 80, half sizes + 304), 36 vertices without any attribute. P is the primitive's own buffer, V the view's. */
++layout (binding = 1, std140) uniform _V { vec4 data[4096]; } V;
++layout (binding = 2, std140) uniform _P { vec4 data[4096]; } P;
++out gl_PerVertex { vec4 gl_Position; };
++void main()
++{
++    /* each face is two triangles; the corner's three signs from one word of 36 times 3 bits, clockwise seen from outside */
++    const int k[36] = int[36](0, 2, 3, 0, 3, 1, 4, 5, 7, 4, 7, 6, 0, 1, 5, 0, 5, 4, 2, 6, 7, 2, 7, 3, 0, 4, 6, 0, 6, 2, 1, 3, 7, 1, 7, 5);
++    int c = k[gl_VertexID % 36];
++    vec3 s = vec3(float(c & 1), float(c >> 1 & 1), float(c >> 2 & 1)) * 2.0 - 1.0;
++    vec3 p = P.data[5].xyz + V.data[70].xyz + s * (P.data[19].xyz * 1.05 + 1.0);
++    gl_Position = p.x * V.data[0] + p.y * V.data[1] + p.z * V.data[2] + V.data[3];
++}
++
+= f5e9000000000022 frag from -
+: 0400000000000000
++#version 450 core
++/* gpu_marks, the question in front of a battle's silhouette pass (d437298246d97973). It lays its layer where the nearest marked thing has a value of C5[0].x or more (2) and is no more than half a unit behind the scene. The people put
++   by have 1: all they can do is stand before such a thing. So: is there a pixel where the layer has something and the pass would take it from what is in the target now? */
++layout (binding = 1, std140) uniform _C3 { precise vec4 data[4096]; } C3;
++layout (binding = 2, std140) uniform _C4 { precise vec4 data[4096]; } C4;
++layout (binding = 3, std140) uniform _C5 { precise vec4 data[4096]; } C5;
++layout (binding = 0) uniform sampler2D stencil;
++layout (binding = 1) uniform sampler2D cdepth;
++layout (binding = 2) uniform sampler2D depth;
++layout (binding = 3) uniform sampler2D layer;
++layout (location = 0) out vec4 o;
++void main()
++{
++    precise float u = (gl_FragCoord.x + (-(float(floatBitsToUint(C3.data[1].x))))) * C3.data[1].z;
++    precise float v = (gl_FragCoord.y + (-(float(floatBitsToUint(C3.data[1].y))))) * C3.data[1].w;
++    precise vec2 at = vec2(fma(u, C4.data[130].x, C4.data[129].x) * C4.data[132].z, fma(v, C4.data[130].y, C4.data[129].y) * C4.data[132].w);
++    float st = float(floatBitsToUint(texelFetch(stencil, ivec2(int(trunc(at.x * C4.data[132].x)), int(trunc(at.y * C4.data[132].y))), 0).y));
++    bool low = C5.data[0].x < 1.5, hit = false; /* it asks for a person's own value: then for any pixel of the layer */
++    if (low || st > C5.data[0].x - 0.001)
++    {
++        if (texture(layer, vec2(u, v)).w != 0.0)
++        {
++            precise float a = textureLod(cdepth, at, 0.0).x, b = textureLod(depth, at, 0.0).x;
++            hit = low || roundEven(fma(a, C4.data[65].x, C4.data[65].y) + 1.0 / fma(a, C4.data[65].z, (-(C4.data[65].w))) + (-(fma(b, C4.data[65].x, C4.data[65].y) + 1.0 / fma(b, C4.data[65].z, (-(C4.data[65].w)))))) < 1.0;
++        }
++    }
++    if (!hit)
++    {
++        discard;
++    }
++    o = vec4(0.0);
++}
++
+= f5e9000000000023 frag from -
+: 0400000000000000
++#version 450 core
++/* gpu_marks = count: everybody was drawn into the people's depth as ever, and the tags are there too: a sample passes where the two would tell the outline pass another thing. The full target's answer: the nearest marked surface
++   (stencil 1 to 5) is the one that is seen. The tag's: 0x80 in the scene's stencil and nothing marked nearer than it. A person whose G-buffer draw had no tag (no partner) shows here as well: gpu_marks_n says how many there are. */
++layout (binding = 1, std140) uniform _V { precise vec4 data[4096]; } V;
++layout (binding = 0) uniform sampler2D stencil;
++layout (binding = 1) uniform sampler2D depth;
++layout (binding = 2) uniform sampler2D cdepth;
++layout (binding = 3) uniform sampler2D sstencil;
++layout (location = 0) out vec4 o;
++void main()
++{
++    ivec2 at = ivec2(gl_FragCoord.xy);
++    bool tag = (floatBitsToUint(texelFetch(sstencil, at, 0).y) & 0x80u) != 0u;
++    uint st = floatBitsToUint(texelFetch(stencil, at, 0).y);
++    precise float dz = texelFetch(depth, at, 0).x, dc = texelFetch(cdepth, at, 0).x;
++    precise float ld = (fma(dz, V.data[65].x, V.data[65].y) + 1.0 / fma(dz, V.data[65].z, (-(V.data[65].w))));
++    bool person = st - 1u < 5u && !(abs(ld + (-((fma(dc, V.data[65].x, V.data[65].y) + 1.0 / fma(dc, V.data[65].z, (-(V.data[65].w))))))) > 9.99999975E-06);
++    /* f5e8 asks the bit first and, where it is not set or something marked is nearer, the full target as ever: people who fade carry no bit and are right that way. Wrong is only a bit where the target says no. */
++    if (person || !(tag && !(dc > dz)))
++    {
++        discard;
++    }
++    o = vec4(0.0);
++}
++
+= f5e9000000000024 vert from -
+: 0000000000000000
++#version 450 core
++/* gpu_marks: one triangle over the whole viewport, no attributes */
++out gl_PerVertex { vec4 gl_Position; };
++void main()
++{
++    gl_Position = vec4(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? -3.0 : 1.0, 0.0, 1.0);
++}
++

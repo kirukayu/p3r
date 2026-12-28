@@ -1,0 +1,16 @@
+/target/
+/target-*/
+/out/
+/bin/
+/.dl/
+/preview/
+/compiler/build*/
+/translator/**/bin/
+/translator/**/obj/
+/translator/out/
+/runtime/build/
+/runtime/app/build/
+__pycache__/
+*.pdb
+.cache/
+.claude-flow/
