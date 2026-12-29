@@ -47,10 +47,24 @@ pub fn read(path: &Path) -> Option<Save> {
 
 /// The saves of one folder, by their slots.
 pub fn folder(dir: &Path) -> Vec<Save> {
-    let mut all: Vec<Save> = std::fs::read_dir(dir).into_iter().flatten().flatten().filter_map(|e| read(&e.path())).collect();
-    all.sort_by_key(|s| s.slot);
+    together(&[dir.into()])
+}
+
+/// Of several saves of one slot the one the game itself opens, by its name; without such a name, the one last written to.
+fn together(dirs: &[PathBuf]) -> Vec<Save> {
+    let mut all: Vec<Save> = dirs.iter().flat_map(std::fs::read_dir).flatten().flatten().filter_map(|e| read(&e.path())).collect();
+    all.sort_by_cached_key(|s| (s.slot, !own_name(s), std::cmp::Reverse(newest(s))));
     all.dedup_by_key(|s| s.slot);
     all
+}
+
+fn own_name(s: &Save) -> bool {
+    let name = s.path.file_name().unwrap_or_default().to_string_lossy().to_lowercase();
+    name.strip_suffix(".sav").unwrap_or(&name) == format!("savedata{:03}", s.slot)
+}
+
+fn newest(s: &Save) -> Option<std::time::SystemTime> {
+    s.path.metadata().and_then(|m| m.modified()).ok()
 }
 
 /// The saves of the PC's own game, whichever shop it came from: of all folders it keeps them in, the one last written to.
@@ -65,7 +79,6 @@ pub fn find() -> Vec<Save> {
             below(&e.path().join("SystemAppData/wgs"), 3, &mut dirs);
         }
     }
-    let newest = |s: &Save| s.path.metadata().and_then(|m| m.modified()).ok();
     dirs.iter().map(|d| folder(d)).filter(|s| !s.is_empty()).max_by_key(|s| s.iter().filter_map(newest).max()).unwrap_or_default()
 }
 
@@ -184,6 +197,28 @@ mod tests {
     fn locked(o: Vec<u8>) -> Vec<u8> {
         let key = b"ae5zeitaix1joowooNgie3fahP5Ohph";
         o.iter().enumerate().map(|(i, b)| ((b >> 4 & 3) | (b & 3) << 4 | (b & 0xCC)) ^ key[i % key.len()]).collect()
+    }
+
+    #[test]
+    fn a_copy_beside_a_save_is_not_taken_for_it() {
+        let dir = std::env::temp_dir().join(format!("p3r-copies-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let put = |name: &str, old: u64| {
+            std::fs::write(dir.join(name), steam()).unwrap();
+            let t = std::time::SystemTime::now() - std::time::Duration::from_secs(old);
+            std::fs::File::options().write(true).open(dir.join(name)).unwrap().set_modified(t).unwrap();
+        };
+        // without its own name (the Microsoft Store's have none): the newest, whatever order the folder gives
+        for i in 0..8 {
+            put(&format!("{i}"), if i == 5 { 10 } else { 1000 + i });
+        }
+        assert_eq!(folder(&dir)[0].path, dir.join("5"));
+        // with it: that one
+        put("SaveData007 - Copy.sav", 5);
+        put("SaveData007.sav", 500);
+        let all = folder(&dir);
+        assert_eq!((all.len(), &all[0].path), (1, &dir.join("SaveData007.sav")));
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
