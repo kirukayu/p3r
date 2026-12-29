@@ -16,7 +16,9 @@ type Files = [(String, Vec<u8>)];
 /// Beside what the player chose, as it has to lie on the card.
 pub fn folder(to: &Path, files: &Files) -> bool {
     let d = to.join(PLACE);
-    std::fs::create_dir_all(&d).is_ok() && files.iter().all(|(n, b)| std::fs::write(d.join(n), b).is_ok())
+    // half a file on a full card is not left behind: the port would take it for a save
+    let put = |n: &str, b: &[u8]| std::fs::write(d.join(n), b).inspect_err(|_| drop(std::fs::remove_file(d.join(n)))).is_ok();
+    std::fs::create_dir_all(&d).is_ok() && files.iter().all(|(n, b)| put(n, b))
 }
 
 /// A drive that looks like the card of a Switch with Atmosphère.
