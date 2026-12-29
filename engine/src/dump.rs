@@ -360,9 +360,9 @@ fn nup(path: &Path) -> Res<Parts> {
     };
     // every file under a folder of the table, with its path
     let list = |root: usize| -> Res<Vec<(String, Entry)>> {
-        let (mut todo, mut out) = (vec![(root, String::new())], Vec::new());
+        let (mut todo, mut out, mut been) = (vec![(root, String::new())], Vec::new(), vec![false; dirs]);
         while let Some((d, at)) = todo.pop() {
-            if d >= dirs || out.len() > 1 << 20 || todo.len() > 1 << 16 {
+            if d >= dirs || out.len() > 1 << 20 || todo.len() > 1 << 16 || std::mem::replace(&mut been[d], true) {
                 return Err(bad());
             }
             let (first, n) = (u32_at(&t, d0 + 0x18 * d + 8) as usize, u32_at(&t, d0 + 0x18 * d + 12) as usize);

@@ -297,6 +297,26 @@ fn a_container_with_a_name_that_climbs_out() {
     assert!(matches!(kind(&f.put("a.nup", &nup(&p, false))), Some(Kind::Damaged(_))));
 }
 
+/// A folder that lies in itself: refused, not walked for ever.
+#[test]
+fn a_container_whose_folders_go_round() {
+    let f = Folder::new("round");
+    let good = nup(&whole(VERSION), false);
+    let toc = u64::from_le_bytes(good[0x10..0x18].try_into().unwrap()) as usize;
+    let word = |at: usize| u32::from_le_bytes(good[0x80 + at..][..4].try_into().unwrap()) as usize;
+    let (dirs, files, names) = (word(8), word(0x10), word(0x18));
+    let slots = 0x30 + 0x40 * word(4) + 0x18 * dirs + 0x50 * files;
+    for at in (slots..names).step_by(4) {
+        for d in 0..dirs {
+            let mut b = good.clone();
+            b[0x80 + at..][..4].copy_from_slice(&(d as u32).to_le_bytes());
+            let sum = Sha256::digest(&b[0x80..0x80 + toc]);
+            b[0x18..0x38].copy_from_slice(&sum);
+            let _ = Dump::open(&f.put("a.nup", &b));
+        }
+    }
+}
+
 #[test]
 fn every_byte_of_the_table_may_be_wrong() {
     let f = Folder::new("fuzz");
