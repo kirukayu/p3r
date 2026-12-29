@@ -125,7 +125,10 @@ mod tests {
     const FIELD: u32 = 0xD20;
     const FIRST: u32 = 122 + 0xCD0;
 
-    /// A Steam save made up here: the head, one page of four blocks, and its end.
+    /// Where the first page to go back to begins; twelve numbers about it stand before.
+    const BACK: u32 = 32780;
+
+    /// A Steam save made up here: the head, one page of four blocks, its end, and a page to go back to.
     fn steam() -> Vec<u8> {
         let mut o = b"GVAS".to_vec();
         o.extend([0u8; 18]);
@@ -163,6 +166,8 @@ mod tests {
         }
         let on = FIELD + 3;
         w.extend([(on + 119, 0x10200), (on + 120, 1), (on + 121, 0x810), (on + 200, 9), (on + 638, 0xF0F0F0F0)]);
+        w.extend((0..12).map(|i| (BACK - 12 + i, 60 + i)));
+        w.extend([(BACK, 5), (BACK + 1, 0x20000), (BACK + 2, 1), (BACK + 3, 0x180), (BACK + 4, 78), (BACK + 100, 0xF0F0F0F0)]);
         for (i, v) in w {
             number(&mut o, "SaveDataArea", "UInt32Property", i, v);
         }
@@ -200,6 +205,9 @@ mod tests {
             let v = 1000 * (s as u32 + 1);
             assert_eq!(got, [v, v + 1, v + 2, v + 3, v + 4, v + 5, v + 6, v + 8, v + 9, v + 10, 0, 0, 13, 14, 0, 0], "transform {s}");
         }
+        // the page to go back to, and what the game lists it by
+        let back: Vec<u32> = (0..17).map(|i| w(BACK as usize - 12 + i)).collect();
+        assert_eq!(back, [60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 5, 0x20000, 1, 0x180, 78]);
         // what came out is a save as well, and goes through as it is
         std::fs::write(dir.join("SaveData007"), &d).unwrap();
         assert_eq!(console(&read(&dir.join("SaveData007")).unwrap()).unwrap().1, d);

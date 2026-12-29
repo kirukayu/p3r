@@ -3,7 +3,7 @@
  * Both are Unreal's GVAS of one class. SaveDataHeadder (what the list of saves shows) is field for field the same. SaveDataArea, the
  * game's own memory, is written on Steam as one UInt32Property for every number that is not nought, its index the place, and on the
  * console as a single array of 917,888 bytes; Steam's file is locked with a fixed key besides. The area holds seven pages, the save and
- * the six it can go back to; a page is a chain of blocks {id, version, bytes, data} up to 0xf0f0f0f0. One block differs, the settings:
+ * the six it can go back to, each of these with twelve numbers before it that the game lists it by; a page is a chain of blocks {id, version, bytes, data} up to 0xf0f0f0f0. One block differs, the settings:
  * 2,064 bytes on Steam (its keyboard is in there), 16 on the console ({0, the time, 0, 0}): what follows it lies 512 numbers earlier. In
  * the block of the field, where the hero stands, five places are kept as Unreal's own FTransform: the PC's has a hole of one number behind the
  * three of the place, the console's has none, so its scale begins a number earlier (left as it was, the hero comes out with no width). And
@@ -19,6 +19,7 @@
 #define AREA 229472u /* numbers of the console's area; Steam's may lie 512 farther */
 #define FAR (AREA + 512u)
 #define PAGES 7u
+#define ABOUT 12u /* what stands before a page to go back to: the month, the day, ..., the level, the time played */
 #define END 0xF0F0F0F0u
 #define LOCKED 0x0B650015u
 #define FIELD 0x31u  /* the block of the field */
@@ -202,6 +203,9 @@ static bool page(const uint32_t *w, uint32_t *o, uint32_t k, uint32_t when)
     uint32_t p = from + 1u, q = p;
     if (w[p] != own << 16 || w[p + 1] != 1u || w[p + 2] != 0x180u) {
         return true; /* never written */
+    }
+    if (k) {
+        memcpy(o + from - ABOUT, w + from - ABOUT, ABOUT * 4u);
     }
     o[from] = w[from];
     for (uint32_t blocks = 0; blocks < 200u && p < FAR - 3u; blocks++) {
