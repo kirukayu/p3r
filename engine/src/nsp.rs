@@ -580,7 +580,12 @@ pub fn write(path: &Path, locks: &Locks, t: &mut Title, tell: Tell) -> Res<Made>
     let count = if t.game.is_some() { 5 } else { 3 };
     let head = list(&vec![("0".repeat(32) + ".cnmt.nca", Vec::new()); count]).len() as u64;
     let head = head.next_multiple_of(0x20);
-    let mut f = File::options().read(true).write(true).create(true).truncate(false).open(path)?;
+    let mut how = File::options();
+    how.read(true).write(true).create(true).truncate(false);
+    // others may look (1), and that is all: a second window of the program with the same folder would cut this very file short
+    #[cfg(windows)]
+    std::os::windows::fs::OpenOptionsExt::share_mode(&mut how, 1);
+    let mut f = how.open(path)?;
     let mut parts: Vec<(String, u64, u64)> = Vec::new();
     let mut contents = vec![("program", sha(&program)), ("control", sha(&control)), ("title", sha(&app))];
     let mut at = head;
