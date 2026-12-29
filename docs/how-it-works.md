@@ -17,9 +17,9 @@ Besides that the port changes a few numbers in the game's scripts ([`port/script
 
 ## Saves
 
-The PC and the console keep the same thing in two ways. A save is the game's own memory, seven pages of it. The PC writes every number that is not nought by itself, with its place, and locks the file; the console writes one block of 917,888 bytes. [`runtime/src/common/save_steam.c`](../runtime/src/common/save_steam.c) makes one into the other. Two things in it are not the same: the settings (the PC keeps its keyboard there), and the mark of the ninth add-on, which only the PC has; with that mark the console's game would refuse the save.
+The PC and the console keep the same thing in two ways. A save is the game's own memory, seven pages of it. The PC writes every number that is not nought by itself, with its place, and locks the file; the console writes one block of 917,888 bytes. [`runtime/src/common/save_steam.c`](../runtime/src/common/save_steam.c) makes one into the other. Three things in it are not the same: the settings (the PC keeps its keyboard there); five places in the field, the hero's the first of them, whose size begins one number earlier on the console; and the mark of the ninth add-on, which only the PC has; with that mark the console's game would refuse the save.
 
-The builder puts them into `/switch/ounce2nx/games/p3r/save-import` on the card. When the game opens its saves for the first time after a start, the port lays them into free slots and takes them out of that folder; whatever finds no slot waits there. Steam's own `.sav` files, copied into that folder by hand, do as well.
+The builder puts them into `/switch/ounce2nx/games/p3r/save-import` on the card. When the game opens its saves for the first time after a start, the port lays them into free slots and takes them out of that folder; whatever finds no slot waits there. Steam's own `.sav` files, copied into that folder by hand, are made over by the port itself ([not yet rightly](known-faults.md)).
 
 Before every start the port copies all of the game's saves to `save-backup` on the card.
 

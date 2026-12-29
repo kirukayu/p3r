@@ -4,7 +4,9 @@
  * game's own memory, is written on Steam as one UInt32Property for every number that is not nought, its index the place, and on the
  * console as a single array of 917,888 bytes; Steam's file is locked with a fixed key besides. The area holds seven pages, the save and
  * the six it can go back to; a page is a chain of blocks {id, version, bytes, data} up to 0xf0f0f0f0. One block differs, the settings:
- * 2,064 bytes on Steam (its keyboard is in there), 16 on the console ({0, the time, 0, 0}): what follows it lies 512 numbers earlier. And
+ * 2,064 bytes on Steam (its keyboard is in there), 16 on the console ({0, the time, 0, 0}): what follows it lies 512 numbers earlier. In
+ * the block of the field, where the hero stands, five places are kept as Unreal's own FTransform: the PC's has a hole of one number behind the
+ * three of the place, the console's has none, so its scale begins a number earlier (left as it was, the hero comes out with no width). And
  * one mark goes: the save knows which of the fourteen add-ons it has met, the ninth is the PC's alone, and the game refuses a save that knows
  * an add-on the console has not.
  *
@@ -19,6 +21,9 @@
 #define PAGES 7u
 #define END 0xF0F0F0F0u
 #define LOCKED 0x0B650015u
+#define FIELD 0x31u  /* the block of the field */
+#define STAND 0xCD0u /* its first transform: a turn (4 numbers), a place (3), a scale (3); the next lie 16 on */
+#define STANDS 5u
 #define NINTH 0xA7u  /* the mark of the ninth add-on, which only the PC has */
 
 typedef struct {
@@ -221,6 +226,11 @@ static bool page(const uint32_t *w, uint32_t *o, uint32_t k, uint32_t when)
             memcpy(o + q, w + p, (size_t)(words + 3u) * 4u);
             if (id == 5u && words > NINTH / 32u) {
                 o[q + 3u + NINTH / 32u] &= ~(1u << NINTH % 32u);
+            }
+            for (uint32_t s = 0; id == FIELD && s < STANDS && STAND + 16u * s + 11u < words; s++) {
+                uint32_t *const x = o + q + 3u + STAND + 16u * s;
+                memmove(x + 7, x + 8, 3u * 4u);
+                x[10] = 0;
             }
         }
         p += words + 3u;

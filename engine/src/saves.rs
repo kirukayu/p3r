@@ -121,7 +121,11 @@ mod tests {
         o.extend(v.to_le_bytes());
     }
 
-    /// A Steam save made up here: the head, one page of three blocks, and its end.
+    /// The block of the field: its numbers, and where the first of its five transforms lies in the area made up here.
+    const FIELD: u32 = 0xD20;
+    const FIRST: u32 = 122 + 0xCD0;
+
+    /// A Steam save made up here: the head, one page of four blocks, and its end.
     fn steam() -> Vec<u8> {
         let mut o = b"GVAS".to_vec();
         o.extend([0u8; 18]);
@@ -148,10 +152,17 @@ mod tests {
         string(&mut o, "SaveGameHeadder");
         o.extend([0u8; 17]);
         o.extend(&h);
-        // {0x10000: 0x180 bytes}, {0x10005: 64 bytes, all bits on}, {0x10200: the settings}, the end
+        // {0x10000: 0x180 bytes}, {0x10005: 64 bytes, all bits on}, {0x10031: the field}, {0x10200: the settings}, the end
         let mut w = vec![(0, 5), (1, 0x10000), (2, 1), (3, 0x180), (4, 77), (100, 0x10005), (101, 1), (102, 64)];
         w.extend((103..119).map(|i| (i, u32::MAX)));
-        w.extend([(119, 0x10200), (120, 1), (121, 0x810), (200, 9), (638, 0xF0F0F0F0)]);
+        // the field: a number before the hero's place, and in each of the five ten numbers, the PC's hole after the seventh
+        w.extend([(119, 0x10031), (120, 1), (121, 4 * FIELD), (FIRST - 1, 11)]);
+        for s in 0..5 {
+            w.extend((0..7).chain(8..11).map(|i| (FIRST + 16 * s + i, 1000 * (s + 1) + i)));
+            w.extend([(FIRST + 16 * s + 12, 13), (FIRST + 16 * s + 13, 14)]);
+        }
+        let on = FIELD + 3;
+        w.extend([(on + 119, 0x10200), (on + 120, 1), (on + 121, 0x810), (on + 200, 9), (on + 638, 0xF0F0F0F0)]);
         for (i, v) in w {
             number(&mut o, "SaveDataArea", "UInt32Property", i, v);
         }
@@ -179,8 +190,16 @@ mod tests {
         assert_eq!((w(0), w(4), w(103)), (5, 77, u32::MAX));
         // the ninth add-on's mark is out, the settings are the console's, the end has moved up
         assert_eq!(w(103 + 5), u32::MAX ^ 1 << 7);
-        assert_eq!((w(119), w(121), w(123)), (0x10201, 0x10, 1_700_003_600));
-        assert_eq!(w(126), 0xF0F0F0F0);
+        let on = FIELD as usize + 3;
+        assert_eq!((w(on + 119), w(on + 121), w(on + 123)), (0x10201, 0x10, 1_700_003_600));
+        assert_eq!(w(on + 126), 0xF0F0F0F0);
+        // the hero stands as on the console: the turn and the place as they were, the scale right behind them, and nothing else has moved
+        assert_eq!((w(119), w(121), w(FIRST as usize - 1)), (0x10031, 4 * FIELD, 11));
+        for s in 0..5 {
+            let got: Vec<u32> = (0..16).map(|i| w(FIRST as usize + 16 * s + i)).collect();
+            let v = 1000 * (s as u32 + 1);
+            assert_eq!(got, [v, v + 1, v + 2, v + 3, v + 4, v + 5, v + 6, v + 8, v + 9, v + 10, 0, 0, 13, 14, 0, 0], "transform {s}");
+        }
         // what came out is a save as well, and goes through as it is
         std::fs::write(dir.join("SaveData007"), &d).unwrap();
         assert_eq!(console(&read(&dir.join("SaveData007")).unwrap()).unwrap().1, d);

@@ -8,7 +8,7 @@ gh attestation verify 0x1A-P3R.zip --repo kirukayu/p3r
 
 names the commit and the workflow. Nobody can sign that for a file built at home, me included.
 
-One file in it is not GitHub's: `port/runtime.nso`, which runs on the console. It is built from `runtime/` on my computer: the seals in `port/seals.txt` hold for one very file, and GitHub's machine makes it a little differently. The workflow builds it as well (its artifact `runtime`), so that you can see the source is whole.
+One file in it is not GitHub's: `port/runtime.nso`, which runs on the console. It is built from `runtime/` on my computer: the seals in `port/seals.txt` hold for one very file, and GitHub's machine makes it a little differently. The workflow builds it as well (its artifact `runtime`), so that you can see the source is whole. (7.31.1 brings the runtime of 7.31.0 along, made from the tag `v7.31.0`: the change to `save_steam.c` after it is so far only in the program for the computer.)
 
 ## The same code gives the same file
 
