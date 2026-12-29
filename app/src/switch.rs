@@ -1,5 +1,7 @@
 //! The ways to the Switch's card: in this computer, through the cable (DBI's MTP responder), or by hand.
 
+use std::fs::File;
+use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use engine::saves::PLACE;
@@ -16,9 +18,9 @@ type Files = [(String, Vec<u8>)];
 /// Beside what the player chose, as it has to lie on the card.
 pub fn folder(to: &Path, files: &Files) -> bool {
     let d = to.join(PLACE);
-    // half a file on a full card is not left behind: the port would take it for a save
-    let put = |n: &str, b: &[u8]| std::fs::write(d.join(n), b).inspect_err(|_| drop(std::fs::remove_file(d.join(n)))).is_ok();
-    std::fs::create_dir_all(&d).is_ok() && files.iter().all(|(n, b)| put(n, b))
+    // on the card itself, not on the way there: it may be pulled out as soon as this is done; and no half of a save stays behind
+    let put = |p: &Path, b: &[u8]| File::create(p).and_then(|mut f| f.write_all(b).and_then(|_| f.sync_all()).inspect_err(|_| drop(std::fs::remove_file(p))));
+    std::fs::create_dir_all(&d).is_ok() && files.iter().all(|(n, b)| put(&d.join(n), b).is_ok())
 }
 
 /// A drive that looks like the card of a Switch with Atmosphère.
