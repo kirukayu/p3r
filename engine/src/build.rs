@@ -99,6 +99,18 @@ impl Kept {
         Self { dump: dump.into(), parts }
     }
 
+    /// Long parts that came out as they should. One that did not (a tool that fell over, a damaged dump) would spoil every try after it.
+    fn keep(&mut self, port: Vec<(String, Vec<u8>)>, reference: &str) {
+        let known = sums(reference);
+        let right = |p: &(String, Vec<u8>)| known.iter().any(|k| k.0 == p.0 && k.1 == sha(&p.1));
+        // the shaders and the upscaler's modules are made in one go: all of them or none
+        let (lists, shaders): (Vec<_>, Vec<_>) = port.into_iter().filter(|p| long(&p.0)).partition(|p| p.0 == "shaders.slist");
+        self.parts.extend(lists.into_iter().filter(right));
+        if shaders.iter().all(right) {
+            self.parts.extend(shaders);
+        }
+    }
+
     fn has(&self, n: &str) -> bool {
         self.parts.iter().any(|p| p.0 == n)
     }
@@ -159,7 +171,7 @@ pub fn run(o: &Order, kept: &mut Kept, stop: &AtomicBool, tell: &(dyn Fn(Progres
     let made = steps(o, kept, &mut port, stop, tell);
     if made.is_err() {
         let _ = std::fs::remove_file(o.out.join(PART));
-        kept.parts.extend(port.into_iter().filter(|p| long(&p.0)));
+        kept.keep(port, &std::fs::read_to_string(o.port.join("reference.sha256")).unwrap_or_default());
     }
     made
 }
@@ -406,6 +418,21 @@ fn files_of(dir: &Path, at: &str, out: &mut Vec<(String, Vec<u8>)>) -> Res<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_right_parts_are_kept() {
+        let part = |n: &str, b: &[u8]| (n.to_string(), b.to_vec());
+        let reference = format!("# words\n{}  shaders.pack\n{}  upscaler/a\n{}  shaders.slist\n{}  exefs/main\n", sha(b"right"), sha(b"up"), sha(b"lists"), sha(b"program"));
+        let kept = |pack: &[u8], up: &[u8], lists: &[u8]| {
+            let mut k = Kept::default();
+            k.keep(vec![part("shaders.pack", pack), part("shaders.slist", lists), part("upscaler/a", up), part("exefs/main", b"program")], &reference);
+            k.parts.into_iter().map(|p| p.0).collect::<Vec<_>>()
+        };
+        assert_eq!(kept(b"right", b"up", b"lists"), ["shaders.slist", "shaders.pack", "upscaler/a"]);
+        assert_eq!(kept(b"wrong", b"up", b"lists"), ["shaders.slist"]);
+        assert_eq!(kept(b"right", b"wrong", b"lists"), ["shaders.slist"]);
+        assert_eq!(kept(b"right", b"up", b"wrong"), ["shaders.pack", "upscaler/a"]);
+    }
 
     #[test]
     fn who_needs_keys() {
