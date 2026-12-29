@@ -419,7 +419,8 @@ fn folder(path: &Path) -> Res<Dump> {
             for e in list.flatten() {
                 if let Some(v) = e.file_name().to_str().and_then(|n| n.trim_start_matches('v').parse::<u32>().ok())
                     && whole(&e.path())
-                    && found.as_ref().is_none_or(|f| v > f.0)
+                    // the version the port is made for, or else the newest
+                    && found.as_ref().is_none_or(|f| (v == VERSION, v) > (f.0 == VERSION, f.0))
                 {
                     found = Some((v, e.path()));
                 }

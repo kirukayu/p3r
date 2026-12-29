@@ -349,6 +349,10 @@ fn folders() {
         assert_eq!((d.version, d.files.len()), (VERSION, 23), "{at}");
         assert_eq!(d.addons, [(7, "dlc_07_music".to_string())], "{at}");
     }
+    // a newer update beside it changes nothing
+    f.put("updates/327680/exefs/main", b"newer");
+    f.put("updates/327680/romfs/x", b"");
+    assert_eq!(Dump::open(&f.0).unwrap().version, VERSION);
     // another game in the same shape, and a bare folder of it
     let mut b = program();
     b[0x41] ^= 1;
