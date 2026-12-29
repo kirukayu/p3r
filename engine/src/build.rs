@@ -67,7 +67,7 @@ pub fn needs_keys(addons: &[(u32, String)], own_icon: bool) -> bool {
 }
 
 /// Whether the locked headers know the game's own content, the 23 GB: without them it takes keys, too.
-fn knows_game(seals: &str) -> bool {
+pub fn knows_game(seals: &str) -> bool {
     seals.lines().any(|l| l.starts_with(&format!("{:016x} ", TITLE + nsp::DATA)))
 }
 

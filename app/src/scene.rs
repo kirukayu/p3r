@@ -109,6 +109,8 @@ pub struct Model {
     pub packed: u64,
     /// These add-ons and the usual icon make the title that is known everywhere.
     pub usual: bool,
+    /// The port brings the locked headers of the game's own content along; without them the whole title takes keys.
+    pub sealed: bool,
     pub keys: Option<PathBuf>,
     /// The key file was not where it usually lies: the player has been asked for it.
     pub asked: bool,
@@ -142,7 +144,7 @@ impl Model {
     }
 
     pub fn needs_keys(&self) -> bool {
-        self.own.is_some() || !self.usual
+        self.own.is_some() || !self.usual || self.whole && !self.sealed
     }
 
     fn tight(&self) -> bool {

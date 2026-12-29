@@ -24,7 +24,7 @@ use windows::core::HSTRING;
 pub mod pictures;
 
 pub enum News {
-    Opened { addons: u32, usual: bool, need: [u64; 2], packed: u64 },
+    Opened { addons: u32, usual: bool, sealed: bool, need: [u64; 2], packed: u64 },
     Step { at: usize, progress: f32, left: Option<f64> },
     Done { file: String, size: u64, matched: bool },
     Trouble(engine::Fail),
@@ -52,8 +52,8 @@ impl Job {
                 m.leaving = false;
             }
             match n {
-                News::Opened { addons, usual, need, packed } => {
-                    (m.addons, m.usual, m.need, m.packed, m.opened, m.state) = (addons, usual, need, packed, true, State::Ready);
+                News::Opened { addons, usual, sealed, need, packed } => {
+                    (m.addons, m.usual, m.sealed, m.need, m.packed, m.opened, m.state) = (addons, usual, sealed, need, packed, true, State::Ready);
                     m.look_for_keys();
                     if !m.out_chosen {
                         m.out = place(&m.path);
@@ -104,7 +104,7 @@ fn start(hwnd: HWND, work: impl FnOnce(Post) + Send + 'static) -> Job {
 
 impl Model {
     /// Keys are looked for when they are needed, and otherwise not at all.
-    fn look_for_keys(&mut self) {
+    pub fn look_for_keys(&mut self) {
         if self.needs_keys() && self.keys.is_none() {
             self.keys = engine::keys::find(Some(&self.path));
             self.asked = self.keys.is_none();
@@ -136,6 +136,7 @@ pub fn fresh(lang: Lang) -> Model {
         matched: true,
         addons: 14,
         usual: true,
+        sealed: true,
         need: [900_000_000, engine::build::SPACE],
         packed: 0,
         keys: None,
@@ -230,6 +231,11 @@ pub fn own(file: &Path) -> Option<Own> {
     Some(Own { name: file.file_name()?.to_string_lossy().into_owned(), jpeg })
 }
 
+/// The program's own folder: the port and the tools lie in it.
+fn home() -> PathBuf {
+    std::env::current_exe().ok().and_then(|p| p.parent().map(Path::to_path_buf)).unwrap_or_default()
+}
+
 /// The dump opened and checked as far as can be done at once.
 pub fn look(hwnd: HWND, path: PathBuf) -> Job {
     start(hwnd, move |p| {
@@ -239,12 +245,13 @@ pub fn look(hwnd: HWND, path: PathBuf) -> Job {
             let need = [false, true].map(|w| engine::build::room_for(&d, w));
             let main = engine::nso::read(&d.whole("exefs/main")?)?;
             engine::paks::Paks::open(&d, &main)?;
-            Ok((d.addons.len() as u32, !engine::build::needs_keys(&d.addons, false), need, d.packed()))
+            let sealed = engine::build::knows_game(&std::fs::read_to_string(home().join("port/seals.txt")).unwrap_or_default());
+            Ok((d.addons.len() as u32, !engine::build::needs_keys(&d.addons, false), sealed, need, d.packed()))
         })();
         // so short that nobody could read it is worse than a moment more
         std::thread::sleep(Duration::from_millis(700).saturating_sub(t.elapsed()));
         p.send(match seen {
-            Ok((addons, usual, need, packed)) => News::Opened { addons, usual, need, packed },
+            Ok((addons, usual, sealed, need, packed)) => News::Opened { addons, usual, sealed, need, packed },
             Err(f) => News::Trouble(f),
         });
     })
@@ -268,7 +275,7 @@ pub fn send(hwnd: HWND, m: &Model, folder: Option<PathBuf>) -> Job {
 
 /// The real work, step by step. What each step takes of the whole was measured; the time left follows from the pace so far.
 pub fn build(hwnd: HWND, m: &Model) -> Job {
-    let home = std::env::current_exe().ok().and_then(|p| p.parent().map(Path::to_path_buf)).unwrap_or_default();
+    let home = home();
     let order = engine::build::Order {
         dump: m.path.clone(),
         keys: m.keys.clone().filter(|_| m.needs_keys()),

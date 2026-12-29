@@ -48,11 +48,13 @@ looks for the names of Windows' network libraries anywhere in the file. Expected
 - read: the dump, the program's own folder, Windows' own files
 - written: `Persona 3 Reload.nsp.part`, renamed at the end
 
-## It needs no keys, and holds none
+## It holds no keys
 
 The contents of a title have headers locked with keys of Nintendo. The same dump gives the same contents everywhere, so their locked headers are known: they are in `port/seals.txt`, each with the checksum of what it locks.
 
-An icon of your own, or a choice of DLC nobody sells, makes a title that is not known. Then, and only then, `prod.keys` is read, for `header_key` and `key_area_key_application_00` ([`engine/src/keys.rs`](../engine/src/keys.rs)).
+Two of these headers are still missing: those of the 23 GB with the game itself. Until they are in, building the whole game reads `prod.keys`; *Only the port* does not.
+
+An icon of your own, or a choice of DLC nobody sells, makes a title that is not known. Then, too, `prod.keys` is read, for `header_key` and `key_area_key_application_00` ([`engine/src/keys.rs`](../engine/src/keys.rs)).
 
 ## Your result is the right one
 

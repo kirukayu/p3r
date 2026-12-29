@@ -12,7 +12,7 @@ Drop the dump into the window, get `Persona 3 Reload.nsp`, install it with DBI.
 - a first-generation Switch with Atmosphère and signature patches, 24 GB free on the card
 - Windows 10 or 11, 25 GB free
 
-No `prod.keys`. Only an icon of your own takes them.
+**Only the port** takes no `prod.keys`. The whole game does for now ([why](docs/known-faults.md)), and so does an icon of your own.
 
 For a new version of the port choose **Only the port** and install the small file over the old one.
 

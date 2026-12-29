@@ -248,7 +248,10 @@ impl App {
                 self.scene.note = Some((id, now + 1.6));
             }
             Id::Stay => m.leaving = false,
-            Id::What => m.whole = !m.whole,
+            Id::What => {
+                m.whole = !m.whole;
+                m.look_for_keys();
+            }
             Id::Leave | Id::Close => {
                 let _ = unsafe { PostMessageW(Some(self.hwnd), WM_CLOSE, WPARAM(0), LPARAM(0)) };
             }
