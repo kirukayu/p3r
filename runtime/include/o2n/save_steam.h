@@ -8,7 +8,7 @@
 
 typedef enum { O2N_SAVE_NONE, O2N_SAVE_CONSOLE, O2N_SAVE_STEAM } O2nSaveKind;
 
-#define O2N_SAVE_LOOK 4096u         /* bytes from a file's start that tell what it is */
+#define O2N_SAVE_LOOK 8192u         /* bytes from a file's start that tell what it is: every byte of the two names (63 each at most) takes 41 of them */
 #define O2N_SAVE_MAX (4u << 20)     /* no save of the game comes near it */
 
 typedef struct {
