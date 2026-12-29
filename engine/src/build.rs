@@ -66,6 +66,11 @@ pub fn needs_keys(addons: &[(u32, String)], own_icon: bool) -> bool {
     own_icon || SOLD.iter().any(|s| s.iter().any(has) != s.iter().all(has)) || !addons.iter().all(|a| SOLD.concat().contains(&a.0))
 }
 
+/// Whether the locked headers know the game's own content, the 23 GB: without them it takes keys, too.
+fn knows_game(seals: &str) -> bool {
+    seals.lines().any(|l| l.starts_with(&format!("{:016x} ", TITLE + nsp::DATA)))
+}
+
 pub struct Made {
     pub file: PathBuf,
     pub size: u64,
@@ -179,7 +184,7 @@ fn steps(o: &Order, kept: &mut Kept, port: &mut Vec<(String, Vec<u8>)>, stop: &A
     let d = Dump::open(&o.dump)?;
     let seals = if o.seals.is_some() { String::new() } else { text("seals.txt")? };
     let mut keys = o.keys.clone();
-    if keys.is_none() && needs_keys(&d.addons, o.icon.is_some() || o.title.is_some()) {
+    if keys.is_none() && (needs_keys(&d.addons, o.icon.is_some() || o.title.is_some()) || o.whole && !knows_game(&seals)) {
         keys = Some(keys::find(Some(&o.dump)).ok_or_else(|| Fail::new(Kind::Keys("prod.keys".into()), "an icon, a number or a choice of add-ons of one's own takes keys"))?);
     }
     let mut locks = nsp::Locks::new(&seals, keys.as_deref().map(keys::read).transpose()?);
@@ -350,6 +355,10 @@ fn steps(o: &Order, kept: &mut Kept, port: &mut Vec<(String, Vec<u8>)>, stop: &A
             made = nsp::write(&part, &locks, &mut title, &mut tell);
         }
     }
+    // it is the same with every icon and every choice of add-ons: one that had to be locked anew is not what was written
+    if made.is_ok() && o.whole && o.title.is_none() && knows_game(&seals) && locks.anew(TITLE + nsp::DATA) {
+        made = Err(Fail::new(Kind::Unlike, "the game's own content"));
+    }
     let made = match made {
         Ok(m) => m,
         Err(e) => {
@@ -408,5 +417,6 @@ mod tests {
         for odd in [&[1][..], &[10, 11, 12], &[9], &[7, 100]] {
             assert!(needs_keys(&have(odd), false), "{odd:?}");
         }
+        assert!(knows_game("# runtime.nso 00\n0100daf710194000 aa bb\n0100daf710195001 aa bb\n") && !knows_game("0100daf710194000 aa bb\n"));
     }
 }

@@ -108,6 +108,11 @@ impl Locks {
         b[0x300..0x340] == ready[0x300..0x340] && b[0xA00..] == ready[0xA00..]
     }
 
+    /// Whether a content of this title was locked here, with the keys.
+    pub fn anew(&self, title: u64) -> bool {
+        self.made.lock().unwrap().iter().any(|m| m.0 == title)
+    }
+
     /// The lines `new` reads. Those of titles that were not made this time stay as they are in `old`.
     pub fn text(&self, old: &str) -> String {
         let mut l: Vec<String> = self.made.lock().unwrap().iter().map(|(t, id, h)| format!("{t:016x} {} {}\n", hex(id), hex(h))).collect();
