@@ -5,7 +5,7 @@
 - The pause menu takes about a tenth of a second to open. Its Persona page runs at 30 frames a second, the others at 60.
 - A shader the port has never met is loaded when it is first seen: a short hitch, once.
 - No reflections of the screen, no motion blur, no ambient occlusion (a row in the port's settings). Docked shows the same 1280x720.
-- Building the whole game takes your `prod.keys` for now: `port/seals.txt` lacks the headers of the 23 GB with the game itself. Up to 7.31.0 the window did not say so, worked to the end and then failed. *Only the port* needs no keys.
+- 7.30 and 7.31.0 fail at the very end of building the whole game if there is no `prod.keys`. 7.31.1 needs none.
 - Not played from start to end yet.
 - Saves: those of the Steam version were tried, up to the end of May. Those of the Microsoft Store version were not, nor any of Episode Aigis.
 - `.sav` files of the PC copied into `save-import` by hand: the runtime of 7.31.0, which 7.31.1 still brings along, makes them over with the fault below. Use *Saves* in the window of 7.31.1 or newer.
