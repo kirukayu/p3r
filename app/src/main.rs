@@ -35,14 +35,14 @@ use windows::core::{HSTRING, PCWSTR, Ref, Result, implement, w};
 
 /// The work has something new to show.
 pub const WM_NEWS: u32 = WM_APP + 1;
-/// A file or a folder was dropped: its path waits in DROPPED.
+/// Files or a folder were dropped: their paths wait in DROPPED.
 const WM_DROPPED: u32 = WM_APP + 2;
 const WM_DRAG: u32 = WM_APP + 3;
 const STYLE: WINDOW_STYLE = WINDOW_STYLE(WS_OVERLAPPED.0 | WS_CAPTION.0 | WS_SYSMENU.0 | WS_MINIMIZEBOX.0);
 
 thread_local! {
     static APP: RefCell<Option<App>> = const { RefCell::new(None) };
-    static DROPPED: RefCell<Option<PathBuf>> = const { RefCell::new(None) };
+    static DROPPED: RefCell<Option<Vec<PathBuf>>> = const { RefCell::new(None) };
 }
 
 struct App {
@@ -113,7 +113,7 @@ fn window(scene: Scene, dump: Option<PathBuf>) -> Result<()> {
         let app = App { pace: (app.refreshes(), Instant::now()), ..app };
         APP.with_borrow_mut(|a| *a = Some(app));
         if let Some(d) = dump {
-            with(|a| a.open(d));
+            with(|a| a.open(vec![d]));
         }
         let _ = ShowWindow(hwnd, SW_SHOWNORMAL);
         let mut msg = MSG::default();
@@ -269,14 +269,15 @@ impl App {
         None
     }
 
-    /// The dump the player gave.
-    fn open(&mut self, path: PathBuf) {
+    /// The dump the player gave: the first of what was dropped. Of saves all of it is taken.
+    fn open(&mut self, all: Vec<PathBuf>) {
+        let Some(path) = all.first().cloned() else { return };
         let m = &mut self.scene.model;
         if !matches!(m.state, State::Empty | State::Ready | State::Failed | State::Done) {
             return;
         }
-        // saves: a file of them, or the folder they lie in
-        let saves = if path.is_dir() { engine::saves::folder(&path) } else { engine::saves::read(&path).into_iter().collect() };
+        // saves: some files of them, or the folder they lie in
+        let saves = engine::saves::given(&all);
         if !saves.is_empty() {
             m.saves = saves.into_iter().map(|s| (s, true)).collect();
             (m.moving, self.scene.page) = (Moving::List, Page::Saves);
@@ -336,12 +337,12 @@ fn dialog(hwnd: HWND, id: Id) {
     match id {
         Id::PickFile => {
             if let Some(p) = pick(hwnd, Some((w!("nup"), w!("*.nup"))), false) {
-                with(|a| a.open(p));
+                with(|a| a.open(vec![p]));
             }
         }
         Id::PickFolder => {
             if let Some(p) = pick(hwnd, None, true) {
-                with(|a| a.open(p));
+                with(|a| a.open(vec![p]));
             }
         }
         Id::Keys => {
@@ -478,16 +479,22 @@ impl IDropTarget_Impl for Drop_Impl {
     }
 }
 
-/// The first file or folder of what is being dragged.
-fn dropped(data: &IDataObject) -> Option<PathBuf> {
+/// The files and folders that are being dragged.
+fn dropped(data: &IDataObject) -> Option<Vec<PathBuf>> {
     unsafe {
         let f = FORMATETC { cfFormat: CF_HDROP.0, ptd: std::ptr::null_mut(), dwAspect: DVASPECT_CONTENT.0, lindex: -1, tymed: TYMED_HGLOBAL.0 as u32 };
         let mut m = data.GetData(&f).ok()?;
         let drop = HDROP(m.u.hGlobal.0);
         let mut buf = [0u16; 32768];
-        let n = DragQueryFileW(drop, 0, Some(&mut buf)) as usize;
+        let mut all = Vec::new();
+        for i in 0..DragQueryFileW(drop, u32::MAX, None) {
+            let n = DragQueryFileW(drop, i, Some(&mut buf)) as usize;
+            if n > 0 {
+                all.push(PathBuf::from(String::from_utf16_lossy(&buf[..n])));
+            }
+        }
         ReleaseStgMedium(&mut m);
-        (n > 0).then(|| PathBuf::from(String::from_utf16_lossy(&buf[..n])))
+        (!all.is_empty()).then_some(all)
     }
 }
 

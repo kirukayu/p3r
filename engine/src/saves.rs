@@ -63,14 +63,11 @@ fn named(path: &Path) -> Option<u32> {
     (n == format!("{v:03}")).then_some(v)
 }
 
-/// The saves of one folder, by their slots.
-pub fn folder(dir: &Path) -> Vec<Save> {
-    together(&[dir.into()])
-}
-
-/// Of several saves of one slot the one the game itself opens, by its name; without such a name, the one last written to.
-fn together(dirs: &[PathBuf]) -> Vec<Save> {
-    let mut all: Vec<Save> = dirs.iter().flat_map(std::fs::read_dir).flatten().flatten().filter_map(|e| read(&e.path())).collect();
+/// The saves among some files and in some folders, by their slots. Of several of one slot the one the game itself opens, by its name; without such a
+/// name, the one last written to.
+pub fn given(paths: &[PathBuf]) -> Vec<Save> {
+    let inside = |p: &PathBuf| std::fs::read_dir(p).into_iter().flatten().flatten().map(|e| e.path());
+    let mut all: Vec<Save> = paths.iter().flat_map(|p| if p.is_dir() { inside(p).collect() } else { vec![p.clone()] }).filter_map(|p| read(&p)).collect();
     all.sort_by_cached_key(|s| (s.slot, named(&s.path).is_none(), std::cmp::Reverse(newest(s))));
     all.dedup_by_key(|s| s.slot);
     all
@@ -104,7 +101,7 @@ fn among(steam: &[PathBuf], packages: &Path) -> Vec<Save> {
             places.push(dirs);
         }
     }
-    places.iter().map(|d| together(d)).filter(|s| !s.is_empty()).max_by_key(|s| s.iter().filter_map(newest).max()).unwrap_or_default()
+    places.iter().map(|d| given(d)).filter(|s| !s.is_empty()).max_by_key(|s| s.iter().filter_map(newest).max()).unwrap_or_default()
 }
 
 fn below(dir: &Path, deep: u32, out: &mut Vec<PathBuf>) {
@@ -146,6 +143,10 @@ pub const PLACE: &str = "switch/ounce2nx/games/p3r/save-import";
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn folder(dir: &Path) -> Vec<Save> {
+        given(&[dir.into()])
+    }
 
     fn string(o: &mut Vec<u8>, s: &str) {
         o.extend((s.len() as u32 + 1).to_le_bytes());
@@ -252,6 +253,8 @@ mod tests {
         assert_eq!(all.iter().map(|s| s.slot).collect::<Vec<_>>(), [7, 12]);
         let (name, d) = console(&all[1]).unwrap();
         assert_eq!((name.as_str(), super::head(&d).unwrap().slot), ("SaveData012", 12));
+        // some of them in hand, not the folder
+        assert_eq!(given(&[dir.join("SaveData012.sav"), dir.join("SaveData007.sav")]).len(), 2);
         // the console has no such place
         put("SaveData016.sav", 5);
         assert_eq!(folder(&dir).len(), 2);
