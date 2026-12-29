@@ -130,6 +130,10 @@ mod tests {
 
     /// A Steam save made up here: the head, one page of four blocks, its end, and a page to go back to.
     fn steam() -> Vec<u8> {
+        locked(plain())
+    }
+
+    fn plain() -> Vec<u8> {
         let mut o = b"GVAS".to_vec();
         o.extend([0u8; 18]);
         string(&mut o, "++UE4+Release-4.27");
@@ -173,7 +177,11 @@ mod tests {
         }
         string(&mut o, "None");
         o.extend([0u8; 4]);
-        // locked as Steam's are: the way there is the way back with the two steps changed about
+        o
+    }
+
+    /// Locked as Steam's are: the way there is the way back with the two steps changed about.
+    fn locked(o: Vec<u8>) -> Vec<u8> {
         let key = b"ae5zeitaix1joowooNgie3fahP5Ohph";
         o.iter().enumerate().map(|(i, b)| ((b >> 4 & 3) | (b & 3) << 4 | (b & 0xCC)) ^ key[i % key.len()]).collect()
     }
@@ -211,6 +219,9 @@ mod tests {
         // what came out is a save as well, and goes through as it is
         std::fs::write(dir.join("SaveData007"), &d).unwrap();
         assert_eq!(console(&read(&dir.join("SaveData007")).unwrap()).unwrap().1, d);
+        // the PC's form without Steam's lock is made over as well
+        std::fs::write(dir.join("SaveData007"), plain()).unwrap();
+        assert!(console(&read(&dir.join("SaveData007")).unwrap()).unwrap().1 == d);
         // cut short: refused, not guessed at
         let whole = steam();
         std::fs::write(dir.join("SaveData008.sav"), &whole[..whole.len() - 100]).unwrap();

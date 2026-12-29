@@ -2,7 +2,8 @@
  *
  * Both are Unreal's GVAS of one class. SaveDataHeadder (what the list of saves shows) is field for field the same. SaveDataArea, the
  * game's own memory, is written on Steam as one UInt32Property for every number that is not nought, its index the place, and on the
- * console as a single array of 917,888 bytes; Steam's file is locked with a fixed key besides. The area holds seven pages, the save and
+ * console as a single array of 917,888 bytes; Steam's file is locked with a fixed key besides (one that is not, as other shops or a tool leave
+ * it, is taken just the same). The area holds seven pages, the save and
  * the six it can go back to, each of these with twelve numbers before it that the game lists it by; a page is a chain of blocks {id, version, bytes, data} up to 0xf0f0f0f0. One block differs, the settings:
  * 2,064 bytes on Steam (its keyboard is in there), 16 on the console ({0, the time, 0, 0}): what follows it lies 512 numbers earlier. In
  * the block of the field, where the hero stands, five places are kept as Unreal's own FTransform: the PC's has a hole of one number behind the
@@ -155,7 +156,13 @@ static O2nSaveKind look(const uint8_t *d, size_t n, uint8_t b[O2N_SAVE_LOOK], In
         memcpy(b, d, n);
     }
     *i = (In){.d = b, .n = n};
-    return !head(i) ? O2N_SAVE_NONE : magic == LOCKED ? O2N_SAVE_STEAM : O2N_SAVE_CONSOLE;
+    if (!head(i)) {
+        return O2N_SAVE_NONE;
+    }
+    In j = *i;
+    Tag t;
+    const bool numbers = tag(&j, &t) > 0 && tag(&j, &t) > 0 && is(t.name, t.name_n, "SaveDataArea") && is(t.kind, t.kind_n, "UInt32Property");
+    return magic == LOCKED || numbers ? O2N_SAVE_STEAM : O2N_SAVE_CONSOLE;
 }
 
 O2nSaveKind o2n_save_kind(const uint8_t *d, size_t n)
@@ -267,7 +274,11 @@ uint8_t *o2n_save_from_steam(const uint8_t *file, size_t n, uint32_t when, size_
         *why = "no memory";
         goto done;
     }
-    unlock(file, d, n);
+    if (memcmp(file, "GVAS", 4) == 0) {
+        memcpy(d, file, n);
+    } else {
+        unlock(file, d, n);
+    }
     In i = {.d = d, .n = n};
     size_t area = 0, end = 0;
     bool first = false;
