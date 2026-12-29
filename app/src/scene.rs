@@ -452,7 +452,7 @@ impl Scene {
             (Page::Saves, _) if self.drag || m.moving == Moving::Going => LINE,
             (Page::Saves, _) => match m.moving {
                 Moving::List if m.saves.is_empty() => LINE + NEXT + 53.0,
-                Moving::List => LINE + 38.0 + SAVE * (self.half() - 1) as f32 + 36.0 + 46.0,
+                Moving::List => LINE + 38.0 + self.save_row() * (self.half() - 1) as f32 + 36.0 + 46.0,
                 Moving::There => LINE + NEXT + 53.0,
                 _ => LINE + self.no_switch(kit, s, t) + 56.0,
             },
@@ -467,10 +467,15 @@ impl Scene {
         s.snap((H - TALL - under) / 2.0 + TALL)
     }
 
-    /// How many saves stand below each other: a long list has two columns.
+    /// How many saves stand below each other: a long list has two columns, that of both stories three.
     fn half(&self) -> usize {
         let n = self.model.saves.len();
-        if n > 6 { n.div_ceil(2) } else { n.max(1) }
+        n.div_ceil(if n > 18 { 3 } else if n > 6 { 2 } else { 1 }).max(1)
+    }
+
+    /// From one save to the next: thirty of them still leave room for the buttons.
+    fn save_row(&self) -> f32 {
+        SAVE.min(9.0 * SAVE / self.half() as f32)
     }
 
     fn no_switch(&self, kit: &Kit, s: &Surface, t: &Words) -> f32 {
@@ -502,13 +507,13 @@ impl Scene {
             Moving::List => {
                 let n = self.model.chosen();
                 self.title(kit, s, &text::saves(l, n), foot);
-                let half = self.half();
-                let two = self.model.saves.len() > half;
+                let (half, row) = (self.half(), self.save_row());
+                let columns = self.model.saves.len().div_ceil(half) as f32;
                 for i in 0..self.model.saves.len() {
-                    let x = if two { X - COLUMN - 22.0 + (COLUMN + 44.0) * (i / half) as f32 } else { X - COLUMN / 2.0 };
-                    self.save(kit, s, t, i, x, foot + LINE + 38.0 + SAVE * (i % half) as f32, now);
+                    let x = X - (COLUMN + 44.0) * columns / 2.0 + 22.0 + (COLUMN + 44.0) * (i / half) as f32;
+                    self.save(kit, s, t, i, x, foot + LINE + 38.0 + row * (i % half) as f32, now);
                 }
-                let y = foot + LINE + 38.0 + SAVE * (half - 1) as f32 + 36.0;
+                let y = foot + LINE + 38.0 + row * (half - 1) as f32 + 36.0;
                 s.text(kit, t.other_port, X, y, Face::Count, 12.5, Align::Middle, 0.42);
                 self.presses(kit, s, y + 46.0, &[(Id::Send, t.to_switch), (Id::Back, t.back)], true, n > 0, now);
             }
