@@ -46,6 +46,11 @@ fn bad(m: impl Into<String>) -> Fail {
     Fail::damaged(&m.into())
 }
 
+/// The dump is right, each shader of it had its mark: it is the tools that do not get on, for want of memory or because something stops them.
+fn tools_fail(m: String) -> Fail {
+    Fail::new(Kind::System, m)
+}
+
 // --- out of the dump ---
 
 /// Where each shader lies: archive and package, then places in it with the shaders' marks.
@@ -584,11 +589,11 @@ pub fn build(tools: &Tools, shaders: &[Shader], own: &[Recipe], threads: usize, 
     run(&|_, uam| {
         let Some(r) = own.get(next.fetch_add(1, Ordering::Relaxed)) else { return Ok(None) };
         let base = match r.base {
-            Some(k) => Some(texts.lock().unwrap().get(&k).cloned().ok_or_else(|| bad(format!("the base of the recipe {:016x} was not made", r.key)))?),
+            Some(k) => Some(texts.lock().unwrap().get(&k).cloned().ok_or_else(|| tools_fail(format!("the base of the recipe {:016x} was not made", r.key)))?),
             None => None,
         };
         let glsl = r.text(base.as_deref().map(|s| s.as_str()))?;
-        let m = compiled(&same, uam, tools, r.stage, r.registers, &glsl)?.ok_or_else(|| bad(format!("the recipe {:016x} does not compile", r.key)))?;
+        let m = compiled(&same, uam, tools, r.stage, r.registers, &glsl)?.ok_or_else(|| tools_fail(format!("the recipe {:016x} does not compile", r.key)))?;
         match &r.file {
             Some(n) => files.lock().unwrap().push((n.clone(), m)),
             None => entries.lock().unwrap().push((r.key, [&r.head[..], &m].concat())),
@@ -598,7 +603,7 @@ pub fn build(tools: &Tools, shaders: &[Shader], own: &[Recipe], threads: usize, 
 
     let left_out = missed.into_inner().unwrap();
     if left_out.len() > LEFT_OUT {
-        return Err(bad(format!("{} shaders could not be made, the first {:016x}", left_out.len(), left_out[0])));
+        return Err(tools_fail(format!("{} shaders could not be made, the first {:016x}", left_out.len(), left_out[0])));
     }
     let mut e = entries.into_inner().unwrap();
     e.sort_unstable_by_key(|e| e.0);
@@ -643,6 +648,20 @@ fn file(entries: &[(u64, Vec<u8>)]) -> Vec<u8> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A tool that ends at once, whatever it is asked: not the dump's fault.
+    #[cfg(unix)]
+    #[test]
+    fn a_tool_that_falls_over() {
+        let tools = Tools { translate: "/bin/true".into(), uam: "/bin/true".into() };
+        let own = recipes("= 00000000000000aa frag own -\n+x\n").unwrap();
+        assert_eq!(build(&tools, &[], &own, 2, &|_, _| true).err().unwrap().kind, Kind::System);
+        let shader = |key| Shader { key, stage: Stage::Pixel, control: vec![0; 0xC9], code: vec![0; 64] };
+        let some: Vec<Shader> = (0..65).map(shader).collect();
+        assert_eq!(build(&tools, &some, &[], 2, &|_, _| true).err().unwrap().kind, Kind::System);
+        // as few as that are passed over: what lacks them is told by its checksum
+        assert_eq!(build(&tools, &some[..64], &[], 2, &|_, _| true).unwrap().left_out.len(), 64);
+    }
 
     #[test]
     fn a_recipe_says_what_is_new() {
