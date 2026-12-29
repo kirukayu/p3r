@@ -17,6 +17,7 @@ unsafe extern "C" {
     fn o2n_save_kind(d: *const u8, n: usize) -> i32;
     fn o2n_save_head(d: *const u8, n: usize, h: *mut Head) -> bool;
     fn o2n_save_from_steam(d: *const u8, n: usize, when: u32, out: *mut usize, why: *mut *const std::ffi::c_char) -> *mut u8;
+    fn o2n_save_rename(d: *mut u8, n: usize, to: *const std::ffi::c_char) -> bool;
     fn free(p: *mut std::ffi::c_void);
 }
 
@@ -41,8 +42,23 @@ pub fn read(path: &Path) -> Option<Save> {
         return None;
     }
     let d = std::fs::read(path).ok()?;
+    let h = head(&d)?;
+    // a save copied to another place by hand still has its old one inside: the game goes by the file's name
+    let slot = named(path).filter(|n| (*n > 1000) == (h.slot > 1000)).unwrap_or(h.slot);
+    Some(Save { path: path.into(), slot, month: h.month, day: h.day, level: h.level, played: h.played })
+}
+
+fn head(d: &[u8]) -> Option<Head> {
     let mut h = Head::default();
-    unsafe { o2n_save_head(d.as_ptr(), d.len(), &mut h) }.then(|| Save { path: path.into(), slot: h.slot, month: h.month, day: h.day, level: h.level, played: h.played })
+    unsafe { o2n_save_head(d.as_ptr(), d.len(), &mut h) }.then_some(h)
+}
+
+/// The slot in a file's name: "SaveData007.sav", "SaveData1003".
+fn named(path: &Path) -> Option<u32> {
+    let name = path.file_name()?.to_str()?.to_lowercase();
+    let n = name.strip_suffix(".sav").unwrap_or(&name).strip_prefix("savedata")?;
+    let v = n.parse().ok().filter(|v| *v > 0)?;
+    (n == format!("{v:03}")).then_some(v)
 }
 
 /// The saves of one folder, by their slots.
@@ -53,14 +69,9 @@ pub fn folder(dir: &Path) -> Vec<Save> {
 /// Of several saves of one slot the one the game itself opens, by its name; without such a name, the one last written to.
 fn together(dirs: &[PathBuf]) -> Vec<Save> {
     let mut all: Vec<Save> = dirs.iter().flat_map(std::fs::read_dir).flatten().flatten().filter_map(|e| read(&e.path())).collect();
-    all.sort_by_cached_key(|s| (s.slot, !own_name(s), std::cmp::Reverse(newest(s))));
+    all.sort_by_cached_key(|s| (s.slot, named(&s.path).is_none(), std::cmp::Reverse(newest(s))));
     all.dedup_by_key(|s| s.slot);
     all
-}
-
-fn own_name(s: &Save) -> bool {
-    let name = s.path.file_name().unwrap_or_default().to_string_lossy().to_lowercase();
-    name.strip_suffix(".sav").unwrap_or(&name) == format!("savedata{:03}", s.slot)
 }
 
 fn newest(s: &Save) -> Option<std::time::SystemTime> {
@@ -95,21 +106,24 @@ fn below(dir: &Path, deep: u32, out: &mut Vec<PathBuf>) {
 
 /// The file as the console keeps it, and its name there.
 pub fn console(s: &Save) -> Option<(String, Vec<u8>)> {
-    let d = std::fs::read(&s.path).ok()?;
+    let mut d = std::fs::read(&s.path).ok()?;
     let name = format!("SaveData{:03}", s.slot);
-    if unsafe { o2n_save_kind(d.as_ptr(), d.len()) } != 2 {
-        return Some((name, d));
-    }
-    let (mut n, mut why) = (0usize, std::ptr::null());
-    unsafe {
-        let p = o2n_save_from_steam(d.as_ptr(), d.len(), 0, &mut n, &mut why);
-        if p.is_null() {
-            return None;
+    if unsafe { o2n_save_kind(d.as_ptr(), d.len()) } == 2 {
+        let (mut n, mut why) = (0usize, std::ptr::null());
+        unsafe {
+            let p = o2n_save_from_steam(d.as_ptr(), d.len(), 0, &mut n, &mut why);
+            if p.is_null() {
+                return None;
+            }
+            d = std::slice::from_raw_parts(p, n).to_vec();
+            free(p.cast());
         }
-        let v = std::slice::from_raw_parts(p, n).to_vec();
-        free(p.cast());
-        Some((name, v))
     }
+    if head(&d)?.slot != s.slot {
+        let to = std::ffi::CString::new(name.as_str()).ok()?;
+        unsafe { o2n_save_rename(d.as_mut_ptr(), d.len(), to.as_ptr()) }.then_some(())?;
+    }
+    Some((name, d))
 }
 
 /// Where the port looks for saves on the console's card.
@@ -218,6 +232,12 @@ mod tests {
         put("SaveData007.sav", 500);
         let all = folder(&dir);
         assert_eq!((all.len(), &all[0].path), (1, &dir.join("SaveData007.sav")));
+        // copied to another place: that place, and its name inside as well
+        put("SaveData012.sav", 5);
+        let all = folder(&dir);
+        assert_eq!(all.iter().map(|s| s.slot).collect::<Vec<_>>(), [7, 12]);
+        let (name, d) = console(&all[1]).unwrap();
+        assert_eq!((name.as_str(), super::head(&d).unwrap().slot), ("SaveData012", 12));
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
