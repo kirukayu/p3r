@@ -276,6 +276,10 @@ impl App {
         if !matches!(m.state, State::Empty | State::Ready | State::Failed | State::Done) {
             return;
         }
+        // some are on their way: "Done" would be said of what has just come
+        if self.scene.page == Page::Saves && m.moving == Moving::Going {
+            return;
+        }
         // saves: some files of them, or the folder they lie in
         let saves = engine::saves::given(&all);
         if !saves.is_empty() {
