@@ -219,7 +219,7 @@ static bool page(const uint32_t *w, uint32_t *o, uint32_t k, uint32_t when)
     const uint32_t from = k ? 32784u * k - 4u : 0u, to = k + 1u < PAGES ? 32784u * (k + 1u) - 4u : AREA, own = k + 1u;
     uint32_t p = from + 1u, q = p;
     if (w[p] != own << 16 || w[p + 1] != 1u || w[p + 2] != 0x180u) {
-        return true; /* never written */
+        return k != 0; /* never written; the save itself has to be there */
     }
     if (k) {
         memcpy(o + from - ABOUT, w + from - ABOUT, ABOUT * 4u);

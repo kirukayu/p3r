@@ -228,6 +228,12 @@ mod tests {
         assert!(read(&dir.join("SaveData008.sav")).is_none_or(|s| console(&s).is_none()));
         std::fs::write(dir.join("SaveData008.sav"), &d[..d.len() - 100]).unwrap();
         assert!(read(&dir.join("SaveData008.sav")).is_none());
+        // the page of the save itself begins with something else: refused, not left empty
+        let mut other = plain();
+        let at = other.windows(4).position(|b| b == 0x180u32.to_le_bytes()).unwrap();
+        other[at] = 0x84;
+        std::fs::write(dir.join("SaveData008.sav"), locked(other)).unwrap();
+        assert!(read(&dir.join("SaveData008.sav")).is_none_or(|s| console(&s).is_none()));
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }
