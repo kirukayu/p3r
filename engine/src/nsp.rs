@@ -19,6 +19,9 @@ const BLOCK: usize = 0x4000;
 /// The first keys of the first consoles: every console has them.
 const SDK: u32 = 0x000C_1100;
 
+/// The game's own content stands this far behind the title.
+pub const DATA: u64 = 0x1001;
+
 /// Where the bytes of a file come from.
 pub enum Source<'a> {
     Bytes(Vec<u8>),
@@ -96,6 +99,15 @@ impl Locks {
         Self { ready: seals.lines().filter_map(line).collect(), keys, made: Mutex::default() }
     }
 
+    /// Whether the keys are the ones the ready headers were locked with: the key area and the last 0x200 bytes are the same in all of them.
+    pub fn fit(&self) -> bool {
+        let (Some(k), Some(ready)) = (&self.keys, self.ready.values().next()) else { return true };
+        let mut b = vec![0u8; 0xC00];
+        b[0x300..0x340].copy_from_slice(&key_area(k));
+        lock_header(k, &mut b);
+        b[0x300..0x340] == ready[0x300..0x340] && b[0xA00..] == ready[0xA00..]
+    }
+
     /// The lines `new` reads. Those of titles that were not made this time stay as they are in `old`.
     pub fn text(&self, old: &str) -> String {
         let mut l: Vec<String> = self.made.lock().unwrap().iter().map(|(t, id, h)| format!("{t:016x} {} {}\n", hex(id), hex(h))).collect();
@@ -105,6 +117,13 @@ impl Locks {
         l.dedup();
         l.concat()
     }
+}
+
+fn key_area(keys: &Keys) -> [u8; 0x40] {
+    let area = Aes128::new(&Array(keys.area));
+    let mut x = Array(BODY);
+    area.encrypt_block(&mut x);
+    std::array::from_fn(|i| x[i % 16])
 }
 
 /// The header is locked with AES-XTS over 0x200 bytes at a time, the number of each written the other way round than usual.
@@ -349,12 +368,7 @@ fn header(locks: &Locks, kind: Content, title: u64, size: u64, sections: &[Secti
     }
     let Some(keys) = &locks.keys else { return Err(Fail::new(Kind::Unlike, format!("{kind:?} {title:016x} of {size} bytes, header {}", hex(&id[..8])))) };
     let mut put = |at: usize, v: &[u8]| b[at..at + v.len()].copy_from_slice(v);
-    let area = Aes128::new(&Array(keys.area));
-    for k in 0..4 {
-        let mut x = Array(BODY);
-        area.encrypt_block(&mut x);
-        put(0x300 + 0x10 * k, &x);
-    }
+    put(0x300, &key_area(keys));
     if kind == Content::Program {
         let s = rsa::sign(&b[0x200..0x400]);
         b[0x100..0x200].copy_from_slice(&s);
@@ -557,7 +571,7 @@ pub fn port(locks: &Locks, t: &mut Title) -> Res<[Vec<u8>; 3]> {
 pub fn write(path: &Path, locks: &Locks, t: &mut Title, tell: Tell) -> Res<Made> {
     let [program, control, app] = port(locks, t)?;
     // names are as long as each other: the list's size is known before the names are
-    let data_id = t.id + 0x1001;
+    let data_id = t.id + DATA;
     let count = if t.game.is_some() { 5 } else { 3 };
     let head = list(&vec![("0".repeat(32) + ".cnmt.nca", Vec::new()); count]).len() as u64;
     let head = head.next_multiple_of(0x20);
@@ -747,4 +761,28 @@ fn game(f: &mut File, base: u64, locks: &Locks, title: u64, tree: &Tree, tell: T
         }
     }
     Ok((end, sum.finalize().into()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn keys_that_are_not_the_ones() {
+        let keys = |h: u8, a: u8| Some(Keys { header: [h; 32], area: [a; 16] });
+        let lists = [("main".to_string(), vec![7; 100])];
+        let own = Locks::new("", keys(1, 2));
+        for kind in [Content::Program, Content::Meta] {
+            small(&own, kind, 5, Some(&lists), Some(&lists)).unwrap();
+        }
+        small(&own, Content::Control, 5, None, Some(&lists)).unwrap();
+        for l in own.text("").lines() {
+            assert!(Locks::new(l, keys(1, 2)).fit() && Locks::new(l, None).fit());
+            assert!(!Locks::new(l, keys(3, 2)).fit() && !Locks::new(l, keys(1, 3)).fit());
+        }
+        // the ones that come with the port were all locked with the same keys
+        let ready = Locks::new(include_str!("../../port/seals.txt"), None).ready;
+        let first = ready.values().next().unwrap();
+        assert!(ready.values().all(|r| r[0x300..0x340] == first[0x300..0x340] && r[0xA00..] == first[0xA00..]));
+    }
 }

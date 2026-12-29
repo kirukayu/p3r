@@ -183,6 +183,9 @@ fn steps(o: &Order, kept: &mut Kept, port: &mut Vec<(String, Vec<u8>)>, stop: &A
         keys = Some(keys::find(Some(&o.dump)).ok_or_else(|| Fail::new(Kind::Keys("prod.keys".into()), "an icon, a number or a choice of add-ons of one's own takes keys"))?);
     }
     let mut locks = nsp::Locks::new(&seals, keys.as_deref().map(keys::read).transpose()?);
+    if !locks.fit() {
+        return Err(Fail::new(Kind::Keys("header_key, key_area_key_application_00".into()), "the keys in the file are others than the console's"));
+    }
     let part = o.out.join(PART);
     let known_files = sums(&text("dump.sha256")?);
     room(&part, room_for(&d, o.whole))?;
@@ -341,9 +344,11 @@ fn steps(o: &Order, kept: &mut Kept, port: &mut Vec<(String, Vec<u8>)>, stop: &A
     };
     let mut made = nsp::write(&part, &locks, &mut title, &mut tell);
     // a title nobody knows after all: with keys it can be made all the same
-    if made.as_ref().is_err_and(|e| e.kind == Kind::Unlike) && let Some(k) = keys::find(Some(&o.dump)) {
-        locks.keys = Some(keys::read(&k)?);
-        made = nsp::write(&part, &locks, &mut title, &mut tell);
+    if made.as_ref().is_err_and(|e| e.kind == Kind::Unlike) && let Some(k) = keys::find(Some(&o.dump)).and_then(|k| keys::read(&k).ok()) {
+        locks.keys = Some(k);
+        if locks.fit() {
+            made = nsp::write(&part, &locks, &mut title, &mut tell);
+        }
     }
     let made = match made {
         Ok(m) => m,
