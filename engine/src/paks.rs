@@ -100,7 +100,7 @@ impl Toc {
         let v: Vec<usize> = (0..9).map(|i| u32_at(b, 20 + 4 * i) as usize).collect();
         let (head, n, blocks, methods, method_len, block_size, dir_size, parts) = (v[0], v[1], v[2], v[4], v[5], v[6], v[7], v[8]);
         let flags = b[80];
-        if v[3] != 12 || parts > 1 || block_size == 0 {
+        if v[3] != 12 || parts > 1 || block_size == 0 || method_len == 0 && methods > 0 {
             return Err(Fail::damaged("an archive of an unknown make"));
         }
         let end = head + 22 * n + 12 * blocks + method_len * methods + dir_size;
@@ -130,6 +130,9 @@ impl Toc {
                 lock.open(&mut d);
             }
             names = directory(&d)?;
+            if names.values().any(|&i| i >= chunks.len()) {
+                return Err(Fail::damaged("an archive's index does not hold together"));
+            }
         }
         let index = chunks.iter().enumerate().map(|(i, c)| (c.id, i)).collect();
         Ok(Self { chunks, index, names, blocks, block_size: block_size as u64, methods, locked })
@@ -150,7 +153,7 @@ impl Toc {
         }
         let (first, last) = (c.at / self.block_size, (c.at + c.size - 1) / self.block_size);
         let run = self.blocks.get(first as usize..=last as usize).ok_or_else(|| Fail::damaged("a chunk past the end of its archive"))?;
-        let mut out = Vec::with_capacity(((last - first + 1) * self.block_size) as usize);
+        let mut out = Vec::with_capacity(run.iter().map(|b| b.size as usize).sum());
         for b in run {
             let n = if self.locked { b.stored.next_multiple_of(16) } else { b.stored } as usize;
             let mut d = file.read_at(b.at, n)?;
@@ -201,7 +204,10 @@ fn directory(d: &[u8]) -> Res<HashMap<String, usize>> {
     if !dirs.is_empty() {
         todo.push((0u32, root));
     }
+    // each folder and each file once: an index that leads back into itself has no end
+    let (mut dirs_left, mut files_left) = (dirs.len(), files.len());
     while let Some((i, at)) = todo.pop() {
+        dirs_left = dirs_left.checked_sub(1).ok_or_else(bad)?;
         let [name, child, beside, mut file] = *dirs.get(i as usize).ok_or_else(bad)?;
         let here = if name == none { at.clone() } else { format!("{at}{}/", strings.get(name as usize).ok_or_else(bad)?) };
         if beside != none {
@@ -211,6 +217,7 @@ fn directory(d: &[u8]) -> Res<HashMap<String, usize>> {
             todo.push((child, here.clone()));
         }
         while file != none {
+            files_left = files_left.checked_sub(1).ok_or_else(bad)?;
             let [n, next, chunk, _] = *files.get(file as usize).ok_or_else(bad)?;
             out.insert(format!("{here}{}", strings.get(n as usize).ok_or_else(bad)?), chunk as usize);
             file = next;
@@ -301,5 +308,39 @@ impl Paks {
     pub fn asset(&self, path: &str) -> Res<(Vec<u8>, usize, usize)> {
         let &(k, i) = self.names.get(path).ok_or_else(|| Fail::damaged(&format!("{path} is not in the archives")))?;
         Ok((self.chunk(k, i)?, k, i))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Folders (name, child, beside, file) and files (name, beside, chunk) of an index.
+    fn index(dirs: &[[u32; 4]], files: &[[u32; 3]]) -> Vec<u8> {
+        let mut d = Vec::new();
+        let string = |d: &mut Vec<u8>, s: &str| {
+            d.extend((s.len() as u32 + 1).to_le_bytes());
+            d.extend(s.as_bytes());
+            d.push(0);
+        };
+        string(&mut d, "../../../");
+        for (n, words) in [(dirs.len(), dirs.concat()), (files.len(), files.concat())] {
+            d.extend((n as u32).to_le_bytes());
+            d.extend(words.iter().flat_map(|w| w.to_le_bytes()));
+        }
+        d.extend(2u32.to_le_bytes());
+        string(&mut d, "a");
+        string(&mut d, "b");
+        d
+    }
+
+    #[test]
+    fn an_index_that_leads_back_into_itself() {
+        const NONE: u32 = u32::MAX;
+        let good = directory(&index(&[[NONE, 1, NONE, NONE], [0, NONE, NONE, 0]], &[[0, 1, 5], [1, NONE, 6]])).unwrap();
+        assert_eq!((good.len(), good["a/a"], good["a/b"]), (2, 5, 6));
+        for (dirs, files) in [([[NONE, 1, NONE, NONE], [0, 0, NONE, 0]], [[0, NONE, 5]]), ([[NONE, 1, NONE, NONE], [0, NONE, 1, 0]], [[0, NONE, 5]]), ([[NONE, 1, NONE, NONE], [0, NONE, NONE, 0]], [[0, 0, 5]])] {
+            assert!(directory(&index(&dirs, &files)).is_err());
+        }
     }
 }
