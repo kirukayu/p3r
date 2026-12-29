@@ -16,7 +16,7 @@ typedef struct {
 } O2nSaveHead;
 
 O2nSaveKind o2n_save_kind(const uint8_t *d, size_t n);
-/* What the game's own list shows of a save, in either form. The first O2N_SAVE_LOOK bytes of the file do. */
+/* What the game's own list shows of a save, in either form. d, n: the whole file, here and above. */
 bool o2n_save_head(const uint8_t *d, size_t n, O2nSaveHead *h);
 /* A new buffer (free) with the console's form of Steam's file; NULL and why not. when: the time that is to stand in it, seconds since 1970; 0: one
    made out of the time played, so that the same file always gives the same bytes. */

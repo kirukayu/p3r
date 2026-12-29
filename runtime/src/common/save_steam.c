@@ -141,10 +141,20 @@ static bool head(In *i)
     return !i->bad && is(s, n, "/Script/xrd777.XRD777SaveGame");
 }
 
+/* The console's form, there to its end: a copy that broke off, or a full card, leaves a good start with nothing behind it. */
+static bool whole(const uint8_t *d, size_t n)
+{
+    In i = {.d = d, .n = n};
+    Tag t;
+    return head(&i) && tag(&i, &t) > 0 && tag(&i, &t) > 0 && is(t.name, t.name_n, "SaveDataArea") && is(t.kind, t.kind_n, "ArrayProperty") &&
+           tag(&i, &t) == 0;
+}
+
 /* A file's start laid open: past its head, or not a save of the game. */
-static O2nSaveKind look(const uint8_t *d, size_t n, uint8_t b[O2N_SAVE_LOOK], In *i)
+static O2nSaveKind look(const uint8_t *d, const size_t all, uint8_t b[O2N_SAVE_LOOK], In *i)
 {
     uint32_t magic;
+    size_t n = all;
     n = n < O2N_SAVE_LOOK ? n : O2N_SAVE_LOOK;
     if (n < 64) {
         return O2N_SAVE_NONE;
@@ -162,7 +172,7 @@ static O2nSaveKind look(const uint8_t *d, size_t n, uint8_t b[O2N_SAVE_LOOK], In
     In j = *i;
     Tag t;
     const bool numbers = tag(&j, &t) > 0 && tag(&j, &t) > 0 && is(t.name, t.name_n, "SaveDataArea") && is(t.kind, t.kind_n, "UInt32Property");
-    return magic == LOCKED || numbers ? O2N_SAVE_STEAM : O2N_SAVE_CONSOLE;
+    return magic == LOCKED || numbers ? O2N_SAVE_STEAM : whole(d, all) ? O2N_SAVE_CONSOLE : O2N_SAVE_NONE;
 }
 
 O2nSaveKind o2n_save_kind(const uint8_t *d, size_t n)

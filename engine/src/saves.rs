@@ -226,6 +226,8 @@ mod tests {
         let whole = steam();
         std::fs::write(dir.join("SaveData008.sav"), &whole[..whole.len() - 100]).unwrap();
         assert!(read(&dir.join("SaveData008.sav")).is_none_or(|s| console(&s).is_none()));
+        std::fs::write(dir.join("SaveData008.sav"), &d[..d.len() - 100]).unwrap();
+        assert!(read(&dir.join("SaveData008.sav")).is_none());
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }
