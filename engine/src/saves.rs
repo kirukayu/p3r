@@ -35,7 +35,7 @@ pub struct Save {
     pub played: u32,
 }
 
-/// What a file is a save of, if it is one of this game, from a PC or from a console.
+/// What a file is a save of, if it is one of this game, from a PC or from a console: one that the console will have, and nothing else.
 pub fn read(path: &Path) -> Option<Save> {
     let m = path.metadata().ok()?;
     if !m.is_file() || m.len() > MOST {
@@ -45,7 +45,9 @@ pub fn read(path: &Path) -> Option<Save> {
     let h = head(&d)?;
     // a save copied to another place by hand still has its old one inside: the game goes by the file's name
     let slot = named(path).filter(|n| (*n > 1000) == (h.slot > 1000)).unwrap_or(h.slot);
-    Some(Save { path: path.into(), slot, month: h.month, day: h.day, level: h.level, played: h.played })
+    let s = Save { path: path.into(), slot, month: h.month, day: h.day, level: h.level, played: h.played };
+    // 1 to 15, and 1001 to 1015 for the second story: the port passes over any other (runtime/src/runtime/saves.c)
+    (matches!(slot % 1000, 1..=15) && slot < 2000 && console(&s).is_some()).then_some(s)
 }
 
 fn head(d: &[u8]) -> Option<Head> {
@@ -238,6 +240,9 @@ mod tests {
         assert_eq!(all.iter().map(|s| s.slot).collect::<Vec<_>>(), [7, 12]);
         let (name, d) = console(&all[1]).unwrap();
         assert_eq!((name.as_str(), super::head(&d).unwrap().slot), ("SaveData012", 12));
+        // the console has no such place
+        put("SaveData016.sav", 5);
+        assert_eq!(folder(&dir).len(), 2);
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
@@ -280,7 +285,7 @@ mod tests {
         // cut short: refused, not guessed at
         let whole = steam();
         std::fs::write(dir.join("SaveData008.sav"), &whole[..whole.len() - 100]).unwrap();
-        assert!(read(&dir.join("SaveData008.sav")).is_none_or(|s| console(&s).is_none()));
+        assert!(read(&dir.join("SaveData008.sav")).is_none());
         std::fs::write(dir.join("SaveData008.sav"), &d[..d.len() - 100]).unwrap();
         assert!(read(&dir.join("SaveData008.sav")).is_none());
         // the page of the save itself begins with something else: refused, not left empty
@@ -288,7 +293,7 @@ mod tests {
         let at = other.windows(4).position(|b| b == 0x180u32.to_le_bytes()).unwrap();
         other[at] = 0x84;
         std::fs::write(dir.join("SaveData008.sav"), locked(other)).unwrap();
-        assert!(read(&dir.join("SaveData008.sav")).is_none_or(|s| console(&s).is_none()));
+        assert!(read(&dir.join("SaveData008.sav")).is_none());
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }
