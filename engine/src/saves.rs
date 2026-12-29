@@ -80,19 +80,31 @@ fn newest(s: &Save) -> Option<std::time::SystemTime> {
     s.path.metadata().and_then(|m| m.modified()).ok()
 }
 
-/// The saves of the PC's own game, whichever shop it came from: of all folders it keeps them in, the one last written to.
+/// The saves of the PC's own game, whichever shop it came from: of all places it keeps them in, the one last written to.
 pub fn find() -> Vec<Save> {
-    let mut dirs = Vec::new();
     let env = |v: &str| std::env::var_os(v).map(PathBuf::from);
-    for d in [env("APPDATA").map(|d| d.join("SEGA/P3R")), env("LOCALAPPDATA").map(|d| d.join("SEGA/P3R"))].into_iter().flatten() {
-        below(&d, 3, &mut dirs);
+    let (roaming, local) = (env("APPDATA"), env("LOCALAPPDATA"));
+    let steam: Vec<_> = [&roaming, &local].into_iter().flatten().map(|d| d.join("SEGA/P3R")).collect();
+    among(&steam, &local.map(|d| d.join("Packages")).unwrap_or_default())
+}
+
+fn among(steam: &[PathBuf], packages: &Path) -> Vec<Save> {
+    let mut places = Vec::new();
+    for d in steam {
+        let mut dirs = Vec::new();
+        below(d, 3, &mut dirs);
+        places.extend(dirs.into_iter().map(|d| vec![d]));
     }
-    if let Some(d) = env("LOCALAPPDATA").map(|d| d.join("Packages")) {
-        for e in std::fs::read_dir(d).into_iter().flatten().flatten().filter(|e| e.file_name().to_string_lossy().starts_with("SEGA")) {
-            below(&e.path().join("SystemAppData/wgs"), 3, &mut dirs);
+    // the Microsoft Store's: a folder for each player, and in it one for each thing kept
+    let inside = |d: &Path| std::fs::read_dir(d).into_iter().flatten().flatten();
+    for e in inside(packages).filter(|e| e.file_name().to_string_lossy().starts_with("SEGA")) {
+        for player in inside(&e.path().join("SystemAppData/wgs")) {
+            let mut dirs = Vec::new();
+            below(&player.path(), 2, &mut dirs);
+            places.push(dirs);
         }
     }
-    dirs.iter().map(|d| folder(d)).filter(|s| !s.is_empty()).max_by_key(|s| s.iter().filter_map(newest).max()).unwrap_or_default()
+    places.iter().map(|d| together(d)).filter(|s| !s.is_empty()).max_by_key(|s| s.iter().filter_map(newest).max()).unwrap_or_default()
 }
 
 fn below(dir: &Path, deep: u32, out: &mut Vec<PathBuf>) {
@@ -243,6 +255,23 @@ mod tests {
         // the console has no such place
         put("SaveData016.sav", 5);
         assert_eq!(folder(&dir).len(), 2);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn the_microsoft_stores_lie_in_a_folder_each() {
+        let dir = std::env::temp_dir().join(format!("p3r-store-{}", std::process::id()));
+        let player = dir.join("Packages/SEGAofAmericaInc.x_y/SystemAppData/wgs/000901F_0");
+        for (folder, slot) in [("A1", "SaveData003"), ("B2", "SaveData001"), ("C3", "SaveData002")] {
+            std::fs::create_dir_all(player.join(folder)).unwrap();
+            let mut d = plain();
+            let at = d.windows(11).position(|b| b == b"SaveData007").unwrap();
+            d[at..at + 11].copy_from_slice(slot.as_bytes());
+            std::fs::write(player.join(folder).join("container.1"), [1u8; 200]).unwrap();
+            std::fs::write(player.join(folder).join("0A1B2C3D4E5F"), d).unwrap();
+        }
+        let all = among(&[dir.join("none")], &dir.join("Packages"));
+        assert_eq!(all.iter().map(|s| s.slot).collect::<Vec<_>>(), [1, 2, 3]);
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
