@@ -357,7 +357,7 @@ fn steps(o: &Order, kept: &mut Kept, port: &mut Vec<(String, Vec<u8>)>, stop: &A
         game.push((n["romfs/".len()..].to_string(), Source::Stream(size, Box::new(move || Ok(Box::new(Checked { from: d.stream(n)?, sum: Sha256::new(), want: Some(want.clone()), name: n.clone() }) as _)))));
     }
     game.sort_by(|a, b| a.0.cmp(&b.0));
-    let file = o.out.join(format!("{}{}.nsp", about.name, if o.whole { String::new() } else { format!(", port {version}") }));
+    let name = format!("{}{}", about.name, if o.whole { String::new() } else { format!(", port {version}") });
     let mut title = Title { id, version: 0, about, program, port: std::mem::take(port), game: o.whole.then_some(game) };
     let half = nsp::work(&title) / 2;
     let mut tell = |n| {
@@ -401,8 +401,27 @@ fn steps(o: &Order, kept: &mut Kept, port: &mut Vec<(String, Vec<u8>)>, stop: &A
         let runtime = ["runtime.nso", "runtime.npdm"].map(|n| Ok(format!("# {n} {}\n", sha(&raw(n)?)))).into_iter().collect::<Res<String>>()?;
         std::fs::write(p, runtime + &locks.text(&std::fs::read_to_string(p).unwrap_or_default()))?;
     }
-    std::fs::rename(&part, &file)?;
+    let file = name_it(&part, &o.out, &name).inspect_err(|_| *port = std::mem::take(&mut title.port))?;
     Ok(Made { file, size: made.size, known: reference.len(), other })
+}
+
+/// The finished file gets its name. An older one that something holds open (it is being copied to the console) stays, and this one is called (2);
+/// whatever looks into a new file for a moment, as an antivirus does, is waited for.
+fn name_it(part: &Path, dir: &Path, name: &str) -> Res<PathBuf> {
+    let mut trouble = None;
+    for turn in 0..20 {
+        for k in 1..10 {
+            let file = dir.join(if k == 1 { format!("{name}.nsp") } else { format!("{name} ({k}).nsp") });
+            match std::fs::rename(part, &file) {
+                Ok(()) => return Ok(file),
+                Err(e) => trouble = trouble.or(Some(e)),
+            }
+        }
+        if turn < 19 && part.exists() {
+            std::thread::sleep(std::time::Duration::from_millis(500));
+        }
+    }
+    Err(trouble.unwrap().into())
 }
 
 fn tool(dir: &Path, n: &str) -> PathBuf {
@@ -448,6 +467,25 @@ mod tests {
         assert!(!small_files(StorageFull, drive(u32::MAX as u64, 3 << 30)) && !small_files(StorageFull, drive(u64::MAX, 3 << 30)));
         assert!(!small_files(StorageFull, drive(u64::MAX, 4 << 30)) && !small_files(StorageFull, drive(u64::MAX, 10 << 30)));
         assert!(small_files(InvalidInput, drive(u32::MAX as u64, 100 << 30)) && !small_files(InvalidInput, |_| false));
+    }
+
+    #[test]
+    fn an_older_file_that_does_not_give_way() {
+        let dir = std::env::temp_dir().join(format!("p3r-name-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let part = dir.join(PART);
+        for (old, want) in [(None, "a.nsp"), (Some("a.nsp"), "a.nsp"), (Some("a.nsp/held"), "a (2).nsp")] {
+            if let Some(o) = old {
+                let _ = std::fs::remove_file(dir.join("a.nsp"));
+                std::fs::create_dir_all(dir.join(o).parent().unwrap()).unwrap();
+                std::fs::write(dir.join(o), b"old").unwrap();
+            }
+            std::fs::write(&part, b"new").unwrap();
+            let file = name_it(&part, &dir, "a").unwrap();
+            assert_eq!((file.file_name().unwrap().to_str().unwrap(), std::fs::read(&file).unwrap()), (want, b"new".to_vec()));
+            assert!(!part.exists());
+        }
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
