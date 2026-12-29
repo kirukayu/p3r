@@ -154,13 +154,19 @@ impl<R: std::io::Read> std::io::Read for Checked<R> {
 
 /// The file's room on the disk, taken at once: a build that cannot end does not begin.
 fn room(part: &Path, size: u64) -> Res<()> {
-    let f = std::fs::File::create(part).map_err(|e| if e.kind() == std::io::ErrorKind::PermissionDenied { Fail::new(Kind::ReadOnly, e.to_string()) } else { e.into() })?;
+    use std::io::ErrorKind::*;
+    let f = std::fs::File::create(part).map_err(|e| if matches!(e.kind(), PermissionDenied | ReadOnlyFilesystem) { Fail::new(Kind::ReadOnly, e.to_string()) } else { e.into() })?;
     let Err(e) = f.set_len(size) else { return Ok(()) };
-    // a file system for small files refuses the size, not the space
-    let small = e.kind() != std::io::ErrorKind::StorageFull && f.set_len(1 << 20).is_ok();
+    let small = small_files(e.kind(), |n| f.set_len(n).is_ok());
     drop(f);
     let _ = std::fs::remove_file(part);
     Err(if small { Fail::new(Kind::SmallFiles, e.to_string()) } else { e.into() })
+}
+
+/// Whether it is the size a file system refuses, not the space. Windows says "full" for both: on FAT32 a file of one byte less than 4 GB goes, one of
+/// 4 GB does not, though the two take the same room.
+fn small_files(why: std::io::ErrorKind, fits: impl Fn(u64) -> bool) -> bool {
+    if why == std::io::ErrorKind::StorageFull { fits(u32::MAX as u64) && !fits(1 << 32) } else { fits(1 << 20) }
 }
 
 pub fn run(o: &Order, kept: &mut Kept, stop: &AtomicBool, tell: &(dyn Fn(Progress) + Sync)) -> Res<Made> {
@@ -432,6 +438,16 @@ mod tests {
         assert_eq!(kept(b"wrong", b"up", b"lists"), ["shaders.slist"]);
         assert_eq!(kept(b"right", b"wrong", b"lists"), ["shaders.slist"]);
         assert_eq!(kept(b"right", b"up", b"wrong"), ["shaders.pack", "upscaler/a"]);
+    }
+
+    #[test]
+    fn a_drive_for_small_files() {
+        use std::io::ErrorKind::{InvalidInput, StorageFull};
+        let drive = |most: u64, free: u64| move |n: u64| n <= most && n.next_multiple_of(4096) <= free;
+        assert!(small_files(StorageFull, drive(u32::MAX as u64, 100 << 30)));
+        assert!(!small_files(StorageFull, drive(u32::MAX as u64, 3 << 30)) && !small_files(StorageFull, drive(u64::MAX, 3 << 30)));
+        assert!(!small_files(StorageFull, drive(u64::MAX, 4 << 30)) && !small_files(StorageFull, drive(u64::MAX, 10 << 30)));
+        assert!(small_files(InvalidInput, drive(u32::MAX as u64, 100 << 30)) && !small_files(InvalidInput, |_| false));
     }
 
     #[test]
