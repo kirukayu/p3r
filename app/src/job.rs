@@ -259,7 +259,7 @@ pub fn send(hwnd: HWND, m: &Model, folder: Option<PathBuf>) -> Job {
         let there = !files.is_empty()
             && match folder {
                 Some(d) => crate::switch::folder(&d, &files),
-                None => crate::switch::card(&files) || crate::switch::cable(&files),
+                None => crate::switch::card(&files, crate::switch::CARD) || crate::switch::cable(&files) || crate::switch::card(&files, crate::switch::DISK),
             };
         std::thread::sleep(Duration::from_millis(700).saturating_sub(t.elapsed()));
         p.send(News::Sent(there));

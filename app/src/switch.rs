@@ -23,14 +23,16 @@ pub fn folder(to: &Path, files: &Files) -> bool {
     std::fs::create_dir_all(&d).is_ok() && files.iter().all(|(n, b)| put(&d.join(n), b).is_ok())
 }
 
-/// A drive that looks like the card of a Switch with Atmosphère.
-pub fn card(files: &Files) -> bool {
+pub const CARD: u32 = 2;
+pub const DISK: u32 = 3;
+
+/// A drive of this kind that looks like the card of a Switch with Atmosphère. A disk may well be one in a reader, or hold a copy of a card: it comes last.
+pub fn card(files: &Files, kind: u32) -> bool {
     let mask = unsafe { GetLogicalDrives() };
     (0..26u8)
         .filter(|i| mask >> i & 1 == 1)
         .map(|i| PathBuf::from(format!("{}:\\", (b'A' + i) as char)))
-        // 2 and 3: a card or a disk; not a disc, not a drive of the network
-        .filter(|d| matches!(unsafe { GetDriveTypeW(&HSTRING::from(d.as_path())) }, 2 | 3))
+        .filter(|d| unsafe { GetDriveTypeW(&HSTRING::from(d.as_path())) } == kind)
         .find(|d| d.join("atmosphere").is_dir() && d.join("switch").is_dir())
         .is_some_and(|d| folder(&d, files))
 }
