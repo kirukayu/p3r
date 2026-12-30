@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 #include <switch.h>
@@ -27,7 +28,7 @@ static char g_dir[128], g_root[192];
 static bool g_on, g_account;
 static uint64_t g_uid[2];
 static uint32_t g_ask;                          /* 0 nothing yet, 1 the game waits, 2 done */
-static uint64_t g_hash[2][SLOTS + 1];           /* what lies in the slots: 0 nothing */
+static uint64_t g_hash[2][SLOTS + 1];           /* what lies in the slots: 0 nothing, 1 something that could not be read */
 
 /* "SaveData012", "SaveData1003.sav": the slot, 0 for any other name. */
 static uint32_t slot_of(const char *s)
@@ -134,6 +135,7 @@ static bool put_slot(uint32_t slot, const uint8_t *b, size_t n)
     char path[256];
     slot_path(path, sizeof(path), slot);
     if (!write_all(path, b, n) || !commit()) { /* one after the other: the save's journal does not hold all of them at once */
+        remove(path); /* the slot was free: half a file must not go in with the next commit */
         return false;
     }
     g_hash[slot > 1000][slot % 1000] = hash(b, n);
@@ -149,7 +151,8 @@ static void slots(void)
         size_t n;
         slot_path(path, sizeof(path), slot + 1000u * far);
         uint8_t *b = read_all(path, &n);
-        g_hash[far][slot] = b ? hash(b, n) : 0;
+        struct stat st;
+        g_hash[far][slot] = b ? hash(b, n) : stat(path, &st) == 0 ? 1 : 0; /* there, but not to be read: taken all the same */
         free(b);
     }
 }
