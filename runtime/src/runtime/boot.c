@@ -1066,9 +1066,13 @@ static const char *clocks_label(u32 conf)
 /* P3R fork: the game's save data and the SD card, at boot while sm is open. Each user's
    account save of this title that exists is copied to <game>/save-backup/<uid>/ (a backup,
    and the way to read what the game writes). Root files only (P3R keeps /SaveData001..015
-   there). (sf581) What comes from the card into them is the menu's to ask for: saves.c. */
+   there). (sf581) What comes from the card into them is the menu's to ask for: saves.c.
+   The copy of the start before goes only once the new one lies beside it whole: a card that is full or a console
+   that goes off half way would otherwise leave neither. An empty file is nothing to keep, and takes no copy's place. */
 static bool save_copy(const char *from, const char *to)
 {
+    char part[528];
+    snprintf(part, sizeof(part), "%s.new", to);
     FILE *f = fopen(from, "rb");
     if (!f) {
         return false;
@@ -1076,13 +1080,20 @@ static bool save_copy(const char *from, const char *to)
     bool ok = false;
     if (fseek(f, 0, SEEK_END) == 0) {
         long n = ftell(f);
-        if (n >= 0 && fseek(f, 0, SEEK_SET) == 0) {
-            uint8_t *b = malloc(n ? (size_t)n : 1);
+        ok = n == 0;
+        if (n > 0 && fseek(f, 0, SEEK_SET) == 0) {
+            uint8_t *b = malloc((size_t)n);
             if (b && fread(b, 1, (size_t)n, f) == (size_t)n) {
-                FILE *o = fopen(to, "wb");
+                FILE *o = fopen(part, "wb");
                 if (o) {
                     ok = fwrite(b, 1, (size_t)n, o) == (size_t)n;
                     ok = fclose(o) == 0 && ok;
+                    if (ok) {
+                        remove(to); /* a rename does not take the place of a file here */
+                        ok = rename(part, to) == 0;
+                    } else {
+                        remove(part);
+                    }
                 }
             }
             free(b);
@@ -1251,6 +1262,10 @@ static void save_transfer(const O2nConfig *cfg)
             closedir(d);
         }
         unsigned removed = 0;
+        if (removal && failed) { /* nothing goes that has no copy: at the next start, perhaps */
+            O2N_ERR("saves: user %s: %u file(s) could not be backed up: nothing named in save-remove is deleted", uid, failed);
+            removal = false;
+        }
         if (removal) {
             DIR *rd = opendir(rem);
             if (rd) {
@@ -1280,7 +1295,10 @@ static void save_transfer(const O2nConfig *cfg)
         snprintf(to, sizeof(to), "%s/save-remove.done", dir);
         save_drop_dir(to);
         if (rename(rem, to) != 0) {
-            O2N_ERR("saves: save-remove could not be renamed to save-remove.done");
+            /* A folder inside the old one keeps it where it is. The names must not stay all the same, or every start from now on would
+               empty those slots again, whatever has been saved in them since. */
+            save_drop_dir(rem);
+            O2N_ERR("saves: save-remove could not be renamed to save-remove.done: its files are deleted instead");
         }
     }
 }

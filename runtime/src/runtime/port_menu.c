@@ -823,7 +823,7 @@ static const Setting k_set[] = {
 };
 #define SETS (sizeof(k_set) / sizeof(k_set[0]))
 static uint8_t g_cur[SETS];
-static char g_ini[O2N_PATH_MAX];
+static char g_ini[O2N_PATH_MAX], g_ini_new[O2N_PATH_MAX];
 static volatile bool g_new_player; /* (sf349z) there was no port.ini: the menu has never been opened */
 
 /* (sf130) The presets, by key: Stock (what rel7.10 plays at stock clocks), Overclock (a GPU near 768 MHz), Max (921 MHz and
@@ -888,7 +888,9 @@ static void load(const char *dir)
     }
     char line[128];
     snprintf(g_ini, sizeof(g_ini), "%s/port.ini", dir);
+    snprintf(g_ini_new, sizeof(g_ini_new), "%s/port.ini.new", dir);
     FILE *f = fopen(g_ini, "r");
+    f = f ? f : fopen(g_ini_new, "r"); /* the console went off between save's last two steps: it is whole */
     if (!f) {
         g_new_player = true;
         return;
@@ -925,19 +927,29 @@ static void load(const char *dir)
     }
 }
 
-/* The menu's thread. */
+/* The menu's thread. The old file goes only once the new one is whole: closed from the home menu half way, or with a full card, the game would otherwise
+   have some of the settings or none at its next start. */
 static void save(void)
 {
-    FILE *f = fopen(g_ini, "w");
+    FILE *f = fopen(g_ini_new, "w");
     if (!f) {
-        O2N_ERR("port menu: cannot write %s", g_ini);
+        O2N_ERR("port menu: cannot write %s", g_ini_new);
         return;
     }
     fprintf(f, "# The port menu's settings (+ and - together): the number of the value in its row, from 0.\n");
     for (uint32_t i = 0; i < SETS; i++) {
         fprintf(f, "%s = %u\n", k_set[i].key, g_cur[i]);
     }
-    fclose(f);
+    const bool ok = !ferror(f);
+    if (fclose(f) != 0 || !ok) {
+        O2N_ERR("port menu: %s could not be written: the settings of before stay on the card", g_ini_new);
+        remove(g_ini_new);
+        return;
+    }
+    remove(g_ini); /* a rename does not take the place of a file here */
+    if (rename(g_ini_new, g_ini) != 0) {
+        O2N_ERR("port menu: %s could not be renamed; it is read as it is", g_ini_new);
+    }
 }
 
 /* Game thread. Every setting that is not the port's own, into the game: once its start is over, and again whenever the game's
