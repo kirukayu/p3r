@@ -289,3 +289,23 @@ fn pack(lists: Lists, more: &[u8]) -> Res<Vec<u8>> {
     out.extend(data);
     Ok(out)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Lists for the shadows lie in the title, whose checksum is known: every computer has to make the same ones, whatever its processor.
+    #[test]
+    fn the_same_on_every_computer() {
+        let (n, mut x) = (90u32, 1u32);
+        let mut rough = || {
+            x = x.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            (x >> 16) as f32 / 65536.0
+        };
+        let points: Vec<[f32; 3]> = (0..n * n).map(|i| [(i % n) as f32 * 0.9 + rough() * 0.3, (i / n) as f32 * 1.1 + rough() * 0.3, crate::exact::sin(i as f32 * 0.013) * 6.0 + rough() * 0.8]).collect();
+        let square = |i: u32| [i, i + 1, i + n, i + 1, i + n + 1, i + n];
+        let indices: Vec<u32> = (0..n - 1).flat_map(|y| (0..n - 1).flat_map(move |x| square(y * n + x))).collect();
+        let made: Vec<u8> = [0.004f32, 0.008, 0.03].iter().flat_map(|&e| simplify(&points, &indices, 0, e, 8)).flat_map(u32::to_le_bytes).collect();
+        assert_eq!((made.len() / 12, format!("{:x?}", &Sha256::digest(&made)[..8])), (4573, "[7b, f6, 4e, a3, 9a, 97, 2f, cc]".into()));
+    }
+}

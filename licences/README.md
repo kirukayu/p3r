@@ -9,4 +9,6 @@ What is in which program, and under which licence. The texts lie beside this fil
 | `bin/uam.exe`, a program of its own | zlib, MIT | uam by fincs, Mesa's GLSL and nouveau compilers, MinGW-w64, the GCC runtime (GPL with its runtime exception) |
 | `port/runtime.nso`, runs on the console | GPL-2.0 or later, for FFmpeg's sake; its own source is MIT | Ounce2NX (MIT), nxnative (MIT), FFmpeg (GPL), libvpx (BSD), libdeflate (MIT), deko3d (zlib), libnx (ISC), newlib, zlib, FidelityFX FSR 1 (MIT), Ryujinx's translator for the shaders it carries |
 
+For Linux `bin/uam` has the GNU C library in it (LGPL-2.1 or later) in place of MinGW-w64; `compiler/build.sh` puts it together with another one, if you want. The programs for macOS have nothing of MinGW-w64 and GCC in them.
+
 Everything else in this repository, the recipes and lists in `port/` included, is under the GPL-2.0.

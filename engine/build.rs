@@ -8,6 +8,8 @@ fn main() {
         // the same bytes in whatever folder this is built
         c.flag_if_supported("/experimental:deterministic").flag_if_supported(format!("/pathmap:{here}=engine"));
         c.flag_if_supported(format!("-ffile-prefix-map={here}=engine"));
+        // ARM processors multiply and add in one, which rounds once: the models would come out otherwise there
+        c.flag_if_supported("-ffp-contract=off");
         more(&mut c);
         for f in files {
             c.file(format!("{dir}/{f}"));

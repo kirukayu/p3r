@@ -10,11 +10,26 @@ Drop the dump into the window, get `Persona 3 Reload.nsp`, install it with DBI.
 
 - your own dump of Persona 3 Reload for Switch 2, version 1.0.3 (update 262144): a `.nup`, or a folder with `exefs` and `romfs`. DLC in it are used
 - a first-generation Switch with Atmosphère and signature patches, 24 GB free on the card
-- Windows 10 or 11, 25 GB free
+- Windows 10 or 11, or [Linux or macOS](#linux-and-macos); 25 GB free
 
 No `prod.keys`. Only an icon of your own, or a choice of DLC nobody sells, takes them ([why](docs/verify.md#it-holds-no-keys)).
 
 For a new version of the port choose **Only the port** and install the small file over the old one.
+
+## Linux and macOS
+
+The same builder without its window: `0x1A-P3R-linux.tar.gz` (x86-64; Ubuntu 22.04, Debian 12 and whatever is as new) and `0x1A-P3R-macos.tar.gz` (macOS 12 or newer, Apple's processors and Intel's). In a terminal:
+
+```
+tar -xzf 0x1A-P3R-macos.tar.gz
+cd 0x1A-P3R-macos
+xattr -dr com.apple.quarantine .
+./p3r-cli ~/Downloads/dump --out ~/Desktop
+```
+
+`xattr` is for macOS alone and only once: the program is not signed with an Apple account, and macOS would not start it ([why](docs/verify.md#why-macos-does-not-start-it)). A folder can be dragged into the terminal instead of typing its path. `--update` makes only the port.
+
+Saves of the PC version need the window, for now.
 
 ## Saves
 
@@ -40,7 +55,7 @@ Another port's saves on the same Switch come over by themselves if the game has 
 
 [How it works](docs/how-it-works.md) · [Reports and changes](CONTRIBUTING.md) · [Licences](licences/README.md)
 
-Build it with `.\build.ps1`; `.github/workflows/release.yml` names every tool and version.
+Build it with `.\build.ps1`, on Linux and macOS with `./build.sh --all`; `.github/workflows/release.yml` names every tool and version.
 
 ## Thanks !!
 

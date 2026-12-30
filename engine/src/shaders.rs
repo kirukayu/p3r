@@ -653,7 +653,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn a_tool_that_falls_over() {
-        let tools = Tools { translate: "/bin/true".into(), uam: "/bin/true".into() };
+        let tools = Tools { translate: "/usr/bin/true".into(), uam: "/usr/bin/true".into() };
         let own = recipes("= 00000000000000aa frag own -\n+x\n").unwrap();
         assert_eq!(build(&tools, &[], &own, 2, &|_, _| true).err().unwrap().kind, Kind::System);
         let shader = |key| Shader { key, stage: Stage::Pixel, control: vec![0; 0xC9], code: vec![0; 64] };
@@ -661,6 +661,30 @@ mod tests {
         assert_eq!(build(&tools, &some, &[], 2, &|_, _| true).err().unwrap().kind, Kind::System);
         // as few as that are passed over: what lacks them is told by its checksum
         assert_eq!(build(&tools, &some[..64], &[], 2, &|_, _| true).unwrap().left_out.len(), 64);
+    }
+
+    /// Where both tools are built (GitHub, before a release): a pack of shaders put together at random, by several threads, is the same on every computer.
+    #[test]
+    fn the_same_on_every_computer() {
+        let top = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+        let tool = |n: &str| top.join("bin").join(format!("{n}{}", std::env::consts::EXE_SUFFIX));
+        let tools = Tools { translate: tool("translate"), uam: tool("uam") };
+        if !tools.translate.is_file() || !tools.uam.is_file() {
+            return;
+        }
+        let words: Vec<u8> = std::fs::read_to_string(top.join("tests/shaders.txt")).unwrap().lines().flat_map(|l| u128::from_str_radix(l, 16).unwrap().to_le_bytes()).collect();
+        // the head of a pixel shader with eight colours, and the word it ends with
+        let head: Vec<u8> = [2 | 3 << 5 | 5 << 10, 0, 0, 0, 0, 0].into_iter().chain([0xAAAA_AAAA; 8]).chain([0, 0, 0, 0, u32::MAX]).chain([0; 13]).flat_map(u32::to_le_bytes).collect();
+        let some: Vec<Shader> = (0..200)
+            .map(|k| {
+                let code = [&head[..], &words[k * 256..(k + 1) * 256], &(0x794Du128 | 7 << 87).to_le_bytes()].concat();
+                let mut control = vec![0; 0xC9];
+                control[0x38..0x3C].copy_from_slice(&(code.len() as u32).to_le_bytes());
+                Shader { key: k as u64, stage: Stage::Pixel, control, code }
+            })
+            .collect();
+        let p = build(&tools, &some, &[], 4, &|_, _| true).unwrap();
+        assert_eq!((p.shaders, format!("{:x?}", &Sha256::digest(&p.bytes)[..8])), (197, "[30, 39, fa, d2, e9, 5a, 15, 1c]".into()));
     }
 
     #[test]

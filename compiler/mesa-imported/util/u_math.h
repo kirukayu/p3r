@@ -216,9 +216,14 @@ util_iround(float f)
    return r;
 #else
    if (f >= 0.0f)
-      return (int) (f + 0.5f);
+      f = f + 0.5f;
    else
-      return (int) (f - 0.5f);
+      f = f - 0.5f;
+#if !defined(__x86_64__) /* P3R change: a number out of range as there, on every computer */
+   if (!(f >= -2147483648.0f && f < 2147483648.0f))
+      return (int) 0x80000000u;
+#endif
+   return (int) f;
 #endif
 }
 

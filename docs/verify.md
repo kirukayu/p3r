@@ -6,7 +6,7 @@
 gh attestation verify 0x1A-P3R.zip --repo kirukayu/p3r
 ```
 
-names the commit and the workflow. Nobody can sign that for a file built at home, me included.
+(or `0x1A-P3R-linux.tar.gz`, `0x1A-P3R-macos.tar.gz`) names the commit and the workflow. Nobody can sign that for a file built at home, me included.
 
 One file in it is not GitHub's: `port/runtime.nso`, which runs on the console. It is built from `runtime/` on my computer: the seals in `port/seals.txt` hold for one very file, and GitHub's machine makes it a little differently. The workflow builds it as well (its artifact `runtime`), so that you can see the source is whole. (7.31.1 brings the runtime of 7.31.0 along, made from the tag `v7.31.0`: the change to `save_steam.c` after it is so far only in the program for the computer.)
 
@@ -18,7 +18,7 @@ Fork the repository, open *Actions*, run *release*: GitHub builds everything on 
 .\build.ps1 -All
 ```
 
-Another version of Visual C++ gives another checksum.
+or, on Linux and macOS, `./build.sh --all && python3 pack.py`. Another version of Visual C++, GCC or Xcode gives another checksum.
 
 ## It never goes online
 
@@ -41,6 +41,15 @@ looks for the names of Windows' network libraries anywhere in the file. Expected
 </Configuration>
 ```
 
+On Linux and macOS `python3 app/imports.py --none p3r-cli bin/translate bin/uam` looks for the functions that open a connection. Or run it with no network at all:
+
+```
+unshare -rn ./p3r-cli <dump>
+sandbox-exec -p '(version 1)(allow default)(deny network*)' ./p3r-cli <dump>
+```
+
+the first on Linux, the second on macOS.
+
 ## It touches only your dump and one new file
 
 [Process Monitor](https://learn.microsoft.com/sysinternals/downloads/procmon), filtered for `0x1A-P3R.exe`, `translate.exe`, `uam.exe`, shows
@@ -62,8 +71,12 @@ The same dump gives the same bytes on every computer. The window compares them a
 p3r-cli <dump> --parts parts
 ```
 
-SHA-256 of every part: [`port/reference.sha256`](../port/reference.sha256). [`tests/check_nsp.py`](../tests/check_nsp.py), which shares no code with the program, takes a finished NSP apart.
+SHA-256 of every part: [`port/reference.sha256`](../port/reference.sha256). Windows, Linux and macOS, Intel and ARM: [`tests/same_shaders.py`](../tests/same_shaders.py) puts random programs through both shader tools and compares them with what comes out on Windows, on GitHub before every release. [`tests/check_nsp.py`](../tests/check_nsp.py), which shares no code with the program, takes a finished NSP apart.
 
 ## Why Windows warns
 
 SmartScreen counts how many people have run a file. A new one starts at nothing: *More info*, *Run anyway*. If an antivirus complains, please open an issue with its name and what it says.
+
+## Why macOS does not start it
+
+A program from the internet starts on a Mac only if its maker has an Apple developer account, for 99 dollars a year, and has sent it to Apple. This one has not been. `xattr -dr com.apple.quarantine .` in its folder takes the mark off that the browser gave the files; nothing else on the Mac changes. A file fetched with `curl` has no such mark.

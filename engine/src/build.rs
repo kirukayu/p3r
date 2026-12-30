@@ -156,11 +156,30 @@ impl<R: std::io::Read> std::io::Read for Checked<R> {
 fn room(part: &Path, size: u64) -> Res<()> {
     use std::io::ErrorKind::*;
     let f = std::fs::File::create(part).map_err(|e| if matches!(e.kind(), PermissionDenied | ReadOnlyFilesystem) { Fail::new(Kind::ReadOnly, e.to_string()) } else { e.into() })?;
-    let Err(e) = f.set_len(size) else { return Ok(()) };
+    let Err(e) = f.set_len(size).and_then(|_| take(&f, size)) else { return Ok(()) };
     let small = small_files(e.kind(), |n| f.set_len(n).is_ok());
     drop(f);
     let _ = std::fs::remove_file(part);
     Err(if small { Fail::new(Kind::SmallFiles, e.to_string()) } else { e.into() })
+}
+
+/// Windows takes the room of a file with its length. Linux only notes the length, and a full disk would show at the very end.
+#[cfg(target_os = "linux")]
+fn take(f: &std::fs::File, size: u64) -> std::io::Result<()> {
+    unsafe extern "C" {
+        fn fallocate64(file: i32, mode: i32, from: i64, size: i64) -> i32;
+    }
+    // SAFETY: numbers alone, and the file is open.
+    if unsafe { fallocate64(std::os::fd::AsRawFd::as_raw_fd(f), 0, 0, size as i64) } == 0 {
+        return Ok(());
+    }
+    // a file system that cannot do it says so: there it shows later
+    Some(std::io::Error::last_os_error()).filter(|e| e.kind() == std::io::ErrorKind::StorageFull).map_or(Ok(()), Err)
+}
+
+#[cfg(not(target_os = "linux"))]
+fn take(_: &std::fs::File, _: u64) -> std::io::Result<()> {
+    Ok(())
 }
 
 /// Whether it is the size a file system refuses, not the space. Windows says "full" for both: on FAT32 a file of one byte less than 4 GB goes, one of
@@ -272,7 +291,7 @@ fn steps(o: &Order, kept: &mut Kept, port: &mut Vec<(String, Vec<u8>)>, stop: &A
         None => {
             let mut own = Vec::new();
             let dir = o.port.join("recipes");
-            let mut names: Vec<PathBuf> = std::fs::read_dir(&dir).map_err(|e| Fail::new(Kind::Incomplete("port/recipes".into()), e.to_string()))?.flatten().map(|e| e.path()).collect();
+            let mut names: Vec<PathBuf> = std::fs::read_dir(&dir).map_err(|e| Fail::new(Kind::Incomplete("port/recipes".into()), e.to_string()))?.flatten().map(|e| e.path()).filter(|p| !hidden(p)).collect();
             names.sort();
             for f in names {
                 own.extend(shaders::recipes(&std::fs::read_to_string(f)?)?);
@@ -428,9 +447,17 @@ fn tool(dir: &Path, n: &str) -> PathBuf {
     dir.join(if cfg!(windows) { format!("{n}.exe") } else { n.into() })
 }
 
+/// macOS leaves files of its own (.DS_Store, ._name) in every folder somebody looks into.
+fn hidden(p: &Path) -> bool {
+    p.file_name().is_some_and(|n| n.to_string_lossy().starts_with('.'))
+}
+
 fn files_of(dir: &Path, at: &str, out: &mut Vec<(String, Vec<u8>)>) -> Res<()> {
     for e in std::fs::read_dir(dir)?.flatten() {
         let n = format!("{at}{}", e.file_name().to_string_lossy());
+        if hidden(&e.path()) {
+            continue;
+        }
         if e.file_type()?.is_dir() {
             files_of(&e.path(), &format!("{n}/"), out)?;
         } else {

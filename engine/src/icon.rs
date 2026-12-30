@@ -307,3 +307,17 @@ pub fn inside(p: &Paks) -> Res<[Pic; 2]> {
     o.lay(&words, 205, 131);
     Ok([hero(p)?.wide(1024), o])
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use sha2::{Digest, Sha256};
+
+    /// The icon lies in the title, whose checksum is known.
+    #[test]
+    fn the_same_on_every_computer() {
+        let rgb: Vec<u8> = (0..700u32 * 500).flat_map(|i| [(i % 700 / 3) as u8, (i / 700 * i % 239) as u8, (i.wrapping_mul(2_654_435_761) >> 25) as u8]).collect();
+        let j = Pic::from_rgb(700, 500, &rgb).jpeg().unwrap();
+        assert_eq!((fits(&j), j.len(), format!("{:x?}", &Sha256::digest(&j)[..8])), (true, 85341, "[51, 95, e5, 4c, 19, 28, d9, 43]".into()));
+    }
+}

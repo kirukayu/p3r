@@ -429,9 +429,9 @@ ir_expression_operation = [
    operation("log2", 1, source_types=(float_type,), c_expression="log2f({src0})"),
 
    # Float-to-integer conversion.
-   operation("f2i", 1, source_types=(float_type,), dest_type=int_type, c_expression="(int) {src0}"),
+   operation("f2i", 1, source_types=(float_type,), dest_type=int_type, c_expression="same_int({src0})"),
    # Float-to-unsigned conversion.
-   operation("f2u", 1, source_types=(float_type,), dest_type=uint_type, c_expression="(unsigned) {src0}"),
+   operation("f2u", 1, source_types=(float_type,), dest_type=uint_type, c_expression="same_uint({src0})"),
    # Integer-to-float conversion.
    operation("i2f", 1, source_types=(int_type,), dest_type=float_type, c_expression="(float) {src0}"),
    # Float-to-boolean conversion

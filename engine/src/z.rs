@@ -62,4 +62,18 @@ mod tests {
         more.extend([7; 40]);
         assert_eq!(super::unpack(&more, d.len()).unwrap(), d);
     }
+    /// What is packed lies in the title, whose checksum is known.
+    #[test]
+    fn the_same_on_every_computer() {
+        use sha2::{Digest, Sha256};
+        let mut x = 1u32;
+        let d: Vec<u8> = (0..300_000)
+            .map(|i| {
+                x = x.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+                if i % 97 < 60 { (i / 13 % 251) as u8 } else { (x >> 27) as u8 }
+            })
+            .collect();
+        let z = super::pack(&d);
+        assert_eq!((z.len(), format!("{:x?}", &Sha256::digest(&z)[..8])), (88680, "[32, fb, 54, 68, e0, 93, 54, c7]".into()));
+    }
 }

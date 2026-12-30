@@ -321,8 +321,10 @@ namespace Ryujinx.Graphics.Shader.Translation.Optimizations
         {
             float x = operation.GetSource(0).AsFloat();
             float y = operation.GetSource(1).AsFloat();
+            float r = op(x, y);
 
-            operation.TurnIntoCopy(ConstF(op(x, y)));
+            // P3R change: a NaN made here has the sign it has on every computer (ARM processors make the other one)
+            operation.TurnIntoCopy(ConstF(float.IsNaN(r) && !float.IsNaN(x) && !float.IsNaN(y) ? float.NaN : r));
         }
 
         private static void EvaluateFPBinary(Operation operation, Func<float, float, bool> op)

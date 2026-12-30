@@ -23,6 +23,7 @@
 #include "codegen/nv50_ir.h"
 #include "codegen/nv50_ir_target.h"
 #include "codegen/nv50_ir_build_util.h"
+#include "util/same_numbers.h"
 
 #include <set>
 #include <vector>
@@ -834,7 +835,7 @@ ConstantFolding::expr(Instruction *i,
       }
       switch (i->dType) {
       case TYPE_F32:
-         res.data.f32 = a->data.f32 * b->data.f32 * exp2f(i->postFactor);
+         res.data.f32 = same_nan(a->data.f32 * b->data.f32 * exp2f(i->postFactor), a->data.f32, b->data.f32);
          break;
       case TYPE_F64: res.data.f64 = a->data.f64 * b->data.f64; break;
       case TYPE_S32:
@@ -857,7 +858,7 @@ ConstantFolding::expr(Instruction *i,
       if (b->data.u32 == 0)
          break;
       switch (i->dType) {
-      case TYPE_F32: res.data.f32 = a->data.f32 / b->data.f32; break;
+      case TYPE_F32: res.data.f32 = same_nan(a->data.f32 / b->data.f32, a->data.f32, b->data.f32); break;
       case TYPE_F64: res.data.f64 = a->data.f64 / b->data.f64; break;
       case TYPE_S32: res.data.s32 = a->data.s32 / b->data.s32; break;
       case TYPE_U32: res.data.u32 = a->data.u32 / b->data.u32; break;
@@ -867,7 +868,7 @@ ConstantFolding::expr(Instruction *i,
       break;
    case OP_ADD:
       switch (i->dType) {
-      case TYPE_F32: res.data.f32 = a->data.f32 + b->data.f32; break;
+      case TYPE_F32: res.data.f32 = same_nan(a->data.f32 + b->data.f32, a->data.f32, b->data.f32); break;
       case TYPE_F64: res.data.f64 = a->data.f64 + b->data.f64; break;
       case TYPE_S32:
       case TYPE_U32: res.data.u32 = a->data.u32 + b->data.u32; break;
@@ -877,7 +878,7 @@ ConstantFolding::expr(Instruction *i,
       break;
    case OP_SUB:
       switch (i->dType) {
-      case TYPE_F32: res.data.f32 = a->data.f32 - b->data.f32; break;
+      case TYPE_F32: res.data.f32 = same_nan(a->data.f32 - b->data.f32, a->data.f32, b->data.f32); break;
       case TYPE_F64: res.data.f64 = a->data.f64 - b->data.f64; break;
       case TYPE_S32:
       case TYPE_U32: res.data.u32 = a->data.u32 - b->data.u32; break;
@@ -1056,8 +1057,8 @@ ConstantFolding::expr(Instruction *i,
    case OP_FMA: {
       switch (i->dType) {
       case TYPE_F32:
-         res.data.f32 = a->data.f32 * b->data.f32 * exp2f(i->postFactor) +
-            c->data.f32;
+         res.data.f32 = same_nan(a->data.f32 * b->data.f32 * exp2f(i->postFactor) +
+            c->data.f32, a->data.f32, b->data.f32, c->data.f32);
          break;
       case TYPE_F64:
          res.data.f64 = a->data.f64 * b->data.f64 + c->data.f64;
@@ -1115,12 +1116,12 @@ ConstantFolding::unary(Instruction *i, const ImmediateValue &imm)
    case OP_ABS: res.data.f32 = fabsf(imm.reg.data.f32); break;
    case OP_SAT: res.data.f32 = CLAMP(imm.reg.data.f32, 0.0f, 1.0f); break;
    case OP_RCP: res.data.f32 = 1.0f / imm.reg.data.f32; break;
-   case OP_RSQ: res.data.f32 = 1.0f / sqrtf(imm.reg.data.f32); break;
+   case OP_RSQ: res.data.f32 = same_nan(1.0f / sqrtf(imm.reg.data.f32), imm.reg.data.f32); break;
    case OP_LG2: res.data.f32 = log2f(imm.reg.data.f32); break;
    case OP_EX2: res.data.f32 = exp2f(imm.reg.data.f32); break;
    case OP_SIN: res.data.f32 = sinf(imm.reg.data.f32); break;
    case OP_COS: res.data.f32 = cosf(imm.reg.data.f32); break;
-   case OP_SQRT: res.data.f32 = sqrtf(imm.reg.data.f32); break;
+   case OP_SQRT: res.data.f32 = same_nan(sqrtf(imm.reg.data.f32), imm.reg.data.f32); break;
    case OP_PRESIN:
    case OP_PREEX2:
       // these should be handled in subsequent OP_SIN/COS/EX2
