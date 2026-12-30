@@ -274,6 +274,12 @@ static bool walk_title(Walk *w, const O2nTitleFile **at)
             bool have = false;
             for (uint32_t k = 0; k < own && !have; k++) {
                 have = strcmp(w->e[k].path, w->e[i].path) == 0;
+                if (!have && w->mod && w->mod[k] && strcasecmp(w->e[k].path, w->e[i].path) == 0) { /* (7.32) a mod's: under the game's spelling */
+                    const char *const own_name = w->e[k].path;
+                    w->e[k].path = w->e[i].path;
+                    w->e[i].path = own_name;
+                    have = true;
+                }
             }
             if (have) {
                 free((void *)w->e[i].path);

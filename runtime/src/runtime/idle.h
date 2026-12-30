@@ -11,7 +11,8 @@
  * Which of the two is the last one's is not taken on trust: it is the one that holds in a frame what the other held in the frame before. That is counted, and nothing is done until it has been so many times without a contradiction.
  */
 
-#define IDLE_SLOTS 1024u /* a power of two */
+#define IDLE_SLOTS 2048u /* a power of two */
+#define IDLE_WAYS 4u     /* places a buffer may have: two that are both in use must not push each other out in every frame */
 #define IDLE_LOOK 96u    /* bytes: two bones */
 #define IDLE_SURE 64u
 volatile uint32_t g_o2n_idle_on = 1u; /* a test's switch */
@@ -26,7 +27,16 @@ static struct {
 
 static uint32_t idle_slot(uint64_t at)
 {
-    return (uint32_t)((at >> 4) * 0x9E3779B97F4A7C15ull >> 54);
+    const uint32_t i = (uint32_t)((at >> 4) * 0x9E3779B97F4A7C15ull >> 53);
+    uint32_t old = i;
+    for (uint32_t k = 0; k < IDLE_WAYS; k++) {
+        const uint32_t j = (i + k) % IDLE_SLOTS;
+        if (g_idle[j].at == at) {
+            return j;
+        }
+        old = g_idle[j].present < g_idle[old].present ? j : old;
+    }
+    return old;
 }
 
 /* The buffer in this frame, read once; true: it was in the last one too, and .look[1] is what it held then. */

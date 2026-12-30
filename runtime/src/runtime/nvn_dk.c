@@ -35715,6 +35715,9 @@ quiet:
             break;
         }
         const int lkp = g_lkp_cfg && !shc ? lkp_copy(q, r) : 0; /* gpu_lamp_keep: 1, 2: a lamp's kept map copied, 2: its marked tiles only */
+        if (__builtin_expect(g_idle_from != 0, 0) && q == &g_nvn.queues[0] && !pe_pass(&q->rs)) {
+            idle_set(&q->rs, 0, 0); /* (7.32) the last draw's bones: not for whoever is asked about before idle_look */
+        }
         int lod = g_lod_mode ? lod_draw(q, r) : 0; /* (sf173) gpu_lod */
         if (lod == 2) {
             break; /* nothing of it is in the view */
@@ -38933,12 +38936,15 @@ volatile uint32_t g_o2n_uie_n[4]; /* draws sent twice; left as they are: the sta
    vertices, another shader), the picture seen first has a part of it cut off. That such a pair is not of one mind is known only at the second of them, when the first has gone out; so from then on, for a second, all masks and what shows through them stay at the
    game's pace, whole, and the question goes on being asked. */
 #define UIE_HOLD 30u /* frames of the game */
+#define UIE_MASKS 16u /* more of them: the last place has the rest together */
 enum { UIE_PLAIN, UIE_MASK, UIE_SHOWN, UIE_WIPE };
 volatile uint32_t g_o2n_uie_masks[3]; /* pairs that were not of one mind; frames held; draws held */
 static struct {
     DkMemBlock mem;
     bool tried, asked; /* asked: this frame's draws have gone through o2n_ui_half */
-    bool mask_went, mask_new; /* since the last wipe: a mask has moved, a mask nobody knew */
+    float mask[2][UIE_MASKS][4]; /* since the last wipe: where masks nobody knew lie, and masks that have moved */
+    uint32_t mask_n[2];
+    float box[4];             /* where the draw in hand lies: left, top, right, bottom */
     uint32_t hold;            /* frames left */
     uint32_t frame, at;
     float moved[2][O2N_MOVED][4]; /* (sf528) where this frame's draws that go out twice lie, both ways of them, and the last frame's: left, top, right, bottom, pixels of the window's picture (people_out.glsl, stands()) */
@@ -39005,20 +39011,69 @@ static uint32_t uie_kind(const NvnReplayState *rs)
     return UIE_MASK;
 }
 
-/* What the last frame knows of it (O2N_UI_*): are the masks since the last wipe and this draw of one mind? */
+/* What the last frame knows of it (O2N_UI_*): are the masks it lies over, those since the last wipe, and this draw of one mind? Most letters and plates write the alpha as well as a mask does, so only what lies under the draw is asked. */
 static void uie_pair(uint32_t kind, uint32_t what)
 {
-    if (kind == UIE_MASK) {
-        g_uie.mask_went |= what == O2N_UI_MOVED;
-        g_uie.mask_new |= what == O2N_UI_NEW;
-    } else if (kind == UIE_SHOWN) {
-        if ((what == O2N_UI_NEW && g_uie.mask_went) || (what == O2N_UI_MOVED && g_uie.mask_new)) {
-            g_uie.hold = UIE_HOLD;
-            g_o2n_uie_masks[0]++;
-        }
-    } else if (kind == UIE_WIPE) {
-        g_uie.mask_went = g_uie.mask_new = false;
+    const float *const b = g_uie.box;
+    if (kind == UIE_WIPE) {
+        g_uie.mask_n[0] = g_uie.mask_n[1] = 0;
+        return;
     }
+    if (what != O2N_UI_NEW && what != O2N_UI_MOVED) {
+        return;
+    }
+    const uint32_t went = what == O2N_UI_MOVED ? 1u : 0u;
+    if (kind == UIE_MASK) {
+        uint32_t *const n = &g_uie.mask_n[went];
+        if (*n < UIE_MASKS) {
+            memcpy(g_uie.mask[went][(*n)++], b, sizeof(g_uie.box));
+            return;
+        }
+        float *const t = g_uie.mask[went][UIE_MASKS - 1u];
+        t[0] = b[0] < t[0] ? b[0] : t[0];
+        t[1] = b[1] < t[1] ? b[1] : t[1];
+        t[2] = b[2] > t[2] ? b[2] : t[2];
+        t[3] = b[3] > t[3] ? b[3] : t[3];
+    } else if (kind == UIE_SHOWN) {
+        for (uint32_t i = 0; i < g_uie.mask_n[1u - went]; i++) {
+            const float *const t = g_uie.mask[1u - went][i];
+            if (b[0] < t[2] && t[0] < b[2] && b[1] < t[3] && t[1] < b[3]) {
+                g_uie.hold = UIE_HOLD;
+                g_o2n_uie_masks[0]++;
+                return;
+            }
+        }
+    }
+}
+
+/* Where the draw in hand lies: inside its scissor, and closer where its vertices can be read. */
+static void uie_box_cut(const NvnReplayState *rs)
+{
+    const bool cut = rs->have_sc0;
+    g_uie.box[0] = cut ? (float)rs->sc[0].x : 0.0f;
+    g_uie.box[1] = cut ? (float)rs->sc[0].y : 0.0f;
+    g_uie.box[2] = cut ? (float)(rs->sc[0].x + rs->sc[0].width) : 1e9f;
+    g_uie.box[3] = cut ? (float)(rs->sc[0].y + rs->sc[0].height) : 1e9f;
+}
+
+static void uie_box_mesh(const NvnReplayState *rs, const void *v, uint32_t count, const float m[16])
+{
+    static float xy[3072][2]; /* UIE_MOST */
+    if (!v || !count || count > sizeof(xy) / sizeof(xy[0]) || !(rs->vp_set & 1u) || !asc_window(v, count, O2N_UI_STRIDE, m, &rs->vp[0], xy)) {
+        return;
+    }
+    float r[4] = {1e9f, 1e9f, -1e9f, -1e9f};
+    for (uint32_t i = 0; i < count; i++) {
+        r[0] = xy[i][0] < r[0] ? xy[i][0] : r[0];
+        r[1] = xy[i][1] < r[1] ? xy[i][1] : r[1];
+        r[2] = xy[i][0] > r[2] ? xy[i][0] : r[2];
+        r[3] = xy[i][1] > r[3] ? xy[i][1] : r[3];
+    }
+    float *const b = g_uie.box;
+    b[0] = r[0] > b[0] ? r[0] : b[0];
+    b[1] = r[1] > b[1] ? r[1] : b[1];
+    b[2] = r[2] < b[2] ? r[2] : b[2];
+    b[3] = r[3] < b[3] ? r[3] : b[3];
 }
 
 /* A test against the stencil that lets some pixels through and others not, or a draw that changes it: the shape there is this frame's alone, and a second time it would be changed twice. */
@@ -39094,6 +39149,9 @@ static __attribute__((noinline)) bool uie_try(NvnQueueHost *q, uint32_t prim, ui
     }
     const void *half = o2n_ui_half(&d);
     g_uie.asked = true;
+    if ((kind == UIE_MASK || kind == UIE_SHOWN) && g_o2n_ui_what != O2N_UI_STILL) {
+        uie_box_mesh(rs, d.v, d.count, m);
+    }
     DkGpuAddr at;
     if (half && ((g_uie.hold && kind != UIE_PLAIN) || uie_stencil(rs))) { /* (7.32) */
         g_o2n_uie_masks[2]++;
@@ -39169,8 +39227,11 @@ static bool uie_draw(NvnQueueHost *q, uint32_t prim, uint32_t first, uint32_t co
 {
     const bool fig = __builtin_expect(g_fig_go == 2u, 0) && fig_shown(&q->rs); /* (sf363) */
     const uint32_t kind = uie_kind(&q->rs);
+    uie_box_cut(&q->rs);
     const bool twice = uie_try(q, prim, first, count, instances, base_instance, idx, fig, kind);
-    uie_pair(kind, g_o2n_ui_what);
+    if (fg_pair(q)) {
+        uie_pair(kind, g_o2n_ui_what);
+    }
     if (fig && !twice) {
         fig_back(q, false);
     }
@@ -39236,7 +39297,7 @@ static void uie_frame(void)
         o2n_ui_forget();
         g_o2n_uie_n[3]++;
     }
-    g_uie.mask_went = g_uie.mask_new = false;
+    g_uie.mask_n[0] = g_uie.mask_n[1] = 0;
     if (g_uie.hold) {
         g_uie.hold--;
         g_o2n_uie_masks[1]++;

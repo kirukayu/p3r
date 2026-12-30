@@ -1298,7 +1298,7 @@ static uint32_t mods_fill(uint32_t top, O2nPmRow *out)
         for (size_t k = strlen(l); k && o2n_pm_text_width(l) > MODS_LABEL; k--) {
             l[k - 1u] = 0;
         }
-        out[i - top] = (O2nPmRow){.label = l, .value = m.bad && m.on ? "Broken" : m.on ? "On" : "Off", .slider = -1.0f, .less = m.on, .more = !m.on, .pending = m.pending || (m.bad && m.on)};
+        out[i - top] = (O2nPmRow){.label = l, .value = m.bad && m.on ? "Broken" : m.held ? "Held back" : m.on ? "On" : "Off", .slider = -1.0f, .less = m.on, .more = !m.on, .pending = m.pending || m.held || (m.bad && m.on)};
     }
     if (n < 2u && !later) {
         return seen;

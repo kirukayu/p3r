@@ -54,6 +54,7 @@ static uint32_t g_files;
 static uint64_t g_id[O2N_MODS_FILES]; /* the containers' numbers, for two of one number */
 static uint32_t g_ids;
 static bool g_armed;     /* mods.start lies there for this run */
+static bool g_held;      /* the set is left out in this run and the next ones, until something is changed */
 static Found *g_found;
 static uint32_t g_nfound;
 static uint8_t *g_buf;
@@ -748,6 +749,7 @@ void o2n_mods_start(const char *dir)
     g_found = NULL;
     g_buf = NULL;
     if (g_files && !begin()) {
+        g_held = true;
         none("the game did not get far with this set twice in a row. Change something in the menu's page Mods, and they are tried again");
         return;
     }
@@ -793,12 +795,14 @@ void o2n_mods_row(uint32_t i, O2nModRow *r)
     r->name = m->name;
     r->on = m->on;
     r->bad = m->bad;
-    r->pending = !m->bad && (m->on ? m->live != place : m->live >= 0);
+    r->held = g_held && m->on && !m->bad;
+    r->pending = !m->bad && !g_held && (m->on ? m->live != place : m->live >= 0);
 }
 
 void o2n_mods_switch(uint32_t i)
 {
     g_mod[i].on = !g_mod[i].on;
+    g_held = false;
 }
 
 bool o2n_mods_move(uint32_t i, bool up)
@@ -808,6 +812,7 @@ bool o2n_mods_move(uint32_t i, bool up)
     }
     const uint32_t k = up ? i - 1u : i + 1u;
     const Mod t = g_mod[i];
+    g_held = false;
     g_mod[i] = g_mod[k];
     g_mod[k] = t;
     return true;

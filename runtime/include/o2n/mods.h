@@ -32,6 +32,7 @@ typedef struct {
     const char *name;
     bool on;
     bool bad;     /* looked at and left out */
+    bool held;    /* left out with all the others: the game did not get far with them. Any change on the page lets them be tried again */
     bool pending; /* not as it is in this run */
 } O2nModRow;
 uint32_t o2n_mods_count(void);
