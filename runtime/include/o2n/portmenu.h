@@ -114,6 +114,8 @@ static inline uint64_t o2n_pm_chord(O2nPmChord *c, uint64_t b, uint64_t now_us, 
 const char *o2n_pm_pad(uint32_t i, uint64_t *target);
 void o2n_pm_set_pad(uint32_t i, uint64_t orig);
 void o2n_pm_setup(bool on, const char *dir); /* dir: the game's folder, for port.ini */
+/* (7.32) At boot, before that: the number of a row as port.ini has it, or none. */
+uint32_t o2n_pm_saved(const char *dir, const char *key, uint32_t none);
 /* (sf349z) Nobody has opened the menu yet (no port.ini, and not in this run): the presents show O2N_PM_HINT for a while. */
 bool o2n_pm_hint(void);
 #define O2N_PM_HINT "Port settings: + and \xe2\x80\x93 together"

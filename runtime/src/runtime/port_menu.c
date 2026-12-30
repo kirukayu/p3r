@@ -39,6 +39,7 @@
 #include "o2n/gate.h"
 #include "o2n/gfx.h"
 #include "o2n/log.h"
+#include "o2n/mods.h"
 #include "o2n/pacing.h"
 #include "o2n/portmenu.h"
 #include "o2n/romfs_io.h"
@@ -471,8 +472,8 @@ static void sgt_tick(void)
 /* (sf130) The deep menu (a player, 12-19: almost everything settable, smooth wherever a value can be, presets for a console
    that is overclocked, no more words than needed). Three pages, L and R; a number's row is a slider whose steps grow while
    a direction is held; the Preset row sets the rows it names and shows Custom once any of them differs. */
-enum { PG_PICTURE, PG_WORLD, PG_SPEED, PG_COUNT };
-static const char *const k_pages[PG_COUNT] = {"Picture", "World", "Speed"};
+enum { PG_PICTURE, PG_WORLD, PG_SPEED, PG_COUNT, PG_MODS = PG_COUNT, PG_ALL }; /* (7.32) the last one only with a folder of mods (o2n/mods.h) */
+static const char *const k_pages[PG_ALL] = {"Picture", "World", "Speed", "Mods"};
 
 typedef struct {
     const char *key;   /* in port.ini */
@@ -785,6 +786,12 @@ static void counter_set(uint32_t v)
     }
 }
 
+/* (7.32) Holding Capture for a clip: the console wants 96 MB for it, which are set aside before the game's memory is (boot.c, o2n_pm_saved): from the next start. */
+static void video_set(uint32_t v)
+{
+    (void)v;
+}
+
 /* (sf122) agreed of 12-18 to the four picture changes in p3r_review_1218: a 55 % floor, LOD 0.35, the outline copies
    cut and 30 % fewer people. Each is a row's start (init), so the menu can take it back; def stays the game's own. (sf130)
    The resolution rows have new keys (res_min, res_max): load() reads sf122's "floor" and "detail" lines into them. */
@@ -820,6 +827,7 @@ static const Setting k_set[] = {
      framegen_set},
     {"controls", "Controls", PG_SPEED, false, 3, 2, 0, {"Direct", "Smooth", "Original", NULL, NULL, NULL}, 0, 0, NULL, camera_ok, camera_set}, /* (sf261) */
     {"fps_counter", "FPS counter", PG_SPEED, true, 2, 0, 0, {"Off", "On", NULL, NULL, NULL, NULL}, 0, 0, NULL, yes, counter_set},
+    {"video", "Video recording", PG_SPEED, false, 2, 0, 0, {"Off", "On", NULL, NULL, NULL, NULL}, 0, 0, NULL, yes, video_set}, /* (7.32) */
 };
 #define SETS (sizeof(k_set) / sizeof(k_set[0]))
 static uint8_t g_cur[SETS];
@@ -878,6 +886,28 @@ static void preset_apply(uint32_t p)
         k_set[i].apply(g_cur[i]);
     }
     g_cur[K_PRESET] = (uint8_t)p;
+}
+
+/* (7.32) Boot, before the menu is set up: a row's number as the file has it, or none. */
+uint32_t o2n_pm_saved(const char *dir, const char *key, uint32_t none)
+{
+    char path[O2N_PATH_MAX], line[128], k[32];
+    snprintf(path, sizeof(path), "%s/port.ini", dir);
+    FILE *f = fopen(path, "r");
+    if (!f) {
+        snprintf(path, sizeof(path), "%s/port.ini.new", dir);
+        f = fopen(path, "r");
+    }
+    unsigned v;
+    while (f && fgets(line, sizeof(line), f)) {
+        if (sscanf(line, "%31[a-z_] = %u", k, &v) == 2 && strcmp(k, key) == 0) {
+            none = v;
+        }
+    }
+    if (f) {
+        fclose(f);
+    }
+    return none;
 }
 
 /* Boot. */
@@ -1226,7 +1256,8 @@ static void rows_fill(const Rows *r, O2nPmRow *out)
         out[k] = (O2nPmRow){.label = s->label, .value = s->val[v < 6u ? v : 0u], .slider = -1.0f, .gap = k && gap, .less = v > 0,
                             .more = v + 1u < s->n,
                             .pending = (s->apply == npc_set && v != o2n_romfs_io_live_overlay() % 3u) ||
-                                       (s->apply == crowd_set && v != o2n_romfs_io_live_overlay() / 3u)}; /* (sf114, sf127) */
+                                       (s->apply == crowd_set && v != o2n_romfs_io_live_overlay() / 3u) ||
+                                       (s->apply == video_set && v != (g_o2n_gfx.record_buf ? 1u : 0u))}; /* (sf114, sf127) */
         if (si == K_PRESET) { /* (sf130) the preset all its rows match, else Custom */
             const uint32_t m = preset_match();
             out[k].value = m < PRESETS ? s->val[m] : "Custom";
@@ -1240,6 +1271,42 @@ static void rows_fill(const Rows *r, O2nPmRow *out)
     }
 }
 
+/* (7.32) The page of the mods: so many of them at once, and under them how their order is changed. */
+#define MODS_SEEN (O2N_PM_ROWS_MAX - 1u)
+#define MODS_LABEL 210.0f /* pixels a name may take beside its value and the arrows */
+static uint32_t mods_seen(void)
+{
+    const uint32_t n = o2n_mods_count();
+    return n < MODS_SEEN ? n : MODS_SEEN;
+}
+
+/* The mods from `top` on; returns the rows to draw. */
+static uint32_t mods_fill(uint32_t top, O2nPmRow *out)
+{
+    static char label[MODS_SEEN][32];
+    const uint32_t n = o2n_mods_count(), seen = mods_seen();
+    bool later = false;
+    for (uint32_t i = 0; i < n; i++) {
+        O2nModRow m;
+        o2n_mods_row(i, &m);
+        later = later || m.pending;
+        if (i < top || i - top >= seen) {
+            continue;
+        }
+        char *const l = label[i - top];
+        o2n_strlcpy(l, m.name, sizeof(label[0]));
+        for (size_t k = strlen(l); k && o2n_pm_text_width(l) > MODS_LABEL; k--) {
+            l[k - 1u] = 0;
+        }
+        out[i - top] = (O2nPmRow){.label = l, .value = m.bad && m.on ? "Broken" : m.on ? "On" : "Off", .slider = -1.0f, .less = m.on, .more = !m.on, .pending = m.pending || (m.bad && m.on)};
+    }
+    if (n < 2u && !later) {
+        return seen;
+    }
+    out[seen] = (O2nPmRow){.label = n > 1u ? "X up, Y down" : "", .value = later ? "At the next start" : "", .slider = -1.0f, .gap = true};
+    return seen + 1u;
+}
+
 static uint64_t input(int32_t *x, int32_t *y)
 {
     *x = __atomic_load_n(&g_pm.in_x, __ATOMIC_RELAXED);
@@ -1247,6 +1314,8 @@ static uint64_t input(int32_t *x, int32_t *y)
     return __atomic_load_n(&g_pm.in_buttons, __ATOMIC_ACQUIRE);
 }
 
+#define B_X (1ull << 2)
+#define B_Y (1ull << 3)
 #define B_L (1ull << 6)
 #define B_R (1ull << 7)
 #define B_ZL (1ull << 8)
@@ -1294,6 +1363,18 @@ static bool row_step(uint32_t si, int32_t by, bool cycle)
     return true;
 }
 
+/* (7.32) A page's rows, r->n of them to choose from; returns how many there are to draw. */
+static uint32_t page_fill(Rows *r, uint32_t page, uint32_t mods_top, O2nPmRow *rows)
+{
+    if (page == PG_MODS) {
+        r->n = mods_seen();
+        return mods_fill(mods_top, rows);
+    }
+    rows_page(r, page);
+    rows_fill(r, rows);
+    return r->n;
+}
+
 /* The menu's thread: from opening to closed. */
 static void run(uint32_t qslot, uint32_t wslot, uint32_t idx)
 {
@@ -1312,8 +1393,9 @@ static void run(uint32_t qslot, uint32_t wslot, uint32_t idx)
     work = NULL;
     const uint64_t t_back = armGetSystemTick();
     /* (sf130) the pages: which have rows, and the tallest (the pages' line stands where it does on that one) */
-    static uint32_t page, sel_of[PG_COUNT];
-    O2nPmTabs tabs = {.name = k_pages, .n = PG_COUNT};
+    static uint32_t page, sel_of[PG_ALL], mods_top;
+    const uint32_t pages = o2n_mods_count() ? PG_ALL : PG_COUNT;
+    O2nPmTabs tabs = {.name = k_pages, .n = pages};
     for (uint32_t p = 0; p < PG_COUNT; p++) {
         Rows t;
         rows_page(&t, p);
@@ -1324,17 +1406,23 @@ static void run(uint32_t qslot, uint32_t wslot, uint32_t idx)
         tabs.rows_max = t.n > tabs.rows_max ? t.n : tabs.rows_max;
         tabs.gaps_max = gaps > tabs.gaps_max ? gaps : tabs.gaps_max;
     }
-    page = page < PG_COUNT ? page : 0;
+    if (pages > PG_MODS) {
+        tabs.rows_max = mods_seen() + 1u > tabs.rows_max ? mods_seen() + 1u : tabs.rows_max;
+        tabs.gaps_max = tabs.gaps_max ? tabs.gaps_max : 1u;
+        while ((float)(tabs.rows_max * 50u + tabs.gaps_max * 20u) > 658.0f && tabs.gaps_max > 1u) { /* what fits under the pages' line */
+            tabs.gaps_max--;
+        }
+    }
+    page = page < pages ? page : 0;
     Rows r;
-    rows_page(&r, page);
     O2nPmRow rows[O2N_PM_ROWS_MAX];
-    rows_fill(&r, rows);
+    uint32_t drawn = page_fill(&r, page, mods_top, rows);
     uint32_t sel = sel_of[page] < r.n ? sel_of[page] : 0;
     float from = (float)sel;
     int32_t sx, sy;
     uint64_t last = input(&sx, &sy), t_move = 0, t_repeat = 0, t0 = now_us(), shown = 0, pictures = 0;
     uint64_t t_close = 0, draw_ticks = 0, t_page = 0;
-    bool dirty = true, stands = false, changed = false;
+    bool dirty = true, stands = false, changed = false, mods_changed = false;
     uint32_t dir_last = 0, rep = 0;
     for (;;) {
         const uint64_t t = now_us();
@@ -1360,20 +1448,49 @@ static void run(uint32_t qslot, uint32_t wslot, uint32_t idx)
             if (down & (B_L | B_R | B_ZL | B_ZR)) { /* (sf130) the next page, or the one before */
                 sel_of[page] = sel;
                 const bool back_one = (down & (B_L | B_ZL)) != 0;
-                page = back_one ? (page ? page - 1u : PG_COUNT - 1u) : (page + 1u < PG_COUNT ? page + 1u : 0u);
+                page = back_one ? (page ? page - 1u : pages - 1u) : (page + 1u < pages ? page + 1u : 0u);
                 tabs.cur = page;
-                rows_page(&r, page);
-                rows_fill(&r, rows);
+                drawn = page_fill(&r, page, mods_top, rows);
                 sel = sel_of[page] < r.n ? sel_of[page] : 0;
                 from = (float)sel;
                 t_move = 0;
                 t_page = t;
                 dirty = true;
+            } else if (page == PG_MODS && step && dir <= 2u && (dir == 1u ? !sel && mods_top : sel + 1u >= r.n && mods_top + r.n < o2n_mods_count())) { /* (7.32) more of them than rows */
+                mods_top = dir == 1u ? mods_top - 1u : mods_top + 1u;
+                drawn = page_fill(&r, page, mods_top, rows);
+                dirty = true;
+            } else if (page == PG_MODS && (down & (B_X | B_Y)) && r.n) { /* a place up or down, and the pill with it */
+                const bool up = (down & B_X) != 0;
+                if (o2n_mods_move(mods_top + sel, up)) {
+                    if (up ? sel != 0 : sel + 1u < r.n) {
+                        from = (float)sel;
+                        sel = up ? sel - 1u : sel + 1u;
+                        t_move = t;
+                    } else {
+                        mods_top = up ? mods_top - 1u : mods_top + 1u;
+                    }
+                    drawn = page_fill(&r, page, mods_top, rows);
+                    mods_changed = dirty = true;
+                }
+            } else if (page == PG_MODS && ((step && dir >= 3u) || (down & B_A)) && r.n) {
+                O2nModRow m;
+                o2n_mods_row(mods_top + sel, &m);
+                if (!(step && dir >= 3u) || m.on == (dir == 3u)) {
+                    o2n_mods_switch(mods_top + sel);
+                    drawn = page_fill(&r, page, mods_top, rows);
+                    mods_changed = dirty = true;
+                }
             } else if (step && dir <= 2u && r.n) {
                 const float f = t_move ? ease((float)(t - t_move) / MOVE_US) : 1.0f;
                 from = from + ((float)sel - from) * f; /* from where the pill is now */
                 sel = dir == 1u ? (sel ? sel - 1u : r.n - 1u) : (sel + 1u < r.n ? sel + 1u : 0u);
                 t_move = t;
+                if (page == PG_MODS && (dir == 1u ? sel + 1u == r.n : !sel) && r.n < o2n_mods_count()) { /* round to the other end */
+                    mods_top = dir == 1u ? o2n_mods_count() - r.n : 0u;
+                    drawn = page_fill(&r, page, mods_top, rows);
+                    dirty = true;
+                }
             } else if ((step && dir >= 3u && r.n) || ((down & B_A) && r.n)) {
                 /* (sf130) a number's steps grow while the direction is held: 1, then 2, then 5 */
                 const int32_t by = (rep < 5u ? 1 : rep < 12u ? 2 : 5) * (dir == 3u ? -1 : 1);
@@ -1396,7 +1513,7 @@ static void run(uint32_t qslot, uint32_t wslot, uint32_t idx)
         if (dirty || moving || !stands || t - shown > 1000000u) {
             const uint64_t d0 = armGetSystemTick();
             const bool box = stands && open >= 1.0f;
-            o2n_pm_draw(pic, PIC_W * 4u, back, &tabs, rows, r.n, from + ((float)sel - from) * mv, open, rows_in, box, out);
+            o2n_pm_draw(pic, PIC_W * 4u, back, &tabs, rows, drawn, from + ((float)sel - from) * mv, open, rows_in, box, out);
             draw_ticks += armGetSystemTick() - d0;
             job = (O2nPmJob){.what = O2N_PM_SHOW, .q = qslot, .w = wslot, .idx = idx, .px = out, .px_w = O2N_PM_RW, .box = box};
             if (o2n_nvn_menu(&job) != 0) {
@@ -1419,6 +1536,9 @@ static void run(uint32_t qslot, uint32_t wslot, uint32_t idx)
     if (changed || g_new_player) { /* (sf349z) the file says, too, that the menu is known */
         save();
         g_new_player = false;
+    }
+    if (mods_changed) {
+        o2n_mods_save(); /* (7.32) */
     }
     o2n_spin_lock(&g_pm.lock);
     for (uint32_t k = 0; k < O2N_PM_PADS; k++) {

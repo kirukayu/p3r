@@ -42,6 +42,7 @@
 #include "o2n/nvn_cmd.h"
 #include "o2n/nvn_fmt.h"
 #include "o2n/log.h"
+#include "o2n/mods.h"
 #include "o2n/movie.h"
 #include "o2n/vdec.h"
 #include "o2n/npdm.h"
@@ -836,6 +837,33 @@ static void o2n_save_user_tick(void); /* P3R fork, below */
 /* (sf204) for reads from the PC: the supervisor's rounds, what they took in us, the longest, those over 1 ms. */
 volatile uint32_t g_o2n_sup_us[4];
 
+/* (7.32) What the last fixes saw, a line in the log after three minutes and then every ten: the log of a player holds errors only otherwise. */
+extern volatile uint32_t g_o2n_uie_masks[3], g_o2n_idle_n[6]; /* nvn_dk.c, idle.h */
+static void tally_tick(void)
+{
+    static u64 next;
+    static uint32_t least = ~0u;
+    const uint32_t frames = __atomic_load_n(&g_o2n_gfx.frames, __ATOMIC_RELAXED), room = g_o2n_texpool_now[2];
+    if (!frames) {
+        return;
+    }
+    if (frames > 300u && room && room < least) {
+        least = room;
+    }
+    const u64 now = armTicksToNs(armGetSystemTick()) / 1000000000ull;
+    if (!next) {
+        next = now + 180u;
+    }
+    if (now < next) {
+        return;
+    }
+    next = now + 600u;
+    O2N_HEAD("so far: %u frames, frame generation %s; masks of the interface: %u pairs not alike, %u frames whole, %u draws; poses: %u looked at, %u seen before (order %u to %u), %u not read, %u other; "
+             "textures %u MB of %u, room %u MB, the least %u; recording %s",
+             frames, g_o2n_fg_on ? "on" : "off", g_o2n_uie_masks[0], g_o2n_uie_masks[1], g_o2n_uie_masks[2], g_o2n_idle_n[0], g_o2n_idle_n[1], g_o2n_idle_n[2], g_o2n_idle_n[3], g_o2n_idle_n[4],
+             g_o2n_idle_n[5], g_o2n_texpool_now[1], g_o2n_texpool_now[0], room, least == ~0u ? 0u : least, g_o2n_gfx.record_buf ? "on" : "off");
+}
+
 static void supervise(Handle game_thread)
 {
     svcSetThreadPriority(CUR_THREAD_HANDLE, SUPERVISOR_PRIORITY);
@@ -870,6 +898,8 @@ static void supervise(Handle game_thread)
         o2n_stall_gap_tick();
         o2n_save_user_tick();
         o2n_saves_tick(); /* (sf581) */
+        o2n_mods_tick(__atomic_load_n(&g_o2n_gfx.frames, __ATOMIC_RELAXED)); /* (7.32) */
+        tally_tick();
         o2n_diagfile_tick(); /* one write of a diagnostic file, if one is queued */
         /* (sf204) the lines below only when the log takes them: at this priority they hold up whatever runs on this core */
         if (o2n_log_get_level() < O2N_LOG_INFO && armTicksToNs(armGetSystemTick() - last) >= STATUS_EVERY_NS) {
@@ -2309,7 +2339,9 @@ int o2n_boot(const O2nConfig *cfg, const O2nGameInfo *gi, const char *game,
        graphics service hands it to am on the game's own am session, after
        game entry (gfx_service.c record_start), when no cleanup() can shrink
        the heap over it any more. */
-    if (cfg->video_capture) {
+    char pm_dir[O2N_PATH_MAX];
+    snprintf(pm_dir, sizeof(pm_dir), "%s/%s", O2N_GAMES_DIR, game);
+    if (cfg->video_capture || (gi->port_menu && o2n_pm_saved(pm_dir, "video", 0) == 1u)) { /* (7.32) the menu's row Video recording */
         uint64_t with = g_b.extra + O2N_VIDEO_CAPTURE_BYTES;
         rc = o2n_heap_set_extra(with, NULL);
         if (R_FAILED(rc)) {
@@ -3921,6 +3953,11 @@ int o2n_boot(const O2nConfig *cfg, const O2nGameInfo *gi, const char *game,
     }
     if (o2n_title()) {
         o2n_strlcpy(g_b.dump.romfs, o2n_title_loose() ? o2n_title_loose() : O2N_TITLE_GAME, sizeof(g_b.dump.romfs));
+    }
+    if (o2n_title()) { /* (7.32) */
+        char dir[O2N_PATH_MAX];
+        snprintf(dir, sizeof(dir), "%s/%s", O2N_GAMES_DIR, game);
+        o2n_mods_start(dir);
     }
     if (o2n_romfs_start(g_b.dump.romfs, hide, gi->romfs_hide_count)) {
         /* Ranges of RomFS files served from movies.pack (o2n/romfs.h). */
