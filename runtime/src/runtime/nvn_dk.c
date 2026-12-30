@@ -10467,6 +10467,7 @@ static uint32_t srv_word(const NvnReplayState *rs, uint32_t ns, uint32_t off)
 
 /* The handle a bank 2 record makes (nvn_pack.h O2N_PACK_C2_*): from the runtime's copy of bank 2, or with
    O2N_PACK_C2_SRV from the stage's shader resource view table. */
+static uint32_t g_idle_from, g_idle_to; /* (7.32) idle.h: the texture handle of the bones a frame ago, and the one that stands for it in the draw that goes out; 0: none */
 static uint32_t c2tex_handle(const NvnReplayState *rs, uint32_t ns, const NvnC2Tex *t)
 {
     const bool srv = (t->kind & O2N_PACK_C2_SRV) != 0;
@@ -10478,6 +10479,9 @@ static uint32_t c2tex_handle(const NvnReplayState *rs, uint32_t ns, const NvnC2T
         h |= (srv ? srv_word(rs, ns, t->samp) : c2_word(rs, ns, t->samp)) << 20;
     } else if (kind == O2N_PACK_C2_SAMP_IMM) {
         h |= (uint32_t)t->samp << 20;
+    }
+    if (__builtin_expect(g_idle_from != 0, 0) && h == g_idle_from && ns == NVN_STAGE_VERTEX) {
+        return g_idle_to;
     }
     return h;
 }
@@ -32036,6 +32040,7 @@ static uint32_t vol_draw(NvnQueueHost *q, const RecDraw *r);
 
 #include "lampjoin.h" /* (gpu_lamp_join) */
 #include "people.h" /* (sf368) gpu_framegen = .. drawn */
+#include "idle.h" /* (7.32) */
 
 static void binds_send(DkCmdBuf cb, DkStage st, const StageBinds *b, const StageBinds *was)
 {
@@ -35753,6 +35758,9 @@ quiet:
         }
         OPP_MARK(g_opp_dd, 0); /* (sf133) */
         boxc_first(q); /* (sf315) before the draw is bound */
+        if (__builtin_expect((g_o2n_fg_on | g_idle_from) != 0, 0)) {
+            idle_look(q); /* (7.32) */
+        }
         const bool ready_ = draw_ready(q, r->prim);
         OPP_MARK(g_opp_dd, 1); /* (sf133) */
         if (__builtin_expect(lkp != 0, 0) && !ready_) {
