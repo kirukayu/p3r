@@ -26363,13 +26363,17 @@ static __attribute__((noinline)) void asc_wipe(NvnQueueHost *q, const AscPend *d
     g_o2n_pt_n[PT_N_WINDOWS]++;
 }
 
-/* A draw that asc_draw cut behind such a wipe while gpu_framegen's made pictures are bound and gpu_ui_even is on: a part of the interface that has moved goes out twice then, half way into the picture that is seen first (uie_draw), and a cut
-   draw is never asked about. A speech window slides. So asc_draw leaves the pieces here and says "as it is"; the draw is asked about first, whole, as ever, and goes out in the pieces when it stands still. */
+/* A draw that asc_draw cut while gpu_framegen's made pictures are bound and gpu_ui_even is on: a part of the interface that has moved goes out twice then, half way into the picture that is seen first (uie_draw), and a cut
+   draw is never asked about. A speech window slides. So asc_draw leaves the pieces here and says "as it is"; the draw is asked about first, whole, as ever, and goes out in the pieces when it stands still.
+   (7.32) Behind any mask, not a speech window's alone. The mask itself went out twice, half way in the picture seen first, and what shows through it once, where it is now: every second picture had only what the two have in common, a caption or a
+   picture that slides in was cut off on one side. The pieces hold the mask's both places (uie_try), so what goes out twice goes out in them, too. */
 static uint64_t g_asc_late; /* the queue's count of records at that draw, + 1; its pieces are in g_asc_list */
+static uint32_t g_uie_pieces; /* (7.32) of the draw uie_try is asked about: how many of g_asc_list are its */
 static __attribute__((noinline)) bool asc_even(NvnQueueHost *q, uint32_t prim, uint32_t first, uint32_t count, uint32_t instances, uint32_t base_instance, const RecDrawIdx *idx)
 {
     const bool late = g_asc_late == q->records + 1u;
     g_asc_late = 0; /* for this draw alone, whatever becomes of it */
+    g_uie_pieces = late ? g_asc_n : 0u;
     if (uie_draw(q, prim, first, count, instances, base_instance, idx)) {
         return true;
     }
@@ -26513,10 +26517,10 @@ static int asc_draw(NvnQueueHost *q, uint32_t prim, bool indexed, uint32_t first
             if (blend && (ch & 8u) && b.alphaBlendOp == DkBlendOp_Add && b.srcAlphaBlendFactor == DkBlendFactor_Zero && b.dstAlphaBlendFactor == DkBlendFactor_Zero) {
                 asc_drop(rs, (uint32_t)i, ASC_WHY_ALPHA); /* the second of the window's two pictures wipes the shape of its plate: nothing big reads it from here on, and the letters that follow need not be followed */
             }
-            if (__builtin_expect(g_fg_bound != 0, 0) && g_o2n_ui_even) {
-                g_asc_late = q->records + 1u; /* first whether it has moved: asc_even */
-                return 0;
-            }
+        }
+        if (__builtin_expect(g_fg_bound != 0, 0) && g_o2n_ui_even) {
+            g_asc_late = q->records + 1u; /* first whether it has moved: asc_even */
+            return 0;
         }
         dkCmdBufSetScissors(q->cb, 0, &l[0], 1);
         rs->as_cut = 1;
@@ -38917,9 +38921,17 @@ static NvnWinHost *fg_take(NvnQueueHost *q, uint32_t tex, O2nTaau3In *in)
 static uint32_t g_ui_even;        /* the setting: 0 off, 1 on, 2 loaded */
 volatile uint32_t g_o2n_ui_even;  /* a test's switch */
 volatile uint32_t g_o2n_uie_n[4]; /* draws sent twice; left as they are: the state, no room; frames forgotten */
+/* (7.32) The interface's masks: a shape is drawn into the picture's alpha, and what comes behind it shows where that is. The two belong together: with one of them half way and the other where it is now (it is not known again: its texture slides, it has other
+   vertices, another shader), the picture seen first has a part of it cut off. That such a pair is not of one mind is known only at the second of them, when the first has gone out; so from then on, for a second, all masks and what shows through them stay at the
+   game's pace, whole, and the question goes on being asked. */
+#define UIE_HOLD 30u /* frames of the game */
+enum { UIE_PLAIN, UIE_MASK, UIE_SHOWN, UIE_WIPE };
+volatile uint32_t g_o2n_uie_masks[3]; /* pairs that were not of one mind; frames held; draws held */
 static struct {
     DkMemBlock mem;
     bool tried, asked; /* asked: this frame's draws have gone through o2n_ui_half */
+    bool mask_went, mask_new; /* since the last wipe: a mask has moved, a mask nobody knew */
+    uint32_t hold;            /* frames left */
     uint32_t frame, at;
     float moved[2][O2N_MOVED][4]; /* (sf528) where this frame's draws that go out twice lie, both ways of them, and the last frame's: left, top, right, bottom, pixels of the window's picture (people_out.glsl, stands()) */
     uint32_t moved_n[2];
@@ -38958,11 +38970,67 @@ static uint32_t uie_put(const void *v, uint32_t bytes, DkGpuAddr *at)
 #define UIE_MOST 3072u /* uimove.c UIH_MOST: vertices of one draw */
 static uint8_t uie_ix[6144u * 4u] __attribute__((aligned(64))); /* the draw's indices */
 static void uie_moved(const NvnReplayState *rs, const uint8_t *a, const uint8_t *b, uint32_t count, const float m[16]);
+/* (7.32) What a draw has to do with the picture's alpha: it draws a mask, it shows through one, it wipes them. */
+static uint32_t uie_kind(const NvnReplayState *rs)
+{
+    DkColorState cs;
+    DkBlendState b;
+    dkColorStateDefaults(&cs);
+    dkBlendStateDefaults(&b);
+    if (rs->have_qc & 1u) {
+        memcpy(&cs, &rs->qc_color, 4);
+    }
+    if (rs->have_qc & 2u) {
+        memcpy(&b, &rs->qc_blend0, 4);
+    }
+    const uint32_t ch = rs->have_qc & 4u ? rs->qc_chmask & 0xFu : 0xFu;
+    const bool blend = (cs.blendEnableMask & 1u) != 0;
+    if (blend && (ch & 7u) && (b.srcColorBlendFactor == DkBlendFactor_DstAlpha || b.srcColorBlendFactor == DkBlendFactor_InvDstAlpha || b.dstColorBlendFactor == DkBlendFactor_DstAlpha || b.dstColorBlendFactor == DkBlendFactor_InvDstAlpha)) {
+        return UIE_SHOWN;
+    }
+    if (!(ch & 8u)) {
+        return UIE_PLAIN;
+    }
+    if (blend && b.alphaBlendOp == DkBlendOp_Add && b.srcAlphaBlendFactor == DkBlendFactor_Zero) {
+        return b.dstAlphaBlendFactor == DkBlendFactor_Zero ? UIE_WIPE : UIE_PLAIN;
+    }
+    return UIE_MASK;
+}
+
+/* What the last frame knows of it (O2N_UI_*): are the masks since the last wipe and this draw of one mind? */
+static void uie_pair(uint32_t kind, uint32_t what)
+{
+    if (kind == UIE_MASK) {
+        g_uie.mask_went |= what == O2N_UI_MOVED;
+        g_uie.mask_new |= what == O2N_UI_NEW;
+    } else if (kind == UIE_SHOWN) {
+        if ((what == O2N_UI_NEW && g_uie.mask_went) || (what == O2N_UI_MOVED && g_uie.mask_new)) {
+            g_uie.hold = UIE_HOLD;
+            g_o2n_uie_masks[0]++;
+        }
+    } else if (kind == UIE_WIPE) {
+        g_uie.mask_went = g_uie.mask_new = false;
+    }
+}
+
+/* A test against the stencil that lets some pixels through and others not, or a draw that changes it: the shape there is this frame's alone, and a second time it would be changed twice. */
+static bool uie_stencil(const NvnReplayState *rs)
+{
+    const DkDepthStencilState *const d = &rs->ds;
+    if (!rs->have_ds || !rs->last_rt.depth.tex || !d->stencilTestEnable) {
+        return false;
+    }
+    return d->stencilFrontCompareOp != DkCompareOp_Always || d->stencilFrontPassOp != DkStencilOp_Keep || d->stencilFrontDepthFailOp != DkStencilOp_Keep;
+}
+
 /* A draw into the two pictures: true: it has gone out, twice. */
 /* fig: (sf363) it shows the figure of a battle's lists, whose picture holds the pose half way: it goes out twice though it may stand itself. */
-static __attribute__((noinline)) bool uie_try(NvnQueueHost *q, uint32_t prim, uint32_t first, uint32_t count, uint32_t instances, uint32_t base_instance, const RecDrawIdx *idx, bool fig)
+static __attribute__((noinline)) bool uie_try(NvnQueueHost *q, uint32_t prim, uint32_t first, uint32_t count, uint32_t instances, uint32_t base_instance, const RecDrawIdx *idx, bool fig, uint32_t kind)
 {
     NvnReplayState *rs = &q->rs;
+    const uint32_t pieces = g_uie_pieces;
+    g_uie_pieces = 0;
+    g_o2n_ui_what = O2N_UI_NEW; /* whoever is not even asked about */
     const bool first_own = ah_first(); /* the picture seen first is the frame's own, and its layers (two) are the one made after it; else the made one */
     if (!fg_pair(q) || g_fg_cnt != (first_own ? 2u : 1u) || instances != 1u || rs->qc_stride0 != O2N_UI_STRIDE || rs->qc_attr[0] != QC_ATTR_POS || rs->qc_attr[1] != QC_ATTR_COLOUR || qc_stage_key(rs, DkStage_Vertex) != QC_VS_KEY) {
         return false;
@@ -39007,9 +39075,22 @@ static __attribute__((noinline)) bool uie_try(NvnQueueHost *q, uint32_t prim, ui
         }
     }
     d.v = cap_cpu(rs->qc_vb0 + (uint64_t)lo * O2N_UI_STRIDE, (uint64_t)d.count * O2N_UI_STRIDE);
-    const void *const half = o2n_ui_half(&d);
+    const NvnTexHost *const to = nvn_tex_host(rs->last_rt.color[0].tex);
+    const DkScissor whole = {0, 0, 0xFFFF, 0xFFFF}, *const sc = rs->have_sc0 ? &rs->sc[0] : &whole;
+    if (to) {
+        const uint32_t x1 = sc->x + sc->width, y1 = sc->y + sc->height;
+        d.cut[0] = sc->x < to->width ? sc->x : to->width;
+        d.cut[1] = sc->y < to->height ? sc->y : to->height;
+        d.cut[2] = x1 < to->width ? x1 : to->width;
+        d.cut[3] = y1 < to->height ? y1 : to->height;
+    }
+    const void *half = o2n_ui_half(&d);
     g_uie.asked = true;
     DkGpuAddr at;
+    if (half && ((g_uie.hold && kind != UIE_PLAIN) || uie_stencil(rs))) { /* (7.32) */
+        g_o2n_uie_masks[2]++;
+        half = NULL;
+    }
     if (!half && !fig) {
         return false;
     }
@@ -39017,6 +39098,7 @@ static __attribute__((noinline)) bool uie_try(NvnQueueHost *q, uint32_t prim, ui
         at = rs->qc_vb0 + (uint64_t)lo * O2N_UI_STRIDE;
     } else if (!uie_put(half, d.count * O2N_UI_STRIDE, &at)) {
         g_o2n_uie_n[2]++;
+        g_o2n_ui_what = O2N_UI_NEW; /* it goes out once, as one nobody knows */
         return false;
     }
     uie_moved(rs, half ? half : d.v, d.v, d.count, m); /* (sf528) */
@@ -39043,6 +39125,9 @@ static __attribute__((noinline)) bool uie_try(NvnQueueHost *q, uint32_t prim, ui
     DkColorWriteState w;
     dkColorWriteStateDefaults(&w);
     const uint32_t mask = (rs->have_qc & 4 ? rs->qc_chmask : w.masks) & 0xFu, own = mask, rest = mask << 4 | (first_own ? mask << 8 : 0u);
+    /* (7.32) its scissor half way, where that has moved as well; the pieces (asc_even) are cut with the one of now */
+    const bool slid = half && d.cut[2] && memcmp(g_o2n_ui_cut, d.cut, sizeof(d.cut)) != 0;
+    const DkScissor then = {g_o2n_ui_cut[0], g_o2n_ui_cut[1], g_o2n_ui_cut[2] > g_o2n_ui_cut[0] ? g_o2n_ui_cut[2] - g_o2n_ui_cut[0] : 0u, g_o2n_ui_cut[3] > g_o2n_ui_cut[1] ? g_o2n_ui_cut[3] - g_o2n_ui_cut[1] : 0u};
     for (uint32_t k = 0; k < 2u; k++) {
         const bool early = k == 0;
         const DkBufExtents e = {early ? at : rs->qc_vb0, early ? d.count * O2N_UI_STRIDE : (uint32_t)rs->qc_vb0_size};
@@ -39052,10 +39137,19 @@ static __attribute__((noinline)) bool uie_try(NvnQueueHost *q, uint32_t prim, ui
         }
         dkCmdBufBindColorWriteState(cb, &w);
         dkCmdBufBindVtxBuffers(cb, 0, &e, 1);
-        if (idx) {
-            dkCmdBufDrawIndexed(cb, (DkPrimitive)prim, count, 1, 0, early ? base - (int32_t)lo : base, base_instance);
-        } else {
-            dkCmdBufDraw(cb, (DkPrimitive)prim, count, 1, early ? 0u : first, base_instance);
+        const bool alone = early && slid;
+        for (uint32_t i = 0, n = pieces && !alone ? pieces : 1u; i < n; i++) {
+            if (alone || pieces) {
+                dkCmdBufSetScissors(cb, 0, alone ? &then : &g_asc_list[i], 1);
+            }
+            if (idx) {
+                dkCmdBufDrawIndexed(cb, (DkPrimitive)prim, count, 1, 0, early ? base - (int32_t)lo : base, base_instance);
+            } else {
+                dkCmdBufDraw(cb, (DkPrimitive)prim, count, 1, early ? 0u : first, base_instance);
+            }
+        }
+        if (alone || pieces) {
+            dkCmdBufSetScissors(cb, 0, sc, 1);
         }
     }
     color_mask_bind(q);
@@ -39066,7 +39160,9 @@ static __attribute__((noinline)) bool uie_try(NvnQueueHost *q, uint32_t prim, ui
 static bool uie_draw(NvnQueueHost *q, uint32_t prim, uint32_t first, uint32_t count, uint32_t instances, uint32_t base_instance, const RecDrawIdx *idx)
 {
     const bool fig = __builtin_expect(g_fig_go == 2u, 0) && fig_shown(&q->rs); /* (sf363) */
-    const bool twice = uie_try(q, prim, first, count, instances, base_instance, idx, fig);
+    const uint32_t kind = uie_kind(&q->rs);
+    const bool twice = uie_try(q, prim, first, count, instances, base_instance, idx, fig, kind);
+    uie_pair(kind, g_o2n_ui_what);
     if (fig && !twice) {
         fig_back(q, false);
     }
@@ -39131,6 +39227,11 @@ static void uie_frame(void)
     } else {
         o2n_ui_forget();
         g_o2n_uie_n[3]++;
+    }
+    g_uie.mask_went = g_uie.mask_new = false;
+    if (g_uie.hold) {
+        g_uie.hold--;
+        g_o2n_uie_masks[1]++;
     }
     g_uie.asked = false;
     g_uie.frame = (g_uie.frame + 1u) % UIE_FRAMES;

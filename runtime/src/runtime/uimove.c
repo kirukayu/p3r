@@ -96,6 +96,7 @@ typedef struct {
     uint32_t next;   /* the next one of the same head, + 1 */
     float c[2], s[2]; /* its first vertices' middle on the screen and what they span there: pixels of 1280x720 */
     float m[16];
+    uint32_t cut[4]; /* its scissor */
     bool taken;
 } UiThing;
 typedef struct {
@@ -111,6 +112,7 @@ static uint32_t g_uih_seq; /* (sf289) the thing after the one the draw before wa
 #define UIH_LOST 0xFFFFFFFFu
 static float (*g_uih_out)[12];
 volatile uint32_t g_o2n_ui_n[6];
+uint32_t g_o2n_ui_what, g_o2n_ui_cut[4];
 
 static bool uih_ready(void)
 {
@@ -255,6 +257,7 @@ static UiThing *uih_partner(const UiList *l, UiList *was, const UiThing *t, uint
 
 const void *o2n_ui_half(const O2nUiDraw *d)
 {
+    g_o2n_ui_what = O2N_UI_NEW;
     if (!uih_ready() || !d->m || !d->v || !d->count || d->stride != O2N_UI_STRIDE) {
         return NULL;
     }
@@ -268,6 +271,7 @@ const void *o2n_ui_half(const O2nUiDraw *d)
     float (*const v)[12] = l->v + l->at;
     uih_copy(v[0], d->v, d->count);
     memcpy(t->m, d->m, sizeof(t->m));
+    memcpy(t->cut, d->cut, sizeof(t->cut));
     t->at = l->at;
     t->n = d->count;
     t->next = 0;
@@ -341,9 +345,14 @@ const void *o2n_ui_half(const O2nUiDraw *d)
     }
     if (!(far_ > 0.01f) && !(fade > 0.002f)) { /* a hundredth of a pixel, half a step of a colour */
         g_o2n_ui_n[0]++;
+        g_o2n_ui_what = O2N_UI_STILL;
         return NULL;
     }
     g_o2n_ui_n[1]++;
+    g_o2n_ui_what = O2N_UI_MOVED;
+    for (uint32_t k = 0; k < 4u; k++) { /* a window that slides takes its scissor along: with the new one alone the picture half way lost a strip on the side it goes away from */
+        g_o2n_ui_cut[k] = best->cut[2] ? (best->cut[k] + t->cut[k] + (k >> 1)) / 2u : t->cut[k];
+    }
     return g_uih_out;
 }
 

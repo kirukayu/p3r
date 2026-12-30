@@ -12,6 +12,7 @@ typedef struct {
     uint32_t stride, window;   /* window: the target is the window's picture */
     const uint8_t *v;          /* the first vertex, in the game's memory (the CPU does not cache it) */
     const float *m;            /* the vertex shader's matrix, 16 floats (columns); NULL: not known */
+    uint32_t cut[4];           /* the scissor, for o2n_ui_half: left, top, right, bottom; all 0: not told */
 } O2nUiDraw;
 
 /* Test: poke how many frames to record (up to 120); g_o2n_ui_done: the number of the last file written, ui-<n>.bin in the log folder. */
@@ -26,6 +27,9 @@ void o2n_ui_frame(uint32_t present); /* a present */
 #define O2N_UI_STRIDE 48u /* FDefaultVS's vertex: place (4 floats), colour (4), texture coordinates (2), and two more */
 /* The draw's vertices half way (count of them, O2N_UI_STRIDE bytes each; good until the next call); NULL: it stands still, is new, or is another one. m is needed. */
 const void *o2n_ui_half(const O2nUiDraw *d);
+/* What the last call found: the thing stands, it has moved (that is when there are vertices half way), or nobody knows it from the last frame; and, where it has moved, the scissor half way. */
+enum { O2N_UI_STILL, O2N_UI_MOVED, O2N_UI_NEW };
+extern uint32_t g_o2n_ui_what, g_o2n_ui_cut[4];
 void o2n_ui_next(void); /* a frame is done: its draws are the last ones now */
 void o2n_ui_forget(void);
 extern volatile uint32_t g_o2n_ui_n[6]; /* draws asked for: that stood still, moved, were new, too much for the lists; frames; draws that chose among several */
