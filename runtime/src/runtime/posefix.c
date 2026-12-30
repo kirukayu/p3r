@@ -327,13 +327,30 @@ static bool same_sections(const uint8_t *a, const uint8_t *b)
     return x->n == y->n && (x->n <= 0 || !memcmp(x->p, y->p, (size_t)x->n * 4u));
 }
 
+/* The hole in the mesh holds a byte of the frame's number: whoever comes back into sight after 257 frames, 513 and so on looks as if he had been there in the last one, and got the pose of seconds ago for it. So the whole number stands here as well.
+   (Where another mesh has taken the place, the byte decides alone, as before.) */
+#define WHEN_SLOTS 1024u /* a power of two */
+static struct {
+    const uint8_t *mesh;
+    uint32_t frame;
+} g_when[WHEN_SLOTS];
+
+static bool long_ago(const uint8_t *mesh, uint32_t frame)
+{
+    const uint32_t h = (uint32_t)(((uint64_t)(uintptr_t)mesh >> 4) * 0x9E3779B97F4A7C15ull >> 54); /* 10 bits */
+    const bool is = g_when[h].mesh == mesh && frame - g_when[h].frame > 200u;
+    g_when[h].mesh = mesh;
+    g_when[h].frame = frame;
+    return is;
+}
+
 static void pose_update(uint8_t *mesh, void *cache, void *list, uint8_t *data, void *scene, uint32_t frame, uint32_t number)
 {
     uint8_t *const last = *(uint8_t **)(mesh + MESH_DATA);
     g_given = false;
     g_turning = NULL;
     g_o2n_pose_n[POSEN_SEEN]++;
-    const uint8_t since = (uint8_t)(frame - mesh[MESH_SPARE]);
+    const uint8_t since = long_ago(mesh, frame) ? 0xFFu : (uint8_t)(frame - mesh[MESH_SPARE]);
     if (last && since > 1u && since < 200u) {
         g_o2n_pose_n[POSEN_GAPS]++;
         g_o2n_pose_n[POSEN_MISSED] += since - 1u;
