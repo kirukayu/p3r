@@ -8,6 +8,7 @@
 
 #include "o2n/ipc.h"
 #include "o2n/log.h"
+#include "o2n/puts.h"
 #include "o2n/romfs_io.h"
 #include "o2n/spin.h"
 #include "o2n/util.h"
@@ -155,6 +156,23 @@ static const char *name_of(uint32_t entry)
     return g_names && g_names[entry] ? g_names[entry] : "?";
 }
 
+/* P3R fork (7.32): the number of a file by its path; -1: there is none. */
+int32_t o2n_romfs_io_find(const char *path)
+{
+    const O2nRomfsImage *img = __atomic_load_n(&g_img, __ATOMIC_ACQUIRE);
+    for (uint32_t i = 0; img && g_names && i < img->file_count; i++) {
+        const char *a = g_names[img->files[i].entry], *b = path;
+        while (a && *a && *a == *b) {
+            a++;
+            b++;
+        }
+        if (a && *a == *b) {
+            return (int32_t)img->files[i].entry;
+        }
+    }
+    return -1;
+}
+
 void o2n_romfs_io_set_lazy(O2nRomfsLazy *lazy, uint32_t session, uint32_t fs_object,
                            const char *root)
 {
@@ -181,11 +199,15 @@ void o2n_romfs_io_set_overlay(uint32_t k, const O2nRovl *ov, uint32_t n, const O
 
 bool o2n_romfs_io_have_overlay(uint32_t k)
 {
-    return k < O2N_ROVL_SETS && __atomic_load_n(&g_ovl_set[k].ov, __ATOMIC_ACQUIRE) != NULL;
+    return k < O2N_ROVL_SETS && (k < o2n_puts_sets() || __atomic_load_n(&g_ovl_set[k].ov, __ATOMIC_ACQUIRE) != NULL); /* (7.32) puts: a game packed anew */
 }
 
 void o2n_romfs_io_use_overlay(uint32_t k)
 {
+    if (o2n_puts_sets()) { /* (7.32) */
+        o2n_puts_use(k);
+        return;
+    }
     if (o2n_romfs_io_have_overlay(k) && __atomic_exchange_n(&g_ovl, &g_ovl_set[k], __ATOMIC_ACQ_REL) != &g_ovl_set[k]) {
         O2N_INFO("romfs: overlay set %u serves from now on (%u ranges)", k, g_ovl_set[k].n);
     }
@@ -547,12 +569,47 @@ static uint32_t read_with(const O2nRomfsHandle *h, uint32_t entry, uint64_t off,
     return 0;
 }
 
+/* P3R fork (7.32): what a file has to be zero in (o2n_romfs_io_set_zeros), in what was just read of it. */
+static const O2nRomfsZero *g_zero;
+static uint32_t g_zeros;
+
+void o2n_romfs_io_set_zeros(const O2nRomfsZero *z, uint32_t n)
+{
+    g_zero = z;
+    g_zeros = n;
+}
+
+static void zeros_in(uint32_t entry, uint64_t off, uint64_t addr, uint64_t size)
+{
+    uint32_t lo = 0, hi = g_zeros;
+    while (lo < hi) {
+        const uint32_t m = (lo + hi) / 2u;
+        if (g_zero[m].entry < entry || (g_zero[m].entry == entry && g_zero[m].at + g_zero[m].n <= off)) {
+            lo = m + 1u;
+        } else {
+            hi = m;
+        }
+    }
+    for (; lo < g_zeros && g_zero[lo].entry == entry && g_zero[lo].at < off + size; lo++) {
+        for (uint32_t i = 0; i < g_zero[lo].n; i++) {
+            const uint64_t a = g_zero[lo].at + i;
+            if (a >= off && a < off + size) {
+                *(volatile uint8_t *)(uintptr_t)(addr + (a - off)) = 0;
+            }
+        }
+    }
+}
+
 /* [off, off + size) of file entry's own data into addr. */
 static uint32_t own_read(uint32_t entry, uint64_t off, uint64_t addr, uint64_t size)
 {
     O2nRomfsLazy *z = g_lazy && g_lazy[entry].lazy ? &g_lazy[entry] : NULL;
     if (!z) {
-        return read_with(&g_handles[entry], entry, off, addr, size);
+        const uint32_t rc1 = read_with(&g_handles[entry], entry, off, addr, size);
+        if (__builtin_expect(g_zeros && !rc1, 0)) {
+            zeros_in(entry, off, addr, size);
+        }
+        return rc1;
     }
     O2nRomfsHandle h;
     uint32_t rc = lazy_take(entry, z, &h);
@@ -569,6 +626,9 @@ static uint32_t g_ovl_live; /* (sf114) the set of the last overlay read */
 
 uint32_t o2n_romfs_io_live_overlay(void)
 {
+    if (o2n_puts_sets()) { /* (7.32) */
+        return o2n_puts_live();
+    }
     return __atomic_load_n(&g_ovl_live, __ATOMIC_RELAXED);
 }
 

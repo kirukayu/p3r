@@ -11,13 +11,17 @@
  * who is who.
  */
 
-#define PE_DRAWS 192u /* (less than 255: o2n_people_send counts them in bytes) */
-#define PE_SETS 64u
+#define PE_DRAWS 240u /* (less than 255: o2n_people_send counts them in bytes) */
+#define PE_SETS 112u /* (7.32) 64: a town is more */
 #define PE_VERTS 131072u /* a frame */
 #define PE_HALF (PE_VERTS * 24u)
 #define PE_VS 0x57C0000000000000ull /* and the low 48 bits of the game's key */
 #define PE_VS_ONCE 0x57C1000000000000ull /* (sf485) the same, and the last place comes out of the last list */
 #define PE_FAR 150.0f /* the world's units (centimetres) a frame: whoever went farther was put there */
+volatile uint32_t g_o2n_pe_fast = 25u; /* (7.32) or went so many hundredths of his distance from the camera: half way he would leave a strip open that nobody has seen, a sixth of the screen wide (the common attack). 0: a test: as until 7.31 */
+volatile uint32_t g_o2n_pe_fasts;      /* since the start: whoever was left where he is for it */
+static uint64_t g_pe_fast_at; /* (7.32) the last frame somebody was left where he is in, for he went too far: no picture is made after it, he would not go on in it and the camera would (ah_look) */
+static uint64_t g_pe_torn; /* (7.32) the frame the camera is torn round in (ah_look): nobody is shown half way in it */
 enum { PEN_DRAWS, PEN_SETS, PEN_VERTS, PEN_IDX, PEN_SHADER, PEN_SHAPE, PEN_ROOM, PEN_FADES, PEN_OWN, PEN_MADE, PEN_SENT, PEN_PUT, PEN_UNREAD, PEN_KIN, PEN_BIG, PEN_N };
 volatile uint32_t g_o2n_pe_on;       /* a test's switch */
 volatile uint32_t g_o2n_pe_faint = 12u; /* (sf481) of whom so many hundredths are left and fewer: not drawn once more; 0: a test: everybody is */
@@ -36,6 +40,7 @@ typedef struct {
     float pos[3]; /* where they stand */
     float share;  /* how much of them there is; less than 1: they fade before the camera (notes/fade) */
     bool put;     /* they were put somewhere else */
+    bool crowd;   /* (7.32) a passer-by without bones (pb_who): these numbers are all of him */
     bool cut;     /* their shader leaves parts of them out by a texture */
     bool paler;   /* there was another share of them in the last frame, or it is not all of them now: the last picture's colours are not theirs */
     bool turns;   /* (sf469) its axes are known, now and a frame ago ... */
@@ -68,6 +73,7 @@ static struct {
     uint32_t at, verts; /* (sf469) its vertices, in the other half of the memory */
     uint64_t vs;        /* (sf485) */
     float r0[9];        /* its axes in the frame before */
+    float r1[9];        /* (7.32) and then */
 } g_pe_was[PE_SETS]; /* the last frame's */
 static uint32_t g_pe_was_n;
 
@@ -87,6 +93,18 @@ static struct {
     uint32_t count, set;
     int32_t base;
 } g_pe_dwas[PE_DRAWS]; /* the last list's draws */
+/* (7.32) The next pose (put_next.py). Between two frames' own pictures people are drawn between the two poses the game has drawn them in, and not between the last two: then a frame's own picture is left as it is, they are as new as the world round them, and where a
+ * frame stays for three refreshes their limbs go on evenly, too. So the last frame's list is kept whole beside the next one's: whoever was in it has no marks in the world of the made picture (pass 1, DRAWN), and has to be drawn whether the next frame knows him or not. */
+volatile uint32_t g_o2n_fg_next = 1u; /* a test's switch: 0: people half way back in the frame's own picture, as until 7.31 */
+volatile uint32_t g_o2n_fg_keep; /* a test's switch: 1: the frame's own picture stays as the upscaler left it, its crumbs round whoever moves with it; 0: people and the ground round them drawn once more in it, where they stand */
+static struct {
+    uint64_t frame; /* the list's own */
+    uint32_t n, sets;
+    PeSet set[PE_SETS];
+    PeDraw d[PE_DRAWS];
+} g_pe_old;
+static bool g_pe_next; /* o2n_people_next */
+volatile uint32_t g_o2n_pe_next_n[4]; /* the last picture made so: things between two poses, things of the last list alone, things of the next one alone (they are in the world as it is); pictures since the start */
 static uint32_t g_pe_dwas_n, g_pe_dwas_at;
 
 /* (sf460) A way that bends (S/late/put_bend.py): after was, in h1 refreshes, came is, in h2. Through the three places goes one curve; at a share f of the last way it is at f * is - f (1 - f) * e. Never more than who has stopped stands. */
@@ -429,6 +447,26 @@ static float pe_share(const NvnReplayState *rs)
     return fade > 0.02f ? fade : -1.0f; /* a fiftieth: people_over.glsl takes less for nobody */
 }
 
+/* (7.32) A thing that is cut out by a texture (the shards and the rings of light round whoever calls his Persona) leaves its depth in its holes as well: the depth test comes before the shader that lets go of them (people_fsh.glsl). Whoever stood behind such a hole and went out
+   later was not drawn, and his place was laid over with the ground behind him: the lower half of the hero, along a straight line, in half of all pictures. So these go out behind all the others, from the far to the near: what a hole shows is there already. */
+volatile uint32_t g_o2n_pe_holes = 15u; /* a test's switch, bits: 1 that order, 2 no cards, 4 no sheets, 8 nobody who grows; 0: as until 7.31 */
+/* (7.32) Particles that are made of meshes, the burst of light at a shot, shards, sparks, go through the velocity pass as well. They are cards, nearly all of them see-through, and what is seen through one is in the newest picture at its place: drawn on its way, a card took somebody's
+   picture along with it, and whoever stood behind the burst was there twice for a sixtieth of a second. They have no numbers of their own (no radius: every vertex brings its place), and by that they are known: they stay as the frame has them.
+   A sheet of four points is nobody either. The words on the floor at a battle's beginning are five of them one over the other, all the engine's own plane: each left its depth in the holes between its letters, so one line or the other was not there, cut off along a
+   straight line, and which of the five had been which a frame ago nobody could tell: the words stood a hundred pixels to one side of where they were, and to the other in the next picture. */
+#define PE_SHEET 4u
+volatile uint32_t g_o2n_pe_cards; /* since the start */
+/* (7.32) Of two things of one mesh at one place: did the one of the last list stand as this one says it did then? */
+static bool pe_stood(const float was[9], const float then[9])
+{
+    for (uint32_t i = 0; i < 9u; i++) {
+        const float d = was[i] - then[i];
+        if (!(d < 1e-3f && d > -1e-3f)) {
+            return false;
+        }
+    }
+    return true;
+}
 static bool g_pe_is_big; /* (sf410) the last one pe_whose was asked of is too big for somebody */
 
 /* (sf411) The game writes a thing's numbers in its lists when it moves: until the GPU has come by there the memory cannot be read, and in one frame of sixty all heads of hair and the hero's bag stayed out of the list of people for it, stood as the frame had them, and jumped.
@@ -491,13 +529,35 @@ static void pe_reach(void)
 }
 
 /* Whose draw this is: the same mesh of the same thing through the same shader, as much of it. */
-static PeSet *pe_whose(const NvnReplayState *rs, uint64_t vb, uint32_t verts, uint64_t vs, float share, uint64_t ib)
+volatile uint32_t g_o2n_pe_grown; /* (7.32) draws left out for that since the start */
+/* (7.32) Its axes have become longer or shorter since the last frame, by more than a twentieth: a picture that opens out of a strip, a wave. People do not. */
+static bool pe_grows(const float *now, const float *then)
+{
+    for (uint32_t k = 0; k < 12u; k += 4u) {
+        const float a = now[k] * now[k] + now[k + 1u] * now[k + 1u] + now[k + 2u] * now[k + 2u], b = then[k] * then[k] + then[k + 1u] * then[k + 1u] + then[k + 2u] * then[k + 2u];
+        if (a > 1.1025f * b + 1e-6f || b > 1.1025f * a + 1e-6f) {
+            return true;
+        }
+    }
+    return false;
+}
+
+volatile uint32_t g_o2n_pe_scene = 1u; /* a test's switch: a thing's numbers where its shader has them (pb_who); 0: block 2, whatever that is */
+volatile uint32_t g_o2n_pe_off[2] = {5000u, 0u}; /* (7.32) whoever stands so far away (centimetres; 0: nobody) is left as the frame has him: what moves of him moves by a pixel or two, and a part of his is hardly larger; draws left so */
+static PeSet *pe_whose(const NvnReplayState *rs, const NvnShader *v, uint32_t first, uint64_t vb, uint32_t verts, uint64_t vs, float share, uint64_t ib)
 {
     const PeSet *kin = NULL;
-    const uint64_t *const mb = rs->ubo[NVN_STAGE_VERTEX][2];
+    uint64_t prim = rs->ubo[NVN_STAGE_VERTEX][2][0];
+    uint32_t id = 0;
+    const uint32_t of = g_o2n_pe_scene ? pb_who(rs, v, first, &id, &prim) : 0u;
+    if (of == 3u) {
+        g_o2n_pe_n[PEN_ROOM]++;
+        g_o2n_pe_room[3]++;
+        return NULL;
+    }
     for (uint32_t i = g_pe.sets; i-- > 0u;) {
         PeSet *const s = &g_pe.set[i];
-        if (s->vb == vb && s->prim == mb[0]) {
+        if (s->vb == vb && s->prim == prim) {
             if (s->vs == vs && s->share == share) {
                 return s;
             }
@@ -507,18 +567,24 @@ static PeSet *pe_whose(const NvnReplayState *rs, uint64_t vb, uint32_t verts, ui
     /* The parts of a mesh have vertices of their own in one buffer: another material's shader leaves its own in the same place. (Not where it draws the same triangles over again, an outline swollen by its shader: those are the same vertices somewhere else.) */
     for (uint32_t i = 0; kin && i < g_pe.n; i++) {
         const PeSet *const s = &g_pe.set[g_pe.d[i].set];
-        kin = s->vb == vb && s->prim == mb[0] && g_pe.d[i].ib == ib ? NULL : kin;
+        kin = s->vb == vb && s->prim == prim && g_pe.d[i].ib == ib ? NULL : kin;
+    }
+    if (verts <= PE_SHEET && (g_o2n_pe_holes & 4u)) { /* (7.32) */
+        g_o2n_pe_cards++;
+        return NULL;
     }
     float m[4 * 14];
     const bool room = g_pe.sets < PE_SETS && (kin || verts <= PE_VERTS - g_pe.verts);
-    const uint8_t *p = skin_cpu(mb[0], sizeof(m));
     bool stale = false;
-    if (!p) { /* (sf411) */
-        const uint32_t i = (uint32_t)(mb[0] >> 8) & (PE_KEPT - 1u);
-        p = g_pe_kept[i].at == mb[0] ? (const uint8_t *)g_pe_kept[i].m : NULL;
+    const uint32_t had = of ? pb_rows(id, m) : 0u; /* (7.32) */
+    const uint8_t *p = had ? had == 3u ? NULL : (const uint8_t *)m : skin_cpu(prim, sizeof(m));
+    stale = had == 2u;
+    if (!p && !of) { /* (sf411) */
+        const uint32_t i = (uint32_t)(prim >> 8) & (PE_KEPT - 1u);
+        p = g_pe_kept[i].at == prim ? (const uint8_t *)g_pe_kept[i].m : NULL;
         g_o2n_pe_room[4] += p != NULL;
         if (!p) {
-            p = fold_cpu(mb[0], sizeof(m));
+            p = fold_cpu(prim, sizeof(m));
             stale = p != NULL;
             g_o2n_pe_room[5] += stale;
         }
@@ -528,7 +594,18 @@ static PeSet *pe_whose(const NvnReplayState *rs, uint64_t vb, uint32_t verts, ui
         g_o2n_pe_room[3]++;
         return NULL;
     }
-    memcpy(m, p, sizeof(m)); /* LocalToWorld in rows 0 to 3, the middle of the thing and its radius in row 5, the last frame's LocalToWorld in 10 to 13 */
+    if (!of) {
+        memcpy(m, p, sizeof(m));
+    }
+    /* LocalToWorld in rows 0 to 3, the middle of the thing and its radius in row 5, the last frame's LocalToWorld in 10 to 13 */
+    if (!(m[23] > 0.0f) && !stale && (g_o2n_pe_holes & 2u)) { /* (7.32) */
+        g_o2n_pe_cards++;
+        return NULL;
+    }
+    if ((g_o2n_pe_holes & 8u) && !stale && pe_grows(m, m + 40)) { /* (7.32) */
+        g_o2n_pe_grown++;
+        return NULL;
+    }
     const uint32_t big = g_o2n_pe_big, size = m[23] > 0.0f && m[23] < 1e8f ? (uint32_t)m[23] : 0u;
     if (big && size > big) {
         g_o2n_pe_n[PEN_BIG]++;
@@ -539,15 +616,20 @@ static PeSet *pe_whose(const NvnReplayState *rs, uint64_t vb, uint32_t verts, ui
     /* (sf412) */
     const float dx = m[12] - g_cam_eye[0], dy = m[13] - g_cam_eye[1], dz = m[14] - g_cam_eye[2], far2 = dx * dx + dy * dy + dz * dz;
     uint32_t at = 0;
-    while (at < g_pe_seen_n && (g_pe_seen[at].vb != vb || g_pe_seen[at].prim != mb[0])) {
+    while (at < g_pe_seen_n && (g_pe_seen[at].vb != vb || g_pe_seen[at].prim != prim)) {
         at++;
     }
     if (at == g_pe_seen_n && at < PE_SEEN) {
         g_pe_seen[at].vb = vb;
-        g_pe_seen[at].prim = mb[0];
+        g_pe_seen[at].prim = prim;
         g_pe_seen[at].far_ = far2 >= 0.0f && far2 < 1e30f ? far2 : 1e30f;
         g_pe_seen[at].verts = kin ? 0u : verts;
         g_pe_seen_n++;
+    }
+    if (g_o2n_pe_off[0] && !stale && far2 > (float)g_o2n_pe_off[0] * (float)g_o2n_pe_off[0] && fabsf(m[12] - m[52]) + fabsf(m[13] - m[53]) + fabsf(m[14] - m[54]) < 0.5f) { /* (7.32) */
+        g_o2n_pe_off[1]++;
+        g_pe_is_big = true; /* it belongs to the ground behind people */
+        return NULL;
     }
     if (!room || !(far2 < g_pe_reach)) {
         g_o2n_pe_n[PEN_ROOM]++;
@@ -562,7 +644,14 @@ static PeSet *pe_whose(const NvnReplayState *rs, uint64_t vb, uint32_t verts, ui
         s->way[k] = m[12u + k] - m[52u + k];
         far_ += s->way[k] * s->way[k];
     }
-    s->put = !(far_ < PE_FAR * PE_FAR);
+    s->put = !(far_ < PE_FAR * PE_FAR) || g_pe_torn == g_presents_seen + 1u;
+    s->crowd = of != 0u;
+    const float fast = (float)(g_o2n_pe_fast && o2n_pm_walks() ? g_o2n_field[1] : g_o2n_pe_fast) * 0.01f;
+    if (fast > 0.0f && !s->put && !stale && far_ > fast * fast * far2 && far_ > 100.0f) { /* (7.32) (ten centimetres at the least) */
+        s->put = true;
+        g_pe_fast_at = g_presents_seen + 1u;
+        g_o2n_pe_fasts++;
+    }
     s->on = s->was = 0xFFu; /* (sf469) */
     s->turns = pe_axes(m, s->r1) && pe_axes(m + 40, s->r0) && pe_sound(s->r0, s->r1) && !s->put && !stale;
     if (stale && s->put) { /* the memory of another thing: nothing is known of its way */
@@ -574,7 +663,7 @@ static PeSet *pe_whose(const NvnReplayState *rs, uint64_t vb, uint32_t verts, ui
     uint32_t before = 0;
     for (; before < g_pe_was_n; before++) {
         const float x = g_pe_was[before].pos[0] - m[52], y = g_pe_was[before].pos[1] - m[53], z = g_pe_was[before].pos[2] - m[54];
-        if (g_pe_was[before].vb == vb && !g_pe_was[before].put && x * x + y * y + z * z < 1.0f) {
+        if (g_pe_was[before].vb == vb && !g_pe_was[before].put && x * x + y * y + z * z < 1.0f && !(s->turns && g_pe_was[before].turns && !pe_stood(g_pe_was[before].r1, s->r0))) {
             break;
         }
     }
@@ -592,7 +681,7 @@ static PeSet *pe_whose(const NvnReplayState *rs, uint64_t vb, uint32_t verts, ui
         g_o2n_ah_bent[1]++;
     }
     s->vb = vb;
-    s->prim = mb[0];
+    s->prim = prim;
     s->vs = vs;
     s->share = share;
     s->paler = share < 1.0f;
@@ -609,6 +698,43 @@ static PeSet *pe_whose(const NvnReplayState *rs, uint64_t vb, uint32_t verts, ui
 }
 
 volatile uint32_t g_o2n_pe_late[2]; /* (sf450) draws whose form was still being read; forms this session read */
+/* (7.32) The vertex shaders of what a particle system draws as meshes, in the order of their numbers: they ask which instance they draw, and every one of them brings its place with it. That is nobody, and it stays as the frame has it. The radius alone had said so before: where a thing's numbers could be read only
+   a frame late, the dark sphere that opens behind the common attack, that was another thing's, and the sphere was there twice, one inside the other. (notes/framegen/people/velocity_vs.tsv, "instanced") */
+static const uint64_t k_pe_dust[] = {
+    0x050d39055c586025ull, 0x07daf1548f17a4e7ull, 0x13475f1e6cc50037ull, 0x20db862029cefd68ull, 0x2107a9adcbd15deaull, 0x22eb94d0bed3d306ull,
+    0x2bfd0887d29cd00bull, 0x2f7a19ae25914118ull, 0x307c04590ee1ba14ull, 0x32a521c0486a1839ull, 0x337be23ca87bf9cbull, 0x40a77025ca3f80c6ull,
+    0x465b18813f43055cull, 0x48c09810a1013ec7ull, 0x4c63961d00126798ull, 0x4cfcd7be8a9db523ull, 0x4dec3024efc1a9fcull, 0x512de70d6e29e361ull,
+    0x51924a47800c2904ull, 0x53dbc282aedc4b42ull, 0x55f77a7fdcfb4b00ull, 0x5673d673eccd82bdull, 0x5695b928e2a34802ull, 0x57fbc5f665af3962ull,
+    0x5b7b8a0bd49faaa5ull, 0x60ea3ee4db1ec92eull, 0x61309d52d98a6c45ull, 0x65cf7e66bfbf5fe6ull, 0x66fc53afdf588058ull, 0x698c4245210422adull,
+    0x6cd6b259187f632eull, 0x6d11e85b4f489ffaull, 0x6ddbae9f78694045ull, 0x6f7011e31d428f26ull, 0x707e58fb44b6d2ccull, 0x765cac55265e7a01ull,
+    0x7816c52708e5ba29ull, 0x81d65d930c09bca4ull, 0x83e203999fab820bull, 0x8a09974d0fc11472ull, 0x8b2d91a69cfc34b0ull, 0x8cf28f7de0e44ef9ull,
+    0x8d7b0f545d78d86bull, 0x8d868e3484b34a6bull, 0x924ec07b81087099ull, 0x9364b44d603fa912ull, 0x958d9115e305c824ull, 0x990e2e2bea5c9ff6ull,
+    0x9bbfd3f12abba458ull, 0x9c14723f8fc62a2aull, 0x9c9aef566b1cb8dcull, 0xa14078e9f8832bb7ull, 0xa4057bb1d060edc4ull, 0xa771fae5fa763461ull,
+    0xa89a55ca10941e50ull, 0xab2222d71b2d8035ull, 0xab7cfad803766819ull, 0xabb05e939ccb6d52ull, 0xac0ce2648a86dc59ull, 0xb627f5f260edfd1eull,
+    0xbb186847876fb74full, 0xbebad1ee7ec3bb3dull, 0xc17f347fe64e0a51ull, 0xc191f3ed4b993a41ull, 0xc28d3a1bcf70a53full, 0xc35746cf0ce19ff8ull,
+    0xc414a38fb8f14703ull, 0xcdd037c49f7ced46ull, 0xcff743c039170968ull, 0xd0112eb09e98c798ull, 0xd0948bb3dfefbfa6ull, 0xd16b4e9c7a214f3aull,
+    0xd4c7d5843ce617f8ull, 0xd5b3aa0095060e10ull, 0xd7450986efbf9e6cull, 0xd80a1764e21a50a5ull, 0xe2903d3b885f48c5ull, 0xe3612bbcf117c12cull,
+    0xe386b587fb419486ull, 0xe91aefebf4b5cb6eull, 0xeb663a79aaf9a7c1ull, 0xed4a5dbf70166d6cull, 0xed7f3d9a87c5c44aull, 0xee2226a556fcf68eull,
+    0xf0fa002417f94ce4ull, 0xfbc46c6e6dad3a8aull, 0xfcbacb71b7cf1406ull,
+};
+volatile uint32_t g_o2n_pe_dust[2] = {1u, 0u}; /* a test's switch; draws left out so since the start */
+static bool pe_dust(uint64_t key)
+{
+    uint32_t a = 0, b = sizeof(k_pe_dust) / sizeof(k_pe_dust[0]);
+    while (a < b) {
+        const uint32_t m = (a + b) / 2u;
+        if (k_pe_dust[m] == key) {
+            return true;
+        }
+        if (k_pe_dust[m] < key) {
+            a = m + 1u;
+        } else {
+            b = m;
+        }
+    }
+    return false;
+}
+
 /* (sf432) The form of a vertex shader that keeps its vertices, NULL: the pack has none (particles: they stay as the picture has them), or it is still being read. Looked for first: load_shader calls a shader it does not find an error. */
 static NvnShader *pe_form(uint64_t key, uint64_t kind)
 {
@@ -677,7 +803,7 @@ static uint32_t pe_draw_was(const PeSet *s, uint64_t ib, uint32_t count, int32_t
             continue;
         }
         const float x = g_pe_was[k].pos[0] - (s->pos[0] - s->way[0]), y = g_pe_was[k].pos[1] - (s->pos[1] - s->way[1]), z = g_pe_was[k].pos[2] - (s->pos[2] - s->way[2]);
-        if (x * x + y * y + z * z < 1.0f) {
+        if (x * x + y * y + z * z < 1.0f && !(s->turns && g_pe_was[k].turns && !pe_stood(g_pe_was[k].r1, s->r0))) {
             g_pe_dwas_at = i + 1u;
             return k;
         }
@@ -702,6 +828,15 @@ static __attribute__((noinline)) void pe_take(NvnQueueHost *q, const RecDrawIdx 
             g_pe_was[i].verts = g_pe.set[i].verts;
             g_pe_was[i].vs = g_pe.set[i].vs; /* (sf485) */
             memcpy(g_pe_was[i].r0, g_pe.set[i].r0, sizeof(g_pe_was[0].r0));
+            memcpy(g_pe_was[i].r1, g_pe.set[i].r1, sizeof(g_pe_was[0].r1)); /* (7.32) */
+        }
+        g_pe_old.n = g_pe_old.sets = 0; /* (7.32) */
+        if (g_o2n_fg_next && g_pe_was_n) {
+            g_pe_old.frame = g_pe.frame;
+            g_pe_old.n = g_pe.n;
+            g_pe_old.sets = g_pe.sets;
+            memcpy(g_pe_old.set, g_pe.set, g_pe.sets * sizeof(g_pe.set[0]));
+            memcpy(g_pe_old.d, g_pe.d, g_pe.n * sizeof(g_pe.d[0]));
         }
         g_pe_dwas_n = g_pe_was_n ? g_pe.n : 0u; /* (sf485) */
         g_pe_dwas_at = 0;
@@ -726,7 +861,7 @@ static __attribute__((noinline)) void pe_take(NvnQueueHost *q, const RecDrawIdx 
     PeSet *s = NULL;
     g_pe_is_big = false;
     bool plain = v && !rs->gover[DkStage_Vertex] && r->prim == DkPrimitive_Triangles && r->type != DkIdxFormat_Uint8 && r->instances <= 1u && !rs->gprog[DkStage_Geometry] && !rs->gprog[DkStage_TessCtrl] && !rs->gprog[DkStage_TessEval] && !rs->fold_n && !rs->pf_fvs &&
-                 !rs->cond_mode && !rs->unshown && !VA_FIXED(a) && !VA_OFF(a) && sb < 16u && sb < rs->vs_n && rs->vs_words[sb * 2u] == 12u && !rs->vs_words[sb * 2u + 1u] && rs->vb_addr[sb] && mb[0] && mb[1] >= 14u * 16u;
+                 !rs->cond_mode && !rs->unshown && !VA_FIXED(a) && !VA_OFF(a) && sb < 16u && sb < rs->vs_n && rs->vs_words[sb * 2u] == 12u && !rs->vs_words[sb * 2u + 1u] && rs->vb_addr[sb] && ((mb[0] && mb[1] >= 14u * 16u) || (g_o2n_pe_scene && (v->attr_in >> 13 & 1u) && v->nsbuf));
     for (uint32_t i = 0; lod && i < parts; i++) {
         plain = plain && g_lod_sub[i].insts <= 1u;
     }
@@ -746,12 +881,16 @@ static __attribute__((noinline)) void pe_take(NvnQueueHost *q, const RecDrawIdx 
         g_o2n_pe_n[PEN_UNREAD]++;
     } else if (share < (float)(__atomic_load_n(&g_o2n_cam_still, __ATOMIC_RELAXED) && g_o2n_pe_faint_s > g_o2n_pe_faint ? g_o2n_pe_faint_s : g_o2n_pe_faint) * 0.01f) { /* (sf481) next to nothing is left of him: as the frame has him */
         g_o2n_pe_fainted++;
+    } else if (lod && !g_part_cut) { /* (7.32) one of the pack's largest things, in a shorter list: nobody, and his list may be another one in the next frame */
+        g_pe_is_big = true;
+    } else if (g_o2n_pe_dust[0] && pe_dust(v->key)) { /* (7.32) */
+        g_o2n_pe_dust[1]++;
     } else if (!(p = pe_form(v->key, PE_VS)) || !vsp_fits(v, p, true, stage_shader(rs, DkStage_Fragment))) {
         g_o2n_pe_n[PEN_SHADER]++;
         g_o2n_pe_key[0] = (uint32_t)(v->key >> 32);
         g_o2n_pe_key[1] = (uint32_t)v->key;
     } else {
-        s = pe_whose(rs, rs->vb_addr[sb], rs->vb_size[sb] / 12u, v->key, share, lod ? g_lod_sub[0].ib : r->ib);
+        s = pe_whose(rs, v, r->base_instance, rs->vb_addr[sb], rs->vb_size[sb] / 12u, v->key, share, lod ? g_lod_sub[0].ib : r->ib);
         g_o2n_pe_n[PEN_FADES] += s && share < 1.0f;
     }
     if (!s) { /* they stay as the frame has them: the motion alone; (sf410) a big thing the fourth number as well, by which pass 1 knows it: it belongs to the ground behind people, whatever way it goes (notes/upscaler/fast/pass1.glsl) */
@@ -818,6 +957,56 @@ static __attribute__((noinline)) void pe_take(NvnQueueHost *q, const RecDrawIdx 
     }
 }
 
+/* (7.32) Whoever is moved by his bones alone stands still by his numbers: they say where his component lies. What hangs on a bone, a cap, a bow, has numbers of its own that go with it. So when something close to the camera has jumped, nobody is taken half way in that frame: of the three who run into the picture at
+   the common attack the caps were there and the bodies were not, half way they were still outside of it (S/late/put_settle.py). The frame's list is whole. */
+#define PE_CLOSE 800.0f /* centimetres */
+volatile uint32_t g_o2n_pe_settle[2] = {1u, 0u}; /* a test's switch; frames in which it was so */
+static void pe_settle(const float eye[3])
+{
+    if (!g_o2n_pe_settle[0] || g_pe.frame != g_presents_seen + 1u || g_pe_torn == g_pe.frame || o2n_pm_walks()) { /* (where the player walks the hero whoever walks goes by his own numbers, and one who is put elsewhere says nothing of the others) */
+        return;
+    }
+    bool jumped = false;
+    for (uint32_t i = 0; i < g_pe.sets && !jumped; i++) {
+        const float *const p = g_pe.set[i].pos, x = p[0] - eye[0], y = p[1] - eye[1], z = p[2] - eye[2];
+        jumped = g_pe.set[i].put && !g_pe.set[i].crowd && x * x + y * y + z * z < PE_CLOSE * PE_CLOSE; /* (one of the crowd who is put at the other end of the street says nothing of the others) */
+    }
+    for (uint32_t i = 0; i < g_pe.sets && jumped; i++) {
+        g_pe.set[i].put = true;
+    }
+    if (jumped) {
+        g_pe_fast_at = g_pe.frame;
+        g_o2n_pe_settle[1]++;
+    }
+}
+
+/* (7.32) Somebody who stood close to the camera in the last frame is in no list of this one: he has been taken away, or has gone out of the picture. */
+#define PE_GONE 600.0f /* centimetres */
+volatile uint32_t g_o2n_pe_gone[2] = {1u, 0u}; /* a test's switch; frames in which it was so */
+static bool pe_gone(const float eye[3])
+{
+    const bool now = g_pe.frame == g_presents_seen + 1u;
+    if (!g_o2n_pe_gone[0] || (!now && g_pe.frame != g_presents_seen)) {
+        return false;
+    }
+    const uint32_t n = now ? g_pe_was_n : g_pe.sets; /* nobody at all in this frame: the list is still the last one's */
+    for (uint32_t i = 0; i < n; i++) {
+        const float *const p = now ? g_pe_was[i].pos : g_pe.set[i].pos, x = p[0] - eye[0], y = p[1] - eye[1], z = p[2] - eye[2];
+        if (!(x * x + y * y + z * z < PE_GONE * PE_GONE)) {
+            continue;
+        }
+        uint32_t k = now ? 0u : g_pe.sets;
+        while (k < g_pe.sets && g_pe.set[k].vb != g_pe_was[i].vb) {
+            k++;
+        }
+        if (k == g_pe.sets) {
+            g_o2n_pe_gone[1]++;
+            return true;
+        }
+    }
+    return false;
+}
+
 /* Behind such a draw. */
 static inline __attribute__((always_inline)) void pe_after(NvnQueueHost *q)
 {
@@ -832,9 +1021,69 @@ static const float (*g_pe_view)[4], (*g_pe_clip)[4];
 static const float *g_pe_eye; /* (sf469) */
 /* (sf372) Whoever fades before the camera lets through who stands behind him: both are there, so they go out in two layers. Bits: 1 somebody is all there, 2 somebody fades. */
 #define PE_WHOLE 0.995f
+/* (7.32) The next list, its things first and then those of the last one that it does not have: what each was in the last list (a number there), 0xFF: it was not there. */
+static uint8_t g_pn_then[PE_SETS], g_pn_left[PE_SETS];
+static uint32_t g_pn_lefts;
+static uint32_t pn_then(const PeSet *s)
+{
+    if (s->put || !pe_known(s) || g_pe_old.sets != g_pe_was_n) {
+        return 0xFFu;
+    }
+    const PeSet *const o = &g_pe_old.set[s->was];
+    for (uint32_t i = 0; i < g_pe_old.sets; i++) { /* the parts of a mesh share their vertices: the one with this one's shader */
+        const PeSet *const k = &g_pe_old.set[i];
+        if (k->vb == o->vb && k->prim == o->prim && k->vs == s->vs) {
+            return i;
+        }
+    }
+    return 0xFFu;
+}
+
+/* Who of the last list goes on in the next one. */
+void o2n_people_next(bool on)
+{
+    g_pe_next = on;
+    if (!on) {
+        return;
+    }
+    bool has[PE_SETS] = {false};
+    uint32_t both = 0;
+    for (uint32_t i = 0; i < g_pe.sets; i++) {
+        const uint32_t t = pn_then(&g_pe.set[i]);
+        g_pn_then[i] = (uint8_t)t;
+        if (t != 0xFFu) {
+            has[t] = true;
+            both++;
+        }
+    }
+    g_pn_lefts = 0;
+    for (uint32_t i = 0; i < g_pe_old.sets; i++) {
+        if (!has[i]) {
+            g_pn_left[g_pn_lefts++] = (uint8_t)i;
+        }
+    }
+    g_o2n_pe_next_n[0] = both;
+    g_o2n_pe_next_n[1] = g_pn_lefts;
+    g_o2n_pe_next_n[2] = g_pe.sets - both;
+    g_o2n_pe_next_n[3]++;
+}
+
+/* A thing of that row (the next list's, then g_pn_left): as the picture they are taken from has it; NULL: not there. */
+static const PeSet *pn_set(uint32_t i)
+{
+    return i < g_pe.sets ? g_pn_then[i] != 0xFFu ? &g_pe_old.set[g_pn_then[i]] : NULL : &g_pe_old.set[g_pn_left[i - g_pe.sets]];
+}
+
 uint32_t o2n_people_layers(void)
 {
     uint32_t m = 0;
+    if (g_pe_next) { /* (7.32) */
+        for (uint32_t i = 0; i < g_pe.sets + g_pn_lefts; i++) {
+            const PeSet *const s = pn_set(i);
+            m |= !s ? 0u : s->share >= PE_WHOLE ? 1u : 2u;
+        }
+        return m ? m : 1u;
+    }
     for (uint32_t i = 0; i < g_pe.n; i++) {
         m |= g_pe.set[g_pe.d[i].set].share >= PE_WHOLE ? 1u : 2u;
     }
@@ -844,6 +1093,15 @@ uint32_t o2n_people_layers(void)
 /* (sf487) Is somebody in the list of whom less than half is there? */
 bool o2n_people_pale(void)
 {
+    for (uint32_t i = 0; g_pe_next && i < g_pe.sets + g_pn_lefts; i++) { /* (7.32) */
+        const PeSet *const s = pn_set(i);
+        if (s && s->share < 0.5f) {
+            return true;
+        }
+    }
+    if (g_pe_next) {
+        return false;
+    }
     for (uint32_t i = 0; i < g_pe.n; i++) {
         if (g_pe.set[g_pe.d[i].set].share < 0.5f) {
             return true;
@@ -910,8 +1168,9 @@ static void pe_map(const double clip[9], const double back[9], const float *axes
 }
 
 /* Everybody's block of people_arc_vsh.glsl. */
-static void pe_sent(volatile uint8_t *cpu)
+static void pe_sent(volatile uint8_t *cpu, const float (*whole)[4])
 {
+    (void)whole;
     double w[9], b[9];
     for (uint32_t i = 0; i < 9u; i++) { /* a way in the world to x, y, w of clip space, and back */
         const float *const v = g_pe_view[i / 3u];
@@ -952,17 +1211,138 @@ static void pe_sent(volatile uint8_t *cpu)
     }
 }
 
+/* (7.32) The next list and what is left of the last one. */
+static void pn_send(DkCmdBuf cb, volatile uint8_t *cpu, DkGpuAddr gpu, uint32_t layers)
+{
+    const DkGpuAddr mem = dkMemBlockGetGpuAddr(g_pe.mem), now = mem + (DkGpuAddr)g_pe.half * PE_HALF, then = mem + (DkGpuAddr)(g_pe.half ^ 1u) * PE_HALF;
+    const uint32_t all = g_pe.sets + g_pn_lefts < 2u * PE_SETS ? g_pe.sets + g_pn_lefts : 2u * PE_SETS;
+    pe_sent(cpu, NULL);
+    uint8_t row[2u * PE_SETS], first[2u * PE_SETS], last[2u * PE_SETS], next[2u * PE_DRAWS];
+    uint16_t at_[2u * PE_SETS];
+    float off[2u * PE_SETS];
+    (void)at_;
+    for (uint32_t i = 0; i < all; i++) {
+        const PeSet *const o = pn_set(i);
+        volatile float *const u = (volatile float *)(cpu + i * 256u);
+        if (i >= g_pe.sets) { /* where the last list has him: both places of the block are the last one, nothing is added */
+            for (uint32_t k = 0; k < 56u; k++) {
+                u[k] = 0.0f;
+            }
+            for (uint32_t m = 0; m < 3u; m++) {
+                for (uint32_t c = 0; c < 3u; c++) {
+                    u[4u + 16u * m + 4u * c + c] = 1.0f;
+                }
+            }
+            u[0] = 1.0f;
+            u[52] = 1.0f;
+            u[54] = 1.0f; /* BEND.z */
+        }
+        if (o) { /* the colours are the last list's picture's: as much of him as there was of him in it */
+            u[1] = o->share;
+            u[2] = o->cut ? 1.0f : 0.0f;
+            u[3] = o->paler ? 1.0f : 0.0f;
+        }
+        const float *const q = i < g_pe.sets ? g_pe.set[i].pos : o->pos;
+        float d = q[0] * g_pe_view[0][2] + q[1] * g_pe_view[1][2] + q[2] * g_pe_view[2][2];
+        if ((g_o2n_pe_holes & 1u) && o && o->cut) {
+            d = 1e7f - d;
+        }
+        uint32_t k = i;
+        for (; k && off[k - 1u] > d; k--) {
+            off[k] = off[k - 1u];
+            row[k] = row[k - 1u];
+        }
+        off[k] = d;
+        row[k] = (uint8_t)i;
+        first[i] = last[i] = 0xFFu;
+    }
+    /* whose draws: the next list's by their own numbers, the last one's behind them */
+    uint8_t whose[PE_SETS];
+    memset(whose, 0xFF, sizeof(whose));
+    for (uint32_t i = g_pe.sets; i < all; i++) {
+        whose[g_pn_left[i - g_pe.sets]] = (uint8_t)i;
+    }
+    uint16_t link[2u * PE_DRAWS], head[2u * PE_SETS], tail[2u * PE_SETS];
+    memset(head, 0xFF, sizeof(head));
+    for (uint32_t i = 0; i < g_pe.n + g_pe_old.n; i++) {
+        const uint32_t k = i < g_pe.n ? g_pe.d[i].set : whose[g_pe_old.d[i - g_pe.n].set];
+        if (k == 0xFFu || k >= all) {
+            continue;
+        }
+        if (head[k] == 0xFFFFu) {
+            head[k] = (uint16_t)i;
+        } else {
+            link[tail[k]] = (uint16_t)i;
+        }
+        tail[k] = (uint16_t)i;
+        link[i] = 0xFFFFu;
+    }
+    (void)next;
+    static const DkVtxAttribState at[4] = {{.bufferId = 0, .offset = 0, .size = DkVtxAttribSize_3x32, .type = DkVtxAttribType_Float}, {.bufferId = 0, .offset = 12, .size = DkVtxAttribSize_3x32, .type = DkVtxAttribType_Float},
+                                           {.bufferId = 1, .offset = 0, .size = DkVtxAttribSize_3x32, .type = DkVtxAttribType_Float}, {.bufferId = 1, .offset = 12, .size = DkVtxAttribSize_3x32, .type = DkVtxAttribType_Float}};
+    static const DkVtxBufferState of[2] = {{24, 0}, {24, 0}};
+    dkCmdBufBindVtxAttribState(cb, at, 4);
+    dkCmdBufBindVtxBufferState(cb, of, 2);
+    uint64_t cond = 0;
+    uint32_t rast = ~0u, sent = 0;
+    const PeDraw *was = NULL;
+    for (uint32_t j = 0; j < all; j++) {
+        const uint32_t k = row[j];
+        const PeSet *const o = pn_set(k);
+        if (!o || !(layers & (o->share >= PE_WHOLE ? 1u : 2u)) || head[k] == 0xFFFFu) {
+            continue;
+        }
+        const bool here = k < g_pe.sets;
+        const DkBufExtents e[2] = {here ? (DkBufExtents){now + (DkGpuAddr)g_pe.set[k].at * 24u, g_pe.set[k].verts * 24u} : (DkBufExtents){then + (DkGpuAddr)o->at * 24u, o->verts * 24u},
+                                   {then + (DkGpuAddr)o->at * 24u, o->verts * 24u}};
+        dkCmdBufBindVtxBuffers(cb, 0, e, 2);
+        dkCmdBufBindUniformBuffer(cb, DkStage_Vertex, 1, gpu + k * 256u, 256u);
+        for (uint32_t i = head[k]; i != 0xFFFFu; i = link[i]) {
+            const PeDraw *const d = i < g_pe.n ? &g_pe.d[i] : &g_pe_old.d[i - g_pe.n];
+            if (d->cond != cond) {
+                cond = d->cond;
+                o2nCmdBufSetRenderCondition(cb, cond, cond ? 4 : 1);
+            }
+            uint32_t w;
+            memcpy(&w, &d->rast, sizeof(w));
+            if (w != rast) {
+                rast = w;
+                dkCmdBufBindRasterizerState(cb, &d->rast);
+            }
+            if (!was || d->ib != was->ib || d->wide != was->wide) {
+                dkCmdBufBindIdxBuffer(cb, d->wide ? DkIdxFormat_Uint32 : DkIdxFormat_Uint16, d->ib);
+            }
+            dkCmdBufDrawIndexed(cb, DkPrimitive_Triangles, d->count, 1, 0, d->base, 0);
+            was = d;
+            sent++;
+        }
+    }
+    if (cond) {
+        o2nCmdBufSetRenderCondition(cb, 0, 1);
+    }
+    dkCmdBufBindVtxAttribState(cb, NULL, 0);
+    dkCmdBufBindVtxBufferState(cb, NULL, 0);
+    g_o2n_pe_n[PEN_SENT] += sent;
+}
+
 void o2n_people_send(DkCmdBuf cb, volatile uint8_t *cpu, DkGpuAddr gpu, float body, uint32_t layers)
 {
+    if (g_pe_next) { /* (7.32) */
+        pn_send(cb, cpu, gpu, layers);
+        return;
+    }
     const DkGpuAddr mem = dkMemBlockGetGpuAddr(g_pe.mem) + (DkGpuAddr)g_pe.half * PE_HALF;
-    pe_sent(cpu);
+    pe_sent(cpu, NULL);
     /* (sf389) Whoever is nearer first: what he hides of the others falls to the depth test before any pixel of theirs is asked (in a battle two thirds of what this pass cost). By how far off they stand along the camera's way of looking; a thing's own draws keep their order. */
     uint8_t row[PE_SETS], next[PE_DRAWS], first[PE_SETS], last[PE_SETS];
     float off[PE_SETS];
     const bool front = g_o2n_pe_front != 0;
     for (uint32_t i = 0; i < g_pe.sets; i++) {
         const float *const q = g_pe.set[i].pos;
-        const float d = front ? q[0] * g_pe_view[0][2] + q[1] * g_pe_view[1][2] + q[2] * g_pe_view[2][2] : 0.0f;
+        float d = front ? q[0] * g_pe_view[0][2] + q[1] * g_pe_view[1][2] + q[2] * g_pe_view[2][2] : 0.0f;
+        if ((g_o2n_pe_holes & 1u) && g_pe.set[i].cut) {
+            d = 1e7f - d; /* (centimetres) */
+        }
         uint32_t k = i;
         for (; k && off[k - 1u] > d; k--) {
             off[k] = off[k - 1u];

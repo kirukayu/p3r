@@ -174,6 +174,8 @@ nvn.o nvn_fmt.o nvn_vmap.o movie.o movie_core.o yuv.o vdec.o vdec_core.o: CFLAGS
 port_menu.o: CFLAGS += -fno-tree-loop-distribute-patterns
 # P3R fork (sf544): the AES instructions of the A57; -O3 for the loop of libdeflate it lives by.
 unpack.o: CFLAGS += -march=armv8-a+crc+crypto -O3 -Wno-sign-compare
+# P3R fork (7.32): Zstandard as its authors wrote it, in one file with what calls it.
+untight.o: CFLAGS += -march=armv8-a+crc+crypto -O3 -Wno-all -Wno-extra -Wno-sign-compare -Wno-unused-function
 # Graphics hooks log their caller's backtrace from their own frame record.
 gfx.o: CFLAGS += -fno-omit-frame-pointer
 

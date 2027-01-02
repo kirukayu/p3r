@@ -418,6 +418,11 @@ static void tabs_draw(uint8_t *out, const O2nPmTabs *t, float top, float shift, 
 {
     const int32_t base = (int32_t)top + 30;
     float x = (float)(ROW_X + PAD) + shift;
+    if (t->sub) { /* (7.32) one page, and the way back */
+        text(out, O2N_PM_RW * 4u, O2N_PM_RW, O2N_PM_H, x, base, "\xE2\x80\xB9", k_ink, 0.45f * open);
+        text(out, O2N_PM_RW * 4u, O2N_PM_RW, O2N_PM_H, x + o2n_pm_text_width("\xE2\x80\xB9") + ARROW_PAD, base, t->name[0], k_ink, open);
+        return;
+    }
     text(out, O2N_PM_RW * 4u, O2N_PM_RW, O2N_PM_H, x, base, "L", k_ink, 0.38f * open);
     x += o2n_pm_text_width("L") + TAB_GAP;
     for (uint32_t i = 0; i < t->n; i++) {
@@ -440,7 +445,7 @@ void o2n_pm_draw(const uint8_t *pic, uint32_t stride, const uint8_t *back, const
     const uint32_t a = (uint32_t)(open * 256.0f + 0.5f);
     if (a == 256u) {
         /* over the last picture of the open menu only the rows' box changes */
-        const uint32_t x0 = rows_only ? ROW_X - 2u : 0u, x1 = rows_only ? ROW_X + ROW_W + 2u : O2N_PM_RW;
+        const uint32_t x0 = rows_only ? O2N_PM_BOX_X : 0u, x1 = rows_only ? O2N_PM_BOX_X + O2N_PM_BOX_W : O2N_PM_RW;
         for (uint32_t y = 0; y < O2N_PM_H; y++) {
             const size_t at = ((size_t)y * O2N_PM_RW + x0) * 4u;
             memcpy(out + at, back + at, (size_t)(x1 - x0) * 4u);

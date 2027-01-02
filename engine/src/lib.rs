@@ -1,13 +1,17 @@
 //! From the player's own dump of Persona 3 Reload for Switch 2 to a title for the first Switch. Nothing of the game is in here.
 
 pub mod a57;
+pub mod archive;
 pub mod build;
 pub mod config;
 pub mod dump;
 mod exact;
+pub mod films;
+pub mod huge;
 pub mod icon;
 pub mod keys;
 pub mod meshes;
+pub mod mods;
 pub mod nso;
 pub mod nsp;
 pub mod paks;
@@ -15,7 +19,12 @@ mod rsa;
 pub mod saves;
 pub mod scripts;
 pub mod shaders;
+pub mod small;
+pub mod sounds;
+pub mod stubs;
+pub mod tight;
 pub mod z;
+pub mod zfile;
 pub mod zstd;
 
 use std::fmt;

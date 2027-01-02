@@ -27,7 +27,8 @@ pre_args = [
 ]
 
 if host_machine.system() != 'windows'
-	pre_args += '-D_GNU_SOURCE'
+	# a multiplication and an addition stay two: ARM processors have them as one, which rounds once and gives another constant
+	pre_args += [ '-D_GNU_SOURCE', '-ffp-contract=off' ]
 	foreach f : [ 'posix_memalign' ]
 		if compiler_c.has_function(f)
 			pre_args += '-DHAVE_@0@'.format(f.to_upper())
@@ -64,7 +65,9 @@ foreach a : [ '-Wno-class-memaccess', '-Wno-non-virtual-dtor' ]
 	endif
 endforeach
 
-foreach a : [ '-Wl,--gc-sections' ]
+have_quad = compiler_c.compiles('__float128 x = 0.1Q;', name: '__float128')
+
+foreach a : [ '-Wl,--gc-sections', '-Wl,-dead_strip' ]
 	if compiler_c.has_link_argument(a)
 		add_project_link_arguments(a, language : [ 'c', 'cpp' ])
 	endif

@@ -385,6 +385,7 @@ static bool ml_quad(const MlSeen *s, uint32_t n, const NvnTexHost *h, MlQuad *o)
         if (v[2] != 0.0f || v[3] != 1.0f) {
             return false;
         }
+        o2n_tint(v + 4); /* (7.32) a mod's colours */
         v[0] = v[0] == rw ? (float)h->width : v[0] * (float)h->width / rw;
         v[1] = v[1] == rh ? (float)h->height : v[1] * (float)h->height / rh;
     }

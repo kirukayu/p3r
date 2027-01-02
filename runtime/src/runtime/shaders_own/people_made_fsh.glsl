@@ -16,10 +16,11 @@ layout (binding = 6) uniform sampler2D CELLS;    // its cells: what it shows of 
 #endif
 layout (binding = 7) uniform sampler2D BEHIND_Z; // the depth of the world behind people in the newest picture, output resolution; its last bit: a guess; -1: nobody knows; point
 layout (binding = 4) uniform sampler2D CROWD;    // the newest picture's people in small (people_fog.glsl), a pixel a tile of 32 x 32: their colour times how much of the tile they are, and that; bilinear
-layout (binding = 5) uniform sampler2D CROWD_Z;  // their depth, times the same
+layout (binding = 5) uniform sampler2D CROWD_Z;  // x: their depth, times the same
 layout (binding = 8) uniform sampler2D MOTION;   // pass 1's; point
 #ifndef MADE
 layout (binding = 9) uniform sampler2D FADED;    // the marks of who fades, where NEAR_.w is not 0; point
+layout (binding = 6) uniform sampler2D BLAST;    // (7.32) people_cover.glsl's: one pixel
 #define CALM 0.008       // o.w: somebody who is left as the picture has him (people_over.glsl)
 #endif
 layout (binding = 2, std140) uniform Ours
@@ -45,6 +46,46 @@ uint drawn(vec4 z) { uvec2 k = uvec2(packHalf2x16(z.xy), packHalf2x16(z.zw)); k 
 float least(vec4 v) { return min(min(v.x, v.y), min(v.z, v.w)); }
 // (sf519) The place of the made picture's world that its pixel p shows: the rim gives way (people_out.glsl).
 vec2 here(vec2 p) { vec4 d = max(vec4(PULL0_.xy - p, p - PULL0_.zw), vec4(0.0)), k = d * d * max(fma(PULL2_, p.yxyx, PULL1_), vec4(0.0)); return p + k.xy - k.zw; }
+// (7.32) What the game lays over its whole picture and that hangs on the place on the screen, not on what is shown there: the darkening towards the rim in its last pass (the light times (1 + k r^2)^-2), the dark hour's own circle of darkness with its haze, a gradient of three colours on top (the last two are materials behind that pass,
+// 3b743df6 and 9e8fa74e, 41e4d744, 6b6c1d19). A made picture is the last one moved on, and all that went with it: while the camera turned both sides of every made picture were lighter or darker than the own ones round it, thirty times a second: by 1.3 of 255 by day (films bs1, rk1), by 4 in the dark hour (film
+// st1.F204_101). So it is taken off where a colour lay in the newest picture, and laid on where it is shown. How strong each of them is the runtime reads out of the constants the game draws them with (nvn_dk.c, rims_seen).
+layout (binding = 4, std140) uniform Rims
+{
+    vec4 RIMS_;     // x: 1: the darkening towards the rim; 2: the dark hour; y: a test's; z: 1: there is a gradient; w: k of the darkening
+    vec4 HOUR_;     // the dark hour: x: how much is taken of the light at the very edge; y: 1 over how far its haze reaches; z: how sharply that begins; w: how often the clouds' picture stands across the screen
+    vec4 CLOUD_;    // ... what the clouds do to a colour; w: how far they have gone by
+    vec4 LEFT_;     // the gradient: LEFT_ + ACROSS_ u (1 - v) + DOWN_ v
+    vec4 ACROSS_;
+    vec4 DOWN_;
+    vec4 GLOW_;     // the dark hour: the haze's own light
+};
+layout (binding = 20) uniform sampler2D RIMS;    // people_rims.glsl's; bilinear. By day x: 2.2 times the logarithm of what the light is taken times towards the rim. In the dark hour x: the clouds, y: how much of the haze, a: the darkness, times the colour
+vec4 rims_at(vec2 u) { return textureLod(RIMS, fma(u, vec2(62.0 / 64.0, 34.0 / 36.0), vec2(1.0 / 64.0, 1.0 / 36.0)), 0.0); }
+vec3 rims_over(vec2 u) { return fma(ACROSS_.rgb, vec3(fma(u.x, -u.y, u.x)), fma(DOWN_.rgb, vec3(u.y), LEFT_.rgb)); }
+vec3 hour_on(vec3 c, vec4 m) { return fma(CLOUD_.rgb * m.x, min(c, 1.0 - c), fma(GLOW_.rgb, vec3(m.y), c)) * m.a; }      // (an overlay, as painters' programs have it: a dark colour times so much, a light one's distance to white)
+// From one place to another. Where the clouds are thick a colour times so much is less than nothing, the picture has black there, and what was under it nobody knows: it stays black. (Taken back and laid on anew it was divided by next to nothing along the clouds' edge: a string of red and blue dots, film rt3.F206_101.)
+vec3 hour(vec3 c, vec4 m, vec4 n)
+{
+    vec3 s = CLOUD_.rgb * m.x, t = CLOUD_.rgb * n.x, f = 1.0 + s; c = fma(GLOW_.rgb, vec3(-m.y), c / m.a);
+    vec3 i = c * (max(1.0 + t, vec3(0.15)) / max(f, vec3(0.15))), j = fma((c - s) / max(1.0 - s, vec3(0.15)), 1.0 - t, t);
+    return fma(GLOW_.rgb, vec3(n.y), mix(i, j, step(max(f * 0.5, vec3(0.02)), c))) * n.a;
+}
+// c: a colour of the newest picture; at: where it lies there, to: where it is shown; output pixels.
+// (A hundredth more light is 0.022 c c (1 - c) more on the screen: measured on films of the lounge, next/vig2.py. The game's own curve and its grading are a table.)
+vec3 rim(vec3 c, vec2 at, vec2 to)
+{
+    vec2 a = at * SIZE.zw, b = to * SIZE.zw;
+    if (RIMS_.z > 0.5) c -= rims_over(a);
+    if (RIMS_.x > 0.5)
+    {
+        vec4 m = rims_at(a), n = rims_at(b);
+        if (RIMS_.x > 1.5) c = hour(c, m, n);
+        else c *= fma(fma(-c, c, c), vec3(n.x - m.x), vec3(1.0));
+    }
+    if (RIMS_.z > 0.5) c += rims_over(b);
+    return c;
+}
+
 
 #ifdef FOUR
 // (sf499) Asked where he is. Where the raster gives him one or two of the four alone their middle lies outside of the triangle: his place there was drawn out of it, and beside an outline, where he lies almost along the line of sight, that was the floor several pixels away: single white dots on dark trousers, at the neck, at an elbow (film n35.in125.2).
@@ -193,6 +234,10 @@ void main()
         if (max(go.x, go.y) < NEAR_.z && !fast(fma(fc * SIZE.zw, VIEW_.xy, TEXEL.zw))) { o = vec4(0.0, 0.0, 0.0, CALM); return; }
     }
 #endif
+#ifndef MADE
+    // (7.32) What the pictures show where he is is not he: the smoke of a blast lies over him, a flash, a ring. Taken half way with him, pieces of it went along, torn into rows, and where neither picture had him they were as pink as his hands (film all.blast1, 15742 to 15756). There he is left as the picture has him.
+    if (texelFetch(BLAST, ivec2(0), 0).x > 0.0) { o = vec4(0.0, 0.0, 0.0, CALM); return; }
+#endif
 #if EASY < 3
     // Something of the world in front of them? All four round here nearer than they are, and nobody who is drawn once more. (Half floats that are not negative grow as their bits do: whole numbers all the way.)
     uint mine = packHalf2x16(vec2(gl_FragCoord.z * HIDES, 0.0));
@@ -234,6 +279,10 @@ void main()
 #if EASY < 3
     float ry = 1.0 / i_then.z; vec2 v = fma(fma(i_then.xy, vec2(ry), -i_now.xy * rx), vec2(0.5, -0.5), u); float mine_ = NEAR_.x * rx;
     bool past = NEAR_.y > 0.5 && max(abs(v.x - 0.5), abs(v.y - 0.5)) < 0.5, in_ = max(abs(u.x - 0.5), abs(u.y - 0.5)) < 0.5;       // the last picture has his place; the newest one has it
+#ifdef MADE
+    // (7.32) Beyond the newest picture's side no picture has him, and the next frame has what he is made of (people_next.glsl, on when PULL5_.w says so): his place is all it asks for. Until then it was given the colour of the rest of him round there, and she who came in from the side had pieces of the wall for a blouse (film sk1.5.3).
+    if (!in_ && PULL5_.w > 0.5) { o = vec4(u * (1.0 / 1.5) + (0.25 / 1.5), 0.25, i_how.x); return; }
+#endif
     // (sf398) Past the picture's edge the pictures are read mirrored: is that a piece of himself, well and good. Of one whose cap alone looked in from below the rest of the head was the floor and somebody's shoes, upside down (film zn.left): then the colour of what is seen of him round there.
     float lo = least(dn), hi = max(max(dn.x, dn.y), max(dn.z, dn.w));
     bool now = in_ && lo <= mine_ * SAME, other = !now && (lo > mine_ * BEFORE_HIM || (!in_ && hi < mine_ * (1.0 / BEFORE_HIM)));      // (hidden by a part of himself: that is drawn over it here, too, or its colour is as good as any)
@@ -355,6 +404,14 @@ void main()
         vec3 c = clamp(s.rgb / s.a, 0.0, 1.0); uvec2 q = uvec2(fma(c.rg, vec2(255.0), vec2(0.5)));
         r_ = vec4(float(q.x * 256u + q.y) * (1.0 / 65535.0), c.b, 0.0, i_how.x);
     }
+#ifdef MADE
+    // (7.32) The camera stands (NEAR_.z, output pixels): whether he has gone anywhere at all is said in the amount of him, for people_calm.glsl: a little less than all: no; a little less still: he has; all: by most of a tile. (Above SOLID all three: to every other pass he is there.)
+    if (NEAR_.z > 0.0 && r_.w > 0.9942)
+    {
+        vec2 go_ = abs(fma(-fc, SIZE.zw, fma(i_now.xy * rx, vec2(0.5, -0.5), vec2(0.5) + BY))) * SIZE.xy; float g_ = max(go_.x, go_.y);
+        r_.w = g_ < NEAR_.z ? 0.997 : g_ > 28.0 ? 1.0 : 0.9985;
+    }
+#endif
     o = r_;
 #else
     o = vec4(u * (1.0 / 1.5) + (0.25 / 1.5), 1.0, i_how.x);

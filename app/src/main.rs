@@ -4,7 +4,10 @@
 mod gfx;
 mod fog;
 mod job;
+mod json;
+mod net;
 mod scene;
+mod shop;
 mod switch;
 mod text;
 
@@ -13,6 +16,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use gfx::{Kit, Surface};
+use engine::small::Voices;
 use scene::{H, HOME, Id, Moving, NAME, Page, Scene, State, W};
 use text::Lang;
 use windows::Win32::Foundation::*;
@@ -53,6 +57,8 @@ struct App {
     scale: f32,
     start: Instant,
     job: Option<job::Job>,
+    /// The mods there are: from the first look at their page on.
+    shop: Option<shop::Shop>,
     taskbar: Option<ITaskbarList3>,
     tracking: bool,
     title: String,
@@ -70,6 +76,8 @@ fn main() -> Result<()> {
     match args.first().map(String::as_str) {
         Some("--picture") => return job::pictures::picture(&args[1..]),
         Some("--film") => return job::pictures::film(&args[1..]),
+        Some("--shelf") => return job::pictures::shelf(&args[1..]),
+        Some("--carry") => return job::pictures::carry(&args[1..]),
         _ => {}
     }
     let lang = if unsafe { GetUserDefaultUILanguage() } & 0x3FF == 0x19 { Lang::Ru } else { Lang::En };
@@ -109,7 +117,7 @@ fn window(scene: Scene, dump: Option<PathBuf>) -> Result<()> {
         let target: IDropTarget = Drop { hwnd: hwnd.0 as isize }.into();
         let _ = RegisterDragDrop(hwnd, &target);
         let taskbar: Option<ITaskbarList3> = CoCreateInstance(&TaskbarList, None, CLSCTX_INPROC_SERVER).ok();
-        let app = App { hwnd, kit: Kit::new()?, surface: None, scene, scale, start: Instant::now(), job: None, taskbar, tracking: false, title: String::new(), pace: (1, Instant::now()) };
+        let app = App { hwnd, kit: Kit::new()?, surface: None, scene, scale, start: Instant::now(), job: None, shop: None, taskbar, tracking: false, title: String::new(), pace: (1, Instant::now()) };
         let app = App { pace: (app.refreshes(), Instant::now()), ..app };
         APP.with_borrow_mut(|a| *a = Some(app));
         if let Some(d) = dump {
@@ -161,6 +169,9 @@ impl App {
         }
         let Some(s) = &mut self.surface else { return };
         let moving = self.scene.draw(&self.kit, s, now);
+        if (self.scene.shelved() || self.scene.visited()) && let Some(shop) = &self.shop {
+            shop.show(&mut self.scene.model.shelf, &self.scene.wanted);
+        }
         self.name();
         if self.pace.1.elapsed().as_secs() >= 2 {
             self.pace = (self.refreshes(), Instant::now());
@@ -223,11 +234,16 @@ impl App {
         match id {
             Id::Language => m.lang = if m.lang == Lang::Ru { Lang::En } else { Lang::Ru },
             Id::How => self.scene.page = Page::How,
+            // from a mod's own page, or from what the player has given, back to the list
+            Id::Back if self.scene.page == Page::Mods && !m.given() && m.shelf.one.take().is_some() => self.scene.stale = true,
+            Id::Back if self.scene.page == Page::Mods && m.given() => {
+                m.mods.clear();
+                (m.moving, m.wrong) = (Moving::List, None);
+            }
             Id::Back => self.scene.page = Page::Main,
-            // the player's own browser opens it: the program itself never goes online
-            Id::Name => unsafe {
-                ShellExecuteW(None, w!("open"), &HSTRING::from(HOME), None, None, SW_SHOWNORMAL);
-            },
+            // the player's own browser opens it
+            Id::Name => browse(HOME),
+            Id::Site(i) => browse(&format!("https://gamebanana.com/mods/{i}")),
             Id::IconBack => m.own = None,
             Id::Minimize => {
                 let _ = unsafe { ShowWindow(self.hwnd, SW_MINIMIZE) };
@@ -252,6 +268,14 @@ impl App {
                 m.whole = !m.whole;
                 m.look_for_keys();
             }
+            Id::Voices => {
+                m.small.voices = match m.small.voices {
+                    Voices::Both => Voices::English,
+                    Voices::English => Voices::Japanese,
+                    Voices::Japanese => Voices::Both,
+                }
+            }
+            Id::Films => m.small.films ^= true,
             Id::Leave | Id::Close => {
                 let _ = unsafe { PostMessageW(Some(self.hwnd), WM_CLOSE, WPARAM(0), LPARAM(0)) };
             }
@@ -262,17 +286,137 @@ impl App {
                 (m.moving, self.scene.page) = (Moving::List, Page::Saves);
             }
             Id::Save(i) => m.saves[i as usize].1 ^= true,
-            Id::Send => {
-                m.moving = Moving::Going;
-                self.job = Some(job::send(self.hwnd, m, None));
+            Id::Mods => {
+                if m.moving == Moving::There {
+                    m.mods.clear();
+                }
+                (m.moving, m.wrong, self.scene.page) = (Moving::List, None, Page::Mods);
+                self.stock();
             }
+            Id::Relist => {
+                self.shop = None;
+                self.stock();
+            }
+            Id::Tab(i) => {
+                self.scene.tab = i as usize;
+                self.scene.rewind();
+            }
+            Id::Search => {
+                self.scene.query.clear();
+                self.scene.rewind();
+            }
+            Id::Face(i) => self.visit(i),
+            Id::Go(i) => {
+                let (open, newer) = (m.shelf.one.as_ref().is_some_and(|o| o.id == i), m.shelf.newer(i));
+                let changed = open && (newer || m.shelf.changed());
+                // (a newer one is taken on its page, where its parts are seen)
+                if newer && !open && m.shelf.of(i).is_some_and(|v| matches!(v.at, shop::At::There | shop::At::Partly)) {
+                    self.visit(i);
+                    return None;
+                }
+                if let Some(shop) = &self.shop
+                    && let Some(at) = m.shelf.item(i).map(|v| v.at)
+                {
+                    match at {
+                        shop::At::Shop | shop::At::Failed => shop.take(&mut m.shelf, i),
+                        shop::At::Waits | shop::At::Loads(..) => shop.stand(&mut m.shelf, i),
+                        shop::At::Stands(_) => shop.go_on(&mut m.shelf, i),
+                        shop::At::There | shop::At::Partly if changed => shop.take(&mut m.shelf, i),
+                        shop::At::There | shop::At::Partly => shop.away_one(&mut m.shelf, i),
+                        _ => {}
+                    }
+                }
+            }
+            Id::Off(i) => {
+                if let Some(shop) = &self.shop
+                    && let Some(at) = m.shelf.item(i).map(|v| v.at)
+                {
+                    if matches!(at, shop::At::There | shop::At::Partly) { shop.away_one(&mut m.shelf, i) } else { shop.call_off(&mut m.shelf, i) }
+                }
+            }
+            Id::Ask => {
+                if let Some(i) = m.shelf.one.as_ref().map(|o| o.id) {
+                    self.visit(i);
+                }
+            }
+            Id::Side(i) => self.scene.open(i as usize),
+            Id::Shot(i) => {
+                if let Some(o) = &mut m.shelf.one {
+                    o.shot = i as usize;
+                }
+            }
+            Id::Shots(on) => {
+                if let Some(o) = &mut m.shelf.one
+                    && let n @ 1.. = o.pictures()
+                {
+                    o.shot = (o.shot + if on { 1 } else { n - 1 }) % n;
+                }
+            }
+            Id::Pack(i) => m.shelf.choose(i as usize),
+            Id::Part(i) => {
+                if let Some(o) = &mut m.shelf.one {
+                    o.turn(i as usize);
+                }
+            }
+            Id::Row(i) => {
+                if let Some(id) = m.shelf.rows().get(i as usize).and_then(|r| r.id).filter(|&id| m.shelf.of(id).is_some()) {
+                    self.visit(id);
+                }
+            }
+            Id::On(i) | Id::Up(i) | Id::Down(i) | Id::Away(i) => {
+                if let Some(shop) = &self.shop {
+                    match id {
+                        Id::On(_) => shop.switch(&mut m.shelf, i as usize),
+                        Id::Away(_) => {
+                            let Some(r) = m.shelf.rows().into_iter().nth(i as usize) else { return None };
+                            // one of the list can be fetched again; what the player has put there himself goes when it is pressed twice
+                            if r.id.is_some_and(|n| m.shelf.of(n).is_some()) || self.scene.sure.take().is_some_and(|s| s.0 == i && now < s.1) {
+                                let all = r.folders.iter().map(|&f| m.shelf.there[f].0.clone()).collect();
+                                shop.away(&mut m.shelf, all);
+                            } else {
+                                self.scene.sure = Some((i, now + 3.0));
+                            }
+                        }
+                        _ => shop.shift(&mut m.shelf, i as usize, matches!(id, Id::Up(_))),
+                    }
+                }
+            }
+            Id::Own => return Some(Id::PickFile),
+            Id::Mod(i) => m.mods[i as usize].1 ^= true,
+            Id::Before | Id::Behind => self.scene.turn(id == Id::Behind),
+            Id::Send => self.send(None),
             Id::PickFile | Id::PickFolder | Id::Keys | Id::Out | Id::Elsewhere | Id::Show | Id::Icon | Id::SaveFolder => return Some(id),
         }
         self.redraw();
         None
     }
 
-    /// The dump the player gave: the first of what was dropped. Of saves all of it is taken.
+    /// A mod's own page.
+    fn visit(&mut self, id: u32) {
+        if let Some(shop) = &self.shop {
+            shop.visit(&mut self.scene.model.shelf, id);
+            self.scene.open(0);
+            self.redraw();
+        }
+    }
+
+    /// The list of all mods, asked for once.
+    fn stock(&mut self) {
+        if self.shop.is_none() {
+            self.scene.model.shelf = Default::default();
+            self.scene.rewind();
+            self.shop = Some(shop::Shop::open(self.hwnd, self.scale));
+        }
+    }
+
+    /// What was chosen on the page of saves or of mods, to the Switch or into a folder.
+    fn send(&mut self, to: Option<PathBuf>) {
+        let m = &mut self.scene.model;
+        (m.moving, m.moved) = (Moving::Going, 0.0);
+        self.job = Some(if self.scene.page == Page::Mods { job::send_mods(self.hwnd, m, to) } else { job::send(self.hwnd, m, to) });
+    }
+
+    /// The dump the player gave: the first of what was dropped. Of saves and mods all of it is taken.
     fn open(&mut self, all: Vec<PathBuf>) {
         let Some(path) = all.first().cloned() else { return };
         let m = &mut self.scene.model;
@@ -280,14 +424,28 @@ impl App {
             return;
         }
         // some are on their way: "Done" would be said of what has just come
-        if self.scene.page == Page::Saves && m.moving == Moving::Going {
+        if matches!(self.scene.page, Page::Saves | Page::Mods) && matches!(m.moving, Moving::Going | Moving::Looking) {
             return;
         }
         // saves: some files of them, or the folder they lie in
-        let saves = engine::saves::given(&all);
+        let mut saves = engine::saves::given(&all);
+        if saves.is_empty() {
+            let packed = all.iter().enumerate().filter(|(_, p)| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("zip") || e.eq_ignore_ascii_case("7z")));
+            saves = packed.flat_map(|(i, p)| engine::saves::inside(p, &shop::room().join(format!("own saves/{i}")))).collect();
+        }
         if !saves.is_empty() {
             m.saves = saves.into_iter().map(|s| (s, true)).collect();
             (m.moving, self.scene.page) = (Moving::List, Page::Saves);
+            self.redraw();
+            return;
+        }
+        // on their own page everything is a mod; elsewhere what can be nothing else
+        if self.scene.page == Page::Mods || all.iter().all(|p| engine::mods::may_be(p)) {
+            if m.moving == Moving::There {
+                m.mods.clear();
+            }
+            (m.moving, m.wrong, self.scene.page) = (Moving::Looking, None, Page::Mods);
+            self.job = Some(job::look_mods(self.hwnd, all));
             self.redraw();
             return;
         }
@@ -305,6 +463,19 @@ impl App {
     }
 
     fn news(&mut self) {
+        if let Some(s) = &mut self.shop {
+            s.apply(&mut self.scene.model.shelf);
+            let m = &mut self.scene.model;
+            let saves = std::mem::take(&mut m.shelf.saves);
+            if !saves.is_empty() && self.scene.page == Page::Mods && !matches!(m.moving, Moving::Going | Moving::Looking) {
+                m.saves = saves.into_iter().map(|s| (s, true)).collect();
+                (m.moving, self.scene.page) = (Moving::List, Page::Saves);
+            }
+            if self.job.is_none() {
+                self.bar(self.scene.model.shelf.progress());
+            }
+            self.redraw();
+        }
         let Some(j) = &mut self.job else { return };
         let over = j.apply(&mut self.scene.model);
         let m = &self.scene.model;
@@ -343,7 +514,8 @@ impl App {
 fn dialog(hwnd: HWND, id: Id) {
     match id {
         Id::PickFile => {
-            if let Some(p) = pick(hwnd, Some((w!("nup"), w!("*.nup"))), false) {
+            let mods = with(|a| a.scene.page == Page::Mods).unwrap_or(false);
+            if let Some(p) = pick(hwnd, Some(if mods { (w!("7z, zip, rar, pak"), w!("*.7z;*.zip;*.rar;*.pak")) } else { (w!("nup"), w!("*.nup")) }), false) {
                 with(|a| a.open(vec![p]));
             }
         }
@@ -376,10 +548,7 @@ fn dialog(hwnd: HWND, id: Id) {
         }
         Id::SaveFolder => {
             if let Some(p) = pick(hwnd, None, true) {
-                with(|a| {
-                    a.scene.model.moving = Moving::Going;
-                    a.job = Some(job::send(a.hwnd, &a.scene.model, Some(p.clone())));
-                });
+                with(|a| a.send(Some(p)));
             }
         }
         Id::Icon => {
@@ -415,6 +584,11 @@ unsafe fn path_of(i: &IShellItem) -> Option<PathBuf> {
         CoTaskMemFree(Some(p.0.cast()));
         s.map(PathBuf::from)
     }
+}
+
+/// An address, in the player's own browser.
+fn browse(url: &str) {
+    unsafe { ShellExecuteW(None, w!("open"), &HSTRING::from(url), None, None, SW_SHOWNORMAL) };
 }
 
 /// The folder with the file marked in it.
@@ -563,6 +737,17 @@ extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT
                     a.redraw();
                 });
             }
+            WM_MOUSEWHEEL => {
+                with(|a| {
+                    let by = (wp.0 >> 16) as i16;
+                    if a.scene.shelved() || a.scene.visited() {
+                        a.scene.roll(-by as f32 / 120.0);
+                    } else {
+                        a.scene.turn(by < 0);
+                    }
+                    a.redraw();
+                });
+            }
             WM_SETCURSOR if (lp.0 & 0xFFFF) as u32 == HTCLIENT => {
                 let hand = with(|a| a.scene.hover.is_some()).unwrap_or(false);
                 if let Ok(c) = LoadCursorW(None, if hand { IDC_HAND } else { IDC_ARROW }) {
@@ -601,13 +786,35 @@ extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT
                             None
                         }
                         VK_RETURN | VK_SPACE => a.scene.focus.and_then(|id| a.press(id)),
+                        VK_ESCAPE if a.scene.typing() && !a.scene.query.is_empty() => a.press(Id::Search),
                         VK_ESCAPE if a.scene.page != Page::Main => a.press(Id::Back),
+                        VK_LEFT | VK_RIGHT if a.scene.visited() => a.press(Id::Shots(key == VK_RIGHT)),
+                        VK_DOWN | VK_NEXT | VK_UP | VK_PRIOR if a.scene.shelved() || a.scene.visited() => {
+                            a.scene.roll(if key == VK_DOWN { 1.0 } else if key == VK_UP { -1.0 } else if key == VK_NEXT { 2.6 } else { -2.6 });
+                            None
+                        }
                         _ => None,
                     }
                 });
                 if let Some(Some(id)) = ask {
                     dialog(hwnd, id);
                 }
+            }
+            // whatever is typed on the page of mods searches them
+            WM_CHAR => {
+                with(|a| {
+                    if !a.scene.typing() {
+                        return;
+                    }
+                    match char::from_u32(wp.0 as u32) {
+                        Some('\u{8}') => drop(a.scene.query.pop()),
+                        Some(c) if c.is_control() || c == ' ' && (a.scene.focus.is_some() || a.scene.query.is_empty()) || a.scene.query.chars().count() > 60 => return,
+                        Some(c) => a.scene.query.push(c),
+                        None => return,
+                    }
+                    a.scene.rewind();
+                    a.redraw();
+                });
             }
             WM_DRAG => {
                 with(|a| {
@@ -643,7 +850,7 @@ extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT
             }
             WM_DESTROY => {
                 let _ = RevokeDragDrop(hwnd);
-                with(|a| a.job = None);
+                with(|a| (a.job, a.shop) = (None, None));
                 job::settle();
                 PostQuitMessage(0);
                 return LRESULT(0);

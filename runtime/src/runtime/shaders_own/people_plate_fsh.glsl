@@ -108,6 +108,12 @@ layout (location = 0) flat in float flash_;
 #define FLASH_T flash_
 #endif
 #define LITTLE (FLASH_T < FLASH_NONE)
+// (7.32) people_plate_vsh.glsl: deep inside of somebody, and the ground all round has become another: what is remembered in this tile is worth no more than after a cut.
+#ifdef BENCH
+#define NO_LAST WHAT.x
+#else
+#define NO_LAST max(WHAT.x, flash_ - 2.0)
+#endif
 vec3 light(vec2 p, vec2 tiles, out bool lost)      // output pixels; 1 / the size of CHANGE in them
 {
     vec2 x = p * tiles, e; vec4 l = textureLod(CHANGE, x, 0.0); float much = flash(x, tiles * 48.0, l); lost = false;
@@ -227,7 +233,7 @@ vec4 clip(vec2 fc) { vec2 n = fma(fc * SIZE.zw, vec2(2.0, -2.0), vec2(-1.0, 1.0)
 //    than: only what is nearer than this
 bool along_(vec2 fc, vec2 t, float than)
 {
-    if (max(WHAT.x, WHAT.w) > 0.5 || STEPS_ < 0.5) return false;
+    if (max(NO_LAST, WHAT.w) > 0.5 || STEPS_ < 0.5) return false;
     vec4 c0_ = clip(fc); float him_ = textureLod(DEPTH, t * TEXEL.xy, 0.0).x, best_ = 0.0, z1_ = 0.0, z2_ = than; vec2 at_ = vec2(0.0);
     // (Most of what is hidden was hidden in the last picture as well, all along the line: three looks at it say so. What nobody had seen even then has a depth that is a guess, its last bit.)
     // (Where the way back led somewhere they would say yes: not asked.)
@@ -274,7 +280,7 @@ void world_()
     else
     {
     float z = 0.0; { vec4 c; float sure_ = 0.0;      // z: the depth now; and afterwards -2: the last frames know this place. (A colour that is nothing until it is found would be four registers too many)
-    if (max(WHAT.x, WHAT.w) < 0.5)
+    if (max(NO_LAST, WHAT.w) < 0.5)
     {
         vec4 c0 = clip(fc); vec2 p = fc; float was = then_(p);
         if (was < 0.0) { p = fma(c0.xy / c0.w, vec2(0.5, -0.5), vec2(0.5)) * SIZE.xy; was = known(p); }
@@ -317,7 +323,7 @@ void world_()
             }
         }
     }
-    else if (WHAT.x < 0.5)
+    else if (NO_LAST < 0.5)
     {
         // (sf413) The camera stands: it is where it was.
         if (textureLod(TILES, fc * TEXEL.zw, 0.0).x > 0.5)

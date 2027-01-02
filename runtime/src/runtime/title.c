@@ -7,6 +7,7 @@
 #include <sys/stat.h>
 
 #include "o2n/config.h"
+#include "o2n/portfs.h"
 #include "o2n/title.h"
 
 #define NONE 0xFFFFFFFFu
@@ -162,7 +163,7 @@ bool o2n_title_open(uint64_t pid)
         fsStorageClose(&g_port.st);
         return false;
     }
-    if (!list(&g_port) || !o2n_title_port_file(O2N_GAME_INFO_NAME) || R_FAILED(romfsMountFromStorage(g_port.st, 0, "port"))) {
+    if (!list(&g_port) || !o2n_title_port_file(O2N_GAME_INFO_NAME) || R_FAILED(romfsMountFromStorage(g_port.st, 0, "port0")) || !o2n_portfs_start("port0:", "port")) { /* (7.32) portfs: its large files lie packed */
         snprintf(g_note, sizeof(g_note), "title: its RomFS does not hold the port's files (%u listed)", g_port.n);
         return false;
     }

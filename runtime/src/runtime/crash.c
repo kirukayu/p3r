@@ -60,6 +60,55 @@ static const char *ec_name(uint32_t ec)
     }
 }
 
+/* P3R fork (7.32): a fall in the engine's loader: whoever works on a package holds its record (FAsyncPackage2) in a register, and there, at 0xC0, the package itself; the number of a thing's name
+   lies at 0x18. A mod that brings a broken package is found by that. All names of the game: a list of blocks in its data, each name with its length in front (version 1.0.3; looked at first). */
+#define NAMES_AT 0x82BF180u
+static bool name_by(uint64_t names, uint32_t id, char *to, uint32_t room)
+{
+    const uint64_t list = names + 0x28u + 8u * (id >> 16);
+    if (!o2n_gate_readable(list, 8u)) {
+        return false;
+    }
+    const uint64_t at = *(const uint64_t *)(uintptr_t)list + 2u * (id & 0xFFFFu);
+    if (!o2n_gate_readable(at, 2u)) {
+        return false;
+    }
+    const uint32_t head = *(const uint16_t *)(uintptr_t)at, n = head >> 6;
+    if ((head & 1u) || !n || n >= room || !o2n_gate_readable(at + 2u, n)) {
+        return false;
+    }
+    for (uint32_t i = 0; i < n; i++) {
+        to[i] = *(const char *)(uintptr_t)(at + 2u + i);
+    }
+    to[n] = 0;
+    return true;
+}
+
+static void loading(const ThreadExceptionDump *ctx)
+{
+    char name[192];
+    uint64_t names = 0;
+    for (uint32_t k = 0; k < g_o2n_gate.module_count; k++) {
+        const O2nGateModule *const m = &g_o2n_gate.modules[k];
+        if (m->name[0] == 'm' && m->name[1] == 'a' && m->name[2] == 'i' && m->name[3] == 'n' && !m->name[4] && m->end - m->start > NAMES_AT) {
+            names = m->start + NAMES_AT;
+        }
+    }
+    if (!names || !name_by(names, 0, name, sizeof(name)) || name[0] != 'N' || name[1] != 'o' || name[2] != 'n' || name[3] != 'e' || name[4]) {
+        return;
+    }
+    for (int r = 19; r < 29; r++) {
+        const uint64_t at = ctx->cpu_gprs[r].x;
+        if (!at || (at & 7u) || !o2n_gate_readable(at + 0xC0u, 8u)) {
+            continue;
+        }
+        const uint64_t package = *(const uint64_t *)(uintptr_t)(at + 0xC0u);
+        if (package && !(package & 7u) && o2n_gate_readable(package, 0x28u) && name_by(names, *(const uint32_t *)(uintptr_t)(package + 0x18u), name, sizeof(name)) && name[0] == '/') {
+            O2N_ERR("  x%d: at the package %s", r, name);
+        }
+    }
+}
+
 void __libnx_exception_handler(ThreadExceptionDump *ctx)
 {
     uint32_t n = __atomic_fetch_add(&g_crash_count, 1, __ATOMIC_ACQ_REL);
@@ -112,6 +161,7 @@ void __libnx_exception_handler(ThreadExceptionDump *ctx)
             const uint32_t *w = (const uint32_t *)(uintptr_t)(p - 8);
             O2N_ERR("  code at pc-8: %08x %08x [%08x] %08x %08x", w[0], w[1], w[2], w[3], w[4]);
         }
+        loading(ctx);
         /* Frame-pointer backtrace. */
         uint64_t fp = ctx->fp.x;
         for (int depth = 0; depth < 24 && fp && !(fp & 0xF); depth++) {

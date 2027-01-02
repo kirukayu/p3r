@@ -10,6 +10,9 @@ Everything here is the port's own. Nothing in it is a file of the game or a part
 | `config.txt` | The lines the port puts into two settings files of the game |
 | `scripts.patch` | The bytes the port changes in the game's scripts: a crowd that costs less, the picture behind the pause menu |
 | `shaders.idx` | Where each of the 32,285 shaders lies in the game's archives |
+| `stubs.idx` | More packages with shaders, for the list of what the game has to know of each of them when its code is left out |
+| `tight.tab` | Which way each piece of the game's newer archives is packed anew: numbers, nothing of the game's |
+| `sounds.tab` | How long each piece of the game's sounds gets when it is packed anew |
 | `recipes/` | The port's own shaders: which of the game's each starts from, which runs of its lines are kept, and every new line |
 | `crowd.lists` | Shorter lists of triangles for the crowd's shadows: numbers of points, no shapes. For everybody else such lists are computed from the dump |
 | `runtime.nso`, `runtime.npdm` | The runtime, built from [`runtime/`](../runtime), and what the console wants to know about it |

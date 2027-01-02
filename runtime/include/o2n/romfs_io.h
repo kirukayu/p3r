@@ -88,8 +88,16 @@ void o2n_romfs_io_lazy_close(uint32_t entry);
 /* Files opened at their first read so far, and closed (for others, or by
    o2n_romfs_io_lazy_close). Any thread. */
 void o2n_romfs_io_lazy_counts(uint32_t *opens, uint32_t *closes);
+/* P3R fork (7.32): pieces of files that come out as zeros, sorted by entry and place, kept by the caller. Launcher thread, before game entry. */
+typedef struct {
+    uint32_t entry, n;
+    uint64_t at;
+} O2nRomfsZero;
+void o2n_romfs_io_set_zeros(const O2nRomfsZero *z, uint32_t n);
 /* size bytes of file entry's own data at off into addr (no overlay). */
 uint32_t o2n_romfs_io_read_file(uint32_t entry, uint64_t off, uint64_t addr, uint64_t size);
+/* P3R fork (7.32): the entry of a file by its path in the image ("xrd777/Content/Paks/..."); -1: there is none. */
+int32_t o2n_romfs_io_find(const char *path);
 /* One IFile::Read of size bytes at off into addr. *got is the byte count. */
 uint32_t o2n_romfs_file_read(const O2nRomfsHandle *h, uint64_t off, uint64_t addr, uint64_t size,
                              uint64_t *got);

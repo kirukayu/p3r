@@ -25,7 +25,7 @@ typedef struct {
     float a[4][4];  /* the same with every term's size, for the rounding */
     float move[3];  /* what the shader adds to a world place (View[70]) */
     uint32_t serial; /* 0: not sound, every draw goes out */
-    uint32_t kind;   /* 0..3 */
+    uint32_t kind;   /* 0..3; 3: skincull_parts keeps no answer for it */
 } SkinCullPass;
 
 /* A draw's geometry, as the game has it. */
@@ -84,6 +84,60 @@ bool skincull_pass(SkinCull *s, SkinCullPass *p, const float x[4], const float y
 /* prim: the GPU address of the primitive's uniform buffer (its first four rows are read); bones: of the bones' texel buffer, 48 bytes a
    bone; nbones: how many it holds. */
 int skincull_test(SkinCull *s, const SkinCullPass *p, const SkinCullGeom *g, uint64_t prim, uint64_t bones, uint32_t nbones);
+/* (7.32) Behind skincull_test for the same draw: whether every bone it uses lies where it lay, to the bit. b0, b1: this frame's bones and the last one's. 1: they do; 0: one does not; -1: which ones it uses is not known yet. */
+int skincull_stays(SkinCull *s, const SkinCullGeom *g, uint64_t b0, uint64_t b1, uint32_t nbones);
 
 /* Counts since the last call. */
 void skincull_stats(SkinCull *s, SkinCullStats *out);
+
+/* ---- (7.32) a large draw, in parts ----
+ *
+ * The engine takes a mesh or leaves it, by one box. A chain of 1.4 million triangles (the place F150_107) went through the vertex shader whole while none of it was
+ * in the picture: 13.5 ms in the view, 8.5 ms in the sun's map. Here the draw's index list is cut into parts of some thousand triangles, each with its own boxes
+ * (one a bone, as above; one alone for a mesh without bones), and what comes back are the runs of parts that are not wholly beyond one side plane. A part left out
+ * cannot make a sample, for the same reason a whole draw cannot. */
+#define SKINCULL_LEAST 3000u  /* fewer indices are not worth the question */
+#define SKINCULL_LARGE 24000u /* indices: a smaller draw is not cut */
+#define SKINCULL_RUNS 512u
+
+typedef struct {
+    uint32_t first, count; /* indices, from the draw's first */
+} SkinCullRun;
+
+typedef struct {
+    uint32_t asked, wait, never, odd; /* draws asked about; let through whole: no boxes yet, never any, no address for something */
+    uint32_t whole, cut, out;         /* answered: all of it, some of it, nothing */
+    uint32_t indices, sent;           /* thousands: of the draws with an answer, and of those what goes out */
+    uint32_t built, build_kib, stale;
+    uint32_t meshes, parts, boxes;    /* now */
+    uint32_t again; /* answers given a second time within a frame */
+} SkinCullPartStats;
+
+/* Before a frame's first draw, after skincull_frame: budget as there, a piece of up to 100 KiB more at most. */
+void skincull_parts_frame(SkinCull *s, uint32_t budget);
+
+/* rows: the object's matrix (16 floats, ordinary memory) where it is not at prim. g.sk 0: the mesh has no bones.
+   The number of runs put into run (SKINCULL_RUNS of them have room there; at most `most` come back, the smallest gaps go out as well), 0: nothing of it can be seen,
+   -1: the draw as it is. */
+int skincull_parts(SkinCull *s, const SkinCullPass *p, const SkinCullGeom *g, const float *rows, uint64_t prim, uint64_t bones, uint32_t nbones, SkinCullRun *run, uint32_t most);
+
+void skincull_part_stats(SkinCull *s, SkinCullPartStats *out);
+
+/* ---- (7.32) for a question to the depth: pieces with boxes round them (hide.h) ---- */
+#define SKINCULL_BODY 0xFFFFFFFFu
+typedef struct {
+    float c[3], h[3]; /* middle, half sizes */
+    uint32_t bone;    /* in this bone's space; SKINCULL_BODY: in the object's */
+} SkinCullHull;
+typedef struct {
+    uint32_t first, count; /* indices, from the draw's first */
+    uint32_t hull, hulls;  /* its boxes among those given out, all its triangles are in them; none: it goes out unasked */
+} SkinCullPiece;
+
+/* After skincull_parts gave runs for the same draw in the same frame: its parts as pieces, near the eye a part each, farther off so many together as `far` times their distance is long. own: the object's matrix (x, y and z axis,
+   place), eye: in the world. At most `most` pieces and `room` boxes; *hulls: how many. 0: none to be had. rows: the 48 bytes of each bone, as the boxes number them (valid until the next call of this module); NULL: the mesh has none. */
+int skincull_pieces(SkinCull *s, const SkinCullGeom *g, const float own[16], const float eye[3], float far, uint64_t bones, uint32_t nbones, const SkinCullRun *run, uint32_t runs, SkinCullPiece *out, uint32_t most,
+                    SkinCullHull *hull, uint32_t room, uint32_t *hulls, const float (**rows)[12]);
+
+/* A draw that skincull_test knows, as one box in the object's space. false: its boxes are not made, or its bones not to be had. */
+bool skincull_hull(SkinCull *s, const SkinCullGeom *g, uint64_t bones, uint32_t nbones, SkinCullHull *out);

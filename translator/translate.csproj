@@ -8,7 +8,8 @@
     <!-- one program of machine code: no .NET to install, nothing compiled while it runs -->
     <PublishAot>true</PublishAot>
     <InvariantGlobalization>true</InvariantGlobalization>
-    <OptimizationPreference>Speed</OptimizationPreference>
+    <!-- not for Apple's processors: .NET 10.0.14 makes a program there that falls over at every shader (Ssa.Rename) -->
+    <OptimizationPreference Condition="'$(RuntimeIdentifier)' != 'osx-arm64'">Speed</OptimizationPreference>
     <StackTraceSupport>false</StackTraceSupport>
     <!-- no file for a debugger: its number goes up with every build, and stands in the program -->
     <NativeDebugSymbols>false</NativeDebugSymbols>
@@ -17,11 +18,15 @@
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <PathMap>$(MSBuildThisFileDirectory)=/translator/</PathMap>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- the names of its functions stay in it: anybody can see that none is for a network (app/imports.py) -->
+    <StripSymbols Condition="!$(RuntimeIdentifier.StartsWith('win'))">false</StripSymbols>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Program.cs" />
     <!-- the same file from the same code: no time stamp, no folder of the computer it was built on -->
-    <LinkerArg Include="/Brepro" />
+    <LinkerArg Include="/Brepro" Condition="$(RuntimeIdentifier.StartsWith('win'))" />
+    <!-- macOS: no library is named in it that it does not use -->
+    <LinkerArg Include="-Wl,-dead_strip_dylibs" Condition="$(RuntimeIdentifier.StartsWith('osx'))" />
     <ProjectReference Include="ryujinx-shader/src/Ryujinx.Graphics.Shader/Ryujinx.Graphics.Shader.csproj" />
     <ProjectReference Include="ryujinx-shader/src/Ryujinx.Common/Ryujinx.Common.csproj" />
   </ItemGroup>

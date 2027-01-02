@@ -33,7 +33,7 @@
 /* std::sort is significantly faster than qsort */
 #define USE_STL_SORT
 #ifdef USE_STL_SORT
-#include <algorithm>
+#include "util/same_sort.h"
 #endif
 
 #ifndef NDEBUG
@@ -1350,7 +1350,7 @@ void get_temp_registers_remapping(void *mem_ctx, int ntemps,
    }
 
 #ifdef USE_STL_SORT
-   std::sort(reg_access, reg_access + used_temps);
+   same_sort(reg_access, reg_access + used_temps);
 #else
    std::qsort(reg_access, used_temps, sizeof(register_merge_record),
 	      register_merge_record_compare);

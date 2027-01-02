@@ -33,6 +33,7 @@ typedef struct {
     uint32_t n;
     uint32_t cur;
     uint32_t rows_max, gaps_max; /* the tallest page's rows and gaps: the line and the rows stand where they do on it */
+    bool sub;                    /* (7.32) name[0] alone, opened from a row: a way back before it, no L and R */
 } O2nPmTabs;
 
 /* Bytes of work memory o2n_pm_back needs (float-aligned); only during the call. */
@@ -44,7 +45,7 @@ void o2n_pm_back(const uint8_t *pic, uint32_t stride, uint8_t *back, void *work)
    come in (sf130), 1 otherwise. rows_only: out holds the last picture of the open menu, so only the rows' box (O2N_PM_BOX_*,
    the whole height) is written. */
 #define O2N_PM_BOX_X 30u
-#define O2N_PM_BOX_W 376u
+#define O2N_PM_BOX_W 482u /* (7.32) the names of five pages, which go farther than the rows */
 void o2n_pm_draw(const uint8_t *pic, uint32_t stride, const uint8_t *back, const O2nPmTabs *tabs, const O2nPmRow *rows,
                  uint32_t n, float sel, float open, float rows_in, bool rows_only, uint8_t *out);
 /* A short text (the frame counter in play) alone on w x h RGBA8 pixels with premultiplied alpha: ink with a soft dark edge, its
@@ -114,6 +115,8 @@ static inline uint64_t o2n_pm_chord(O2nPmChord *c, uint64_t b, uint64_t now_us, 
 const char *o2n_pm_pad(uint32_t i, uint64_t *target);
 void o2n_pm_set_pad(uint32_t i, uint64_t orig);
 void o2n_pm_setup(bool on, const char *dir); /* dir: the game's folder, for port.ini */
+/* (7.32) At boot, before that: the number of a row as port.ini has it, or none. */
+uint32_t o2n_pm_saved(const char *dir, const char *key, uint32_t none);
 /* (sf349z) Nobody has opened the menu yet (no port.ini, and not in this run): the presents show O2N_PM_HINT for a while. */
 bool o2n_pm_hint(void);
 #define O2N_PM_HINT "Port settings: + and \xe2\x80\x93 together"
@@ -126,6 +129,11 @@ void o2n_pm_sun_gate(uint32_t mode, uint32_t n, const float *rt, const int32_t *
    between two changes (r.DynamicRes.MinResolutionChangePeriod) is made endless; the engine's other way, at once after two frames over the budget, stays. When
    the GPU has had room for a while the engine may look again. g_o2n_cam_still: frames the camera has stood, from the frame's own matrix (nvn_dk.c). */
 extern volatile uint32_t g_o2n_cam_still;
+bool o2n_pm_turns(void); /* (7.32) any thread: the right stick is pushed, on whichever pad, by what the game read last */
+extern volatile uint32_t g_o2n_light_stays; /* (7.32) this frame's own picture: 1: what changes on the spot is not taken half way */
+extern volatile uint32_t g_o2n_cam_went; /* (7.32) centimetres since the last frame, as g_o2n_cam_turned hundredths of a degree */
+extern volatile uint32_t g_o2n_cam_turned; /* (7.32) hundredths of a degree: how far the camera has turned since the frame before (nvn_dk.c) */
+bool o2n_pm_walks(void); /* (7.32) any thread: the hero is the player's to walk at this moment: the field, and no talk, film or battle */
 bool o2n_pm_pushed(void); /* (sf500) any thread: whether a stick of a pad the game goes by is pushed at this moment */
 /* (sf265) when a button other than the directions was last down, as the game read the pads (system ticks). */
 extern volatile uint64_t g_o2n_press_tick;

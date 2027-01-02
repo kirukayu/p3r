@@ -43,8 +43,41 @@ pub fn want(list: &str, p: &Paks, w: &mut Wanted) {
     }
 }
 
+/// The file of the same changes for a game whose archives are packed anew (tight.rs).
+pub const PLAIN: &str = "changes.bin";
+
+/// That file: for each choice in the port's menu, which bytes go where: in which piece (`place`: archive and block to the piece's number and the place in it), and ours.
+pub fn plain(list: &str, place: &dyn Fn(usize, usize) -> Option<(u32, usize)>) -> Res<Vec<u8>> {
+    let (mut sets, mut rows, mut body): (Vec<[u32; 2]>, Vec<[u32; 4]>, Vec<u8>) = Default::default();
+    for (_, c) in read(list)? {
+        let first = rows.len();
+        for (&(a, k), c) in &c {
+            let (piece, at) = place(a, k).ok_or_else(|| bad("a script of the game is not where it should be"))?;
+            for (o, put) in &c.puts {
+                rows.push([piece, (at + o) as u32, put.len() as u32, body.len() as u32]);
+                body.extend(put);
+            }
+        }
+        rows[first..].sort();
+        sets.push([first as u32, (rows.len() - first) as u32]);
+    }
+    let mut o = b"O2NPUTS1".to_vec();
+    for v in [sets.len(), rows.len(), body.len(), 0] {
+        o.extend((v as u32).to_le_bytes());
+    }
+    sets.iter().flatten().chain(rows.iter().flatten()).for_each(|v| o.extend(v.to_le_bytes()));
+    o.extend(body);
+    Ok(o)
+}
+
 /// Every file the list names, made from the player's dump.
 pub fn build(list: &str, d: &Dump, p: &Paks, main: &Module) -> Res<Vec<(String, Vec<u8>)>> {
+    let lock = Aes256::new(&Array(key(main)?));
+    read(list)?.into_iter().map(|(n, c)| Ok((n, file(&c, d, p, &lock)?))).collect()
+}
+
+/// The list: each file's name and its changes.
+fn read(list: &str) -> Res<Vec<(String, Changes)>> {
     let wrong = || bad("a line of the scripts' list is not understood");
     let mut files: Vec<(String, Changes)> = Vec::new();
     let mut at = (0, 0);
@@ -63,8 +96,7 @@ pub fn build(list: &str, d: &Dump, p: &Paks, main: &Module) -> Res<Vec<(String, 
             f.get_mut(&at).ok_or_else(wrong)?.puts.push((usize::from_str_radix(place, 16).map_err(|_| wrong())?, hex(new).ok_or_else(wrong)?));
         }
     }
-    let lock = Aes256::new(&Array(key(main)?));
-    files.into_iter().map(|(n, c)| Ok((n, file(&c, d, p, &lock)?))).collect()
+    Ok(files)
 }
 
 fn file(changes: &Changes, d: &Dump, p: &Paks, lock: &Aes256) -> Res<Vec<u8>> {

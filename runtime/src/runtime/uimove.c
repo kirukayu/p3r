@@ -36,6 +36,16 @@ void o2n_ui_draw(const O2nUiDraw *d)
     g_uir_at += 48u + bytes;
 }
 
+void o2n_ui_more(uint32_t word, const uint32_t cut[4])
+{
+    if (!g_o2n_ui_look || g_uir_at <= 40u || g_uir_at + 32u > UIR_BYTES) {
+        return;
+    }
+    const uint32_t h[8] = {0xFFFFFFFEu, word, cut[0], cut[1], cut[2], cut[3], 0, 0};
+    memcpy(g_uir + g_uir_at, h, sizeof(h));
+    g_uir_at += sizeof(h);
+}
+
 static void uir_written(O2nDiagFile *d, bool ok)
 {
     (void)d;
@@ -90,19 +100,31 @@ void o2n_ui_frame(uint32_t present)
 #define UIH_FAR 768.0f /* px: a way longer than this is another thing, or a jump */
 #define UIH_AGREE 8.0f /* px: as far as the last one that moved */
 #define UIH_STILL 0.25f
+#define UIH_SLIDES 0.35f /* (7.32) so much of its texture a quad has and more, for that to slide under it; less: a letter out of a font's picture, and the next one is another letter */
+#define UIH_MASKS 32u
+#define UIH_JUMP 56.0f /* (7.32) px of 1280x720: an edge that goes farther in one frame has to have been on its way there in the frame before */
+#define UIH_FASTER 6.0f /* ... at a sixth of this speed or more */
 typedef struct {
     uint64_t id;     /* shaders, texture, vertices, texture coordinates: the same thing as far as anybody can tell */
+    uint64_t kin;    /* (7.32) the same without the texture coordinates */
     uint32_t at, n;  /* its vertices in the list's memory */
     uint32_t next;   /* the next one of the same head, + 1 */
     float c[2], s[2]; /* its first vertices' middle on the screen and what they span there: pixels of 1280x720 */
     float m[16];
-    bool taken;
+    uint32_t cut[4]; /* its scissor */
+    float slid[2];   /* (7.32) how far its texture has gone on under it since the last frame */
+    float went[4];   /* (7.32) how far its left, top, right and bottom went since then */
+    float box[4];    /* (7.32) of a mask, what shows through one, what wipes them: where it lies, inside its scissor: left, top, right, bottom, pixels of 1280x720 */
+    float q[4][2];   /* ... and of four vertices alone: its corners, one after the other round it */
+    uint8_t kind, what;
+    bool quad, taken;
 } UiThing;
 typedef struct {
     UiThing t[UIH_THINGS];
     uint32_t head[UIH_HEADS], tail[UIH_HEADS]; /* + 1 */
     float (*v)[12];
     uint32_t n, at;
+    uint32_t strangers; /* (7.32) of what shows through masks: so many are new */
 } UiList;
 static UiList *g_uih; /* two: the last frame's, and this one's as it comes */
 static uint32_t g_uih_now;
@@ -110,7 +132,14 @@ static float g_uih_way[2]; /* how far the last draw that moved went: a window's 
 static uint32_t g_uih_seq; /* (sf289) the thing after the one the draw before was in the last frame: most likely what this draw was; UIH_LOST: that draw was nobody there */
 #define UIH_LOST 0xFFFFFFFFu
 static float (*g_uih_out)[12];
+/* (7.32) This frame's masks since the last wipe: [0] where they are now, though they have moved or are new, [1] half way. */
+static float g_uih_mask[2][UIH_MASKS][4];
+static uint32_t g_uih_mask_n[2];
+volatile uint32_t g_o2n_uie_masks[3];
+volatile uint32_t g_o2n_uie_jumps[2]; /* (7.32) things that jumped; of them masks */
+volatile uint32_t g_o2n_uie_jump = 1; /* 0: as in 7.31 */
 volatile uint32_t g_o2n_ui_n[6];
+uint32_t g_o2n_ui_what, g_o2n_ui_cut[4];
 
 static bool uih_ready(void)
 {
@@ -203,16 +232,202 @@ static bool uih_inverse(const float *m, float *o)
     return true;
 }
 
+/* (7.32) Everything of a draw's place that the masks ask for. */
+static void uih_shape(UiThing *t, const float (*v)[12])
+{
+    float *const b = t->box;
+    b[0] = b[1] = INFINITY;
+    b[2] = b[3] = -INFINITY;
+    t->quad = t->n == 4u;
+    for (uint32_t i = 0; i < t->n; i++) {
+        float p[4];
+        uih_place(t->m, v[i], p);
+        const float x = 640.0f + p[0] / p[3] * 640.0f, y = 360.0f - p[1] / p[3] * 360.0f;
+        b[0] = x < b[0] ? x : b[0];
+        b[1] = y < b[1] ? y : b[1];
+        b[2] = x > b[2] ? x : b[2];
+        b[3] = y > b[3] ? y : b[3];
+        if (t->quad) {
+            t->q[i][0] = x;
+            t->q[i][1] = y;
+        }
+    }
+    if (t->quad) { /* round it: whoever comes across from the first corner goes to the third place */
+        const float(*const q)[2] = (const float(*)[2])t->q;
+        uint32_t far_ = 1u;
+        for (uint32_t k = 1; k < 4u; k++) { /* the two others lie on either side of the line to it */
+            const uint32_t a = k == 1u ? 2u : 1u, c = k == 3u ? 2u : 3u;
+            const float x = q[k][0] - q[0][0], y = q[k][1] - q[0][1], da = x * (q[a][1] - q[0][1]) - y * (q[a][0] - q[0][0]), dc = x * (q[c][1] - q[0][1]) - y * (q[c][0] - q[0][0]);
+            far_ = da * dc < 0.0f ? k : far_;
+        }
+        const float s[2] = {t->q[far_][0], t->q[far_][1]};
+        memcpy(t->q[far_], t->q[2], sizeof(s));
+        memcpy(t->q[2], s, sizeof(s));
+    }
+    if (t->cut[2]) {
+        b[0] = b[0] > (float)t->cut[0] ? b[0] : (float)t->cut[0];
+        b[1] = b[1] > (float)t->cut[1] ? b[1] : (float)t->cut[1];
+        b[2] = b[2] < (float)t->cut[2] ? b[2] : (float)t->cut[2];
+        b[3] = b[3] < (float)t->cut[3] ? b[3] : (float)t->cut[3];
+    }
+}
+
+static bool uih_meet(const float a[4], const float b[4])
+{
+    return a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+}
+
+/* Does the quad lie over all of the box, a pixel and a half inside? Then it is no matter for what shows there whether the one is a little farther on than the other. */
+static bool uih_covers(const UiThing *t, const float b[4])
+{
+    if (!t->quad || (t->cut[2] && (b[0] < (float)t->cut[0] || b[1] < (float)t->cut[1] || b[2] > (float)t->cut[2] || b[3] > (float)t->cut[3]))) {
+        return false;
+    }
+    int side = 0;
+    for (uint32_t i = 0; i < 4u; i++) {
+        const float *const p = t->q[i], *const o = t->q[(i + 1u) & 3u], x = o[0] - p[0], y = o[1] - p[1], l = sqrtf(x * x + y * y);
+        if (!(l > 1.0f)) {
+            return false;
+        }
+        for (uint32_t k = 0; k < 4u; k++) {
+            /* (a screen's edge is one of the box's: there is nothing beyond) */
+            const float bx = b[k & 1u ? 2 : 0], by = b[k & 2u ? 3 : 1], d = (x * (by - p[1]) - y * (bx - p[0])) / l;
+            const int s = d > 0.0f ? 1 : -1;
+            const bool rim = (bx <= 0.0f && p[0] <= 0.0f && o[0] <= 0.0f) || (bx >= 1280.0f && p[0] >= 1280.0f && o[0] >= 1280.0f) || (by <= 0.0f && p[1] <= 0.0f && o[1] <= 0.0f) || (by >= 720.0f && p[1] >= 720.0f && o[1] >= 720.0f);
+            if (rim) {
+                continue;
+            }
+            side = side ? side : s;
+            if (s != side || fabsf(d) < 1.5f) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+static void uih_mask(uint32_t half, const float b[4])
+{
+    uint32_t *const n = &g_uih_mask_n[half];
+    if (*n < UIH_MASKS) {
+        memcpy(g_uih_mask[half][(*n)++], b, 4u * sizeof(float));
+        return;
+    }
+    float *const t = g_uih_mask[half][UIH_MASKS - 1u]; /* the last place has the rest together */
+    t[0] = b[0] < t[0] ? b[0] : t[0];
+    t[1] = b[1] < t[1] ? b[1] : t[1];
+    t[2] = b[2] > t[2] ? b[2] : t[2];
+    t[3] = b[3] > t[3] ? b[3] : t[3];
+}
+
+/* Is there one of these masks under it that it does not lie over whole? */
+static bool uih_torn(uint32_t half, const UiThing *t)
+{
+    for (uint32_t i = 0; i < g_uih_mask_n[half]; i++) {
+        if (uih_meet(g_uih_mask[half][i], t->box) && !uih_covers(t, g_uih_mask[half][i])) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/* The mask that was thing o of the last frame: was somebody seen through it there whom nobody knew from the frame before? He is not known now either, as far as anybody can say. */
+static bool uih_strangers(const UiList *was, const UiThing *o)
+{
+    for (const UiThing *g = o + 1; was->strangers && g < was->t + was->n; g++) { /* (most frames have none) */
+        if ((g->kind & O2N_UI_SHOWN) && g->what == O2N_UI_NEW && uih_meet(g->box, o->box) && !uih_covers(g, o->box)) {
+            return true;
+        }
+        if ((g->kind & O2N_UI_WIPE) && uih_covers(g, o->box)) {
+            return false;
+        }
+    }
+    return false;
+}
+
+/* What a draw leaves of the masks for those behind it. half: it goes half way. */
+static void uih_leaves(const UiThing *t, bool half)
+{
+    if ((t->kind & O2N_UI_SHOWN) && t->what == O2N_UI_NEW) {
+        g_uih[g_uih_now].strangers++;
+        g_o2n_uie_masks[0] += uih_torn(1u, t);
+    }
+    for (uint32_t h = 0; (t->kind & O2N_UI_WIPE) && h < 2u; h++) {
+        uint32_t k = 0;
+        for (uint32_t i = 0; i < g_uih_mask_n[h]; i++) {
+            if (!uih_covers(t, g_uih_mask[h][i])) {
+                memmove(g_uih_mask[h][k++], g_uih_mask[h][i], 4u * sizeof(float));
+            }
+        }
+        g_uih_mask_n[h] = k;
+    }
+    if ((t->kind & O2N_UI_MASK) && t->what != O2N_UI_STILL) {
+        uih_mask(half, t->box);
+    }
+}
+
+void o2n_ui_aside(uint32_t kind, const uint32_t cut_[4])
+{
+    if (!kind || !uih_ready()) {
+        return;
+    }
+    UiList *const l = &g_uih[g_uih_now];
+    if (l->n >= UIH_THINGS) {
+        return;
+    }
+    UiThing *const t = &l->t[l->n++];
+    memset(t, 0, sizeof(*t)); /* (its number is 0: nobody is taken for it) */
+    memcpy(t->cut, cut_, sizeof(t->cut));
+    t->kind = (uint8_t)kind;
+    t->what = O2N_UI_NEW;
+    t->box[2] = t->cut[2] ? (float)t->cut[2] : 1280.0f;
+    t->box[3] = t->cut[2] ? (float)t->cut[3] : 720.0f;
+    t->box[0] = (float)t->cut[0];
+    t->box[1] = (float)t->cut[1];
+    uih_leaves(t, false);
+}
+
+/* (7.32) A texture that slides under a large quad: the same draw at the same turn, all of its coordinates farther on by the same, and by as much as in the frame before. How far: into slid, whether it counts yet or not. */
+static bool uih_slides(const UiList *l, const UiList *was, UiThing *t, const UiThing *o)
+{
+    if (o->kin != t->kin || o->n != t->n || t->n > 8u || t->n < 3u) {
+        return false;
+    }
+    const float(*const v)[12] = (const float(*)[12])(l->v + t->at), (*const u)[12] = (const float(*)[12])(was->v + o->at);
+    const float d[2] = {v[0][8] - u[0][8], v[0][9] - u[0][9]};
+    float lo[2] = {INFINITY, INFINITY}, hi[2] = {-INFINITY, -INFINITY};
+    for (uint32_t i = 0; i < t->n; i++) {
+        for (uint32_t k = 0; k < 2u; k++) {
+            const float x = v[i][8u + k];
+            if (!(fabsf(x - u[i][8u + k] - d[k]) < 2e-4f)) {
+                return false;
+            }
+            lo[k] = x < lo[k] ? x : lo[k];
+            hi[k] = x > hi[k] ? x : hi[k];
+        }
+    }
+    const float far_ = fabsf(d[0]) + fabsf(d[1]);
+    if (!(hi[0] - lo[0] > UIH_SLIDES || hi[1] - lo[1] > UIH_SLIDES) || !(far_ > 0.0f && far_ < 0.25f)) {
+        return false;
+    }
+    t->slid[0] = d[0];
+    t->slid[1] = d[1];
+    return fabsf(d[0] - o->slid[0]) + fabsf(d[1] - o->slid[1]) < 0.35f * far_;
+}
+
 /* What thing t was in the last frame. The interface is drawn in the same order from frame to frame: after a draw that was thing k there most likely comes thing k + 1. Where the order does not say it (something came
    or went), it is the same thing at the same place, or one that went as far as the last one that moved; or the only one of its kind that did not go further than it is large. A letter or a digit that is elsewhere now
    without any of that is another one: a number that went from 12 to 21, a line of text in another one's place. (sf289; before, the one whose way was most like the draw before's: things that stood still were taken for
    their twins when something before them moved, and new text was drawn between the old letters' places and its own.) */
-static UiThing *uih_partner(const UiList *l, UiList *was, const UiThing *t, uint32_t h)
+static UiThing *uih_partner(const UiList *l, UiList *was, UiThing *t, uint32_t h)
 {
     if (g_uih_seq < was->n) {
         UiThing *const o = &was->t[g_uih_seq];
         const float x = t->c[0] - o->c[0], y = t->c[1] - o->c[1];
         if (!o->taken && o->id == t->id && x * x + y * y < UIH_FAR * UIH_FAR) {
+            return o;
+        }
+        if (!o->taken && o->id && x * x + y * y < UIH_FAR * UIH_FAR && uih_slides(l, was, t, o)) { /* (7.32) */
             return o;
         }
     }
@@ -253,8 +468,25 @@ static UiThing *uih_partner(const UiList *l, UiList *was, const UiThing *t, uint
     return (sprite ? little ? x < 0.8f * w && y < 0.8f * g : (x > y ? x : y) < (w > g ? w : g) : x * x + y * y < UIH_FAR * UIH_FAR) ? lone : NULL;
 }
 
+/* (7.32) Whether thing t has jumped to where it is from where thing o was: an edge of it went far, and in the frame before it stood, or went another way, or by far not as fast. Whoever was new then (a window that flies in) has no
+   frame before. How far its edges went goes into t->went. */
+static bool uih_jumps(UiThing *t, const UiThing *o)
+{
+    float most = 0.0f, now = 0.0f, was = 0.0f, both = 0.0f;
+    for (uint32_t k = 0; k < 4u; k++) {
+        const float x = t->c[k & 1u] - o->c[k & 1u] + (k & 2u ? 0.5f : -0.5f) * (t->s[k & 1u] - o->s[k & 1u]), a = fabsf(x);
+        t->went[k] = x;
+        most = a > most ? a : most;
+        now += x * x;
+        was += o->went[k] * o->went[k];
+        both += x * o->went[k];
+    }
+    return most > UIH_JUMP && o->what != O2N_UI_NEW && !(both > 0.0f && now < UIH_FASTER * UIH_FASTER * was) && g_o2n_uie_jump;
+}
+
 const void *o2n_ui_half(const O2nUiDraw *d)
 {
+    g_o2n_ui_what = O2N_UI_NEW;
     if (!uih_ready() || !d->m || !d->v || !d->count || d->stride != O2N_UI_STRIDE) {
         return NULL;
     }
@@ -268,11 +500,18 @@ const void *o2n_ui_half(const O2nUiDraw *d)
     float (*const v)[12] = l->v + l->at;
     uih_copy(v[0], d->v, d->count);
     memcpy(t->m, d->m, sizeof(t->m));
+    memcpy(t->cut, d->cut, sizeof(t->cut));
     t->at = l->at;
     t->n = d->count;
     t->next = 0;
     t->taken = false;
+    t->kind = (uint8_t)d->kind;
+    t->what = O2N_UI_NEW;
+    t->quad = false;
+    t->slid[0] = t->slid[1] = 0.0f;
+    memset(t->went, 0, sizeof(t->went));
     uint64_t id = uih_mix(uih_mix(uih_mix(0x6A09E667F3BCC908ull, d->fkey), (uint64_t)d->tex << 32 | d->count), d->prim);
+    t->kin = id;
     float lo[2] = {INFINITY, INFINITY}, hi[2] = {-INFINITY, -INFINITY};
     for (uint32_t i = 0; i < d->count; i++) {
         uint64_t w;
@@ -288,10 +527,13 @@ const void *o2n_ui_half(const O2nUiDraw *d)
             }
         }
     }
-    t->id = id;
+    t->id = id ? id : 1u;
     for (uint32_t k = 0; k < 2u; k++) {
         t->c[k] = (lo[k] + hi[k]) * 0.5f;
         t->s[k] = hi[k] - lo[k];
+    }
+    if (t->kind) {
+        uih_shape(t, (const float(*)[12])v);
     }
     l->at += d->count;
     l->n++;
@@ -306,6 +548,7 @@ const void *o2n_ui_half(const O2nUiDraw *d)
     if (!best) {
         g_uih_seq = UIH_LOST;
         g_o2n_ui_n[2]++;
+        uih_leaves(t, false);
         return NULL;
     }
     best->taken = true;
@@ -315,12 +558,20 @@ const void *o2n_ui_half(const O2nUiDraw *d)
         g_uih_way[0] = gone[0];
         g_uih_way[1] = gone[1];
     }
+    if (uih_jumps(t, best)) { /* as one that is new, but his place in the order is known */
+        g_o2n_uie_jumps[0]++;
+        g_o2n_uie_jumps[1] += (t->kind & O2N_UI_MASK) != 0;
+        uih_leaves(t, false);
+        return NULL;
+    }
     const float (*const u)[12] = (const float (*)[12])(was->v + best->at);
     const bool same = !memcmp(best->m, t->m, sizeof(t->m));
     float back[16];
     if (!same && !uih_inverse(t->m, back)) {
+        uih_leaves(t, false);
         return NULL;
     }
+    const bool slides = t->id != best->id; /* (7.32) */
     float far_ = 0.0f, fade = 0.0f;
     for (uint32_t i = 0; i < d->count; i++) {
         float p[4] = {u[i][0], u[i][1], u[i][2], u[i][3]};
@@ -337,13 +588,32 @@ const void *o2n_ui_half(const O2nUiDraw *d)
             far_ = a > far_ ? a : far_;
             fade = b > fade ? b : fade;
         }
-        memcpy(o + 8, v[i] + 8, 4u * sizeof(float));
+        for (uint32_t k = 8; k < 12u; k++) {
+            o[k] = slides ? (u[i][k] + v[i][k]) * 0.5f : v[i][k];
+        }
     }
-    if (!(far_ > 0.01f) && !(fade > 0.002f)) { /* a hundredth of a pixel, half a step of a colour */
+    if (!slides && !(far_ > 0.01f) && !(fade > 0.002f)) { /* a hundredth of a pixel, half a step of a colour */
         g_o2n_ui_n[0]++;
+        t->what = O2N_UI_STILL;
+        g_o2n_ui_what = O2N_UI_STILL;
+        uih_leaves(t, false);
         return NULL;
     }
     g_o2n_ui_n[1]++;
+    t->what = O2N_UI_MOVED;
+    g_o2n_ui_what = O2N_UI_MOVED;
+    /* (7.32) A mask that only gets paler or slides its texture stands where it stood. */
+    const bool goes = far_ > 0.01f, waits = goes && (t->kind & O2N_UI_MASK) && uih_strangers(was, best), stays = !waits && (t->kind & O2N_UI_SHOWN) && uih_torn(0u, t);
+    if (waits || stays || d->fixed) {
+        g_o2n_uie_masks[1] += waits;
+        g_o2n_uie_masks[2] += stays;
+        uih_leaves(t, false);
+        return NULL;
+    }
+    uih_leaves(t, true);
+    for (uint32_t k = 0; k < 4u; k++) { /* a window that slides takes its scissor along: with the new one alone the picture half way lost a strip on the side it goes away from */
+        g_o2n_ui_cut[k] = best->cut[2] ? (best->cut[k] + t->cut[k] + (k >> 1)) / 2u : t->cut[k];
+    }
     return g_uih_out;
 }
 
@@ -351,7 +621,8 @@ static void uih_empty(UiList *l)
 {
     memset(l->head, 0, sizeof(l->head));
     memset(l->tail, 0, sizeof(l->tail));
-    l->n = l->at = 0;
+    l->n = l->at = l->strangers = 0;
+    g_uih_mask_n[0] = g_uih_mask_n[1] = 0;
 }
 
 void o2n_ui_next(void)

@@ -36,6 +36,7 @@
 #include "o2n/nvn_fmt.h"
 #include "o2n/nvn_pack.h"
 #include "o2n/nvn_state.h"
+#include "o2n/stubs.h"
 #include "o2n/nvn_vmap.h"
 #include "o2n/gate.h"
 #include "o2n/hook.h"
@@ -5307,6 +5308,14 @@ static bool shader_key(const NvnShaderData *sd, uint64_t *key, uint64_t *c1, uin
     o2n_memcpy(&magic, ctl, 4);
     o2n_memcpy(&ver, ctl + 4, 4);
     o2n_memcpy(&ncode, ctl + 0x44, 4);
+    if (magic == 0x98761234u && ver == O2N_STUB_VER) { /* (7.32) its code stayed in the game's files; the table has put the shader's name where a number of the compiler's was */
+        uint64_t k;
+        o2n_memcpy(key, ctl + 0x28, 8);
+        if (!shader_cache(*key, ver, 0, &k, false, 0) && shader_cache(*key, ver, 0, key, true, 0)) {
+            o2n_nvn_shader_coming(*key);
+        }
+        return *key != 0;
+    }
     if (magic != 0x98761234u || ver != 0xc9) {
         ONCE("NVN: a shader control section is not NVN2's (magic 0x%x, version 0x%x)", magic,
              ver);

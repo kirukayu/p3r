@@ -1005,6 +1005,16 @@ typedef struct {
     O2nPatch keep_targets_at;
     bool keep_targets;
     uint32_t keep_targets_bad_line;
+    /* cheats = <module>+0x<offset> 0x<word there> (P3R fork, 7.32; o2n/cheats.h): what tells the game how much experience its difficulty gives; the port menu's page Cheats. No page
+       without the line. An invalid line sets cheats_bad_line; the boot refuses. */
+    O2nPatch cheats_at;
+    bool cheats;
+    uint32_t cheats_bad_line;
+    /* objects = <module>+0x<offset> 0x<word there> (P3R fork, 7.32; o2n/objects.h): the end of loading a thing of the engine's. Mods may change the game's tables there. Without the line
+       they do not. An invalid line sets objects_bad_line; the boot refuses. */
+    O2nPatch objects_at;
+    bool objects;
+    uint32_t objects_bad_line;
     /* targets_floor = <module>+0x<offset> 0x<word there> (P3R fork, sf440; o2n/rtpool.h): the engine's FSceneRenderTargets::ComputeDesiredSize, whose answer is not less than
        1280 x 720. Off without the line. An invalid line sets targets_floor_bad_line; the boot refuses. */
     O2nPatch targets_floor_at;
@@ -1369,6 +1379,12 @@ typedef struct {
     O2nPatch unpack_at[2];
     bool unpack[2];
     uint32_t unpack_bad_line;
+    /* shader_stubs = <module>+0x<offset> 0x<word there> 0x<offset> 0x<offset> (P3R fork, 7.32; o2n/stubs.h): the engine's function that reads the shader code of a material (FShaderMapResourceCode::Serialize), and in the same module its
+       two for memory (FMemory::Malloc, FMemory::Free). The Switch 2's code then does not stay in memory. Needs fast_unpack and shaders.stub. Off without the line. An invalid line sets stubs_bad_line; the boot refuses. */
+    O2nPatch stubs_at;
+    uint32_t stubs_memory[2];
+    bool stubs;
+    uint32_t stubs_bad_line;
     /* fast_loads = <offset> <offset> (P3R fork, sf540; o2n/loadfast.h): while the game loads a place behind a filled screen, the world is not drawn, the frames wait for nothing, the engine gets all the time it
        wants for what has been read, and the console is in its own fast-loading mode (as the engine asks for it at the start). The offsets are in main (its load address = 0): of the engine's function (P3R's
        a57fix main: 0x1ca2424), of the first of its time limits (0x7d56c08). Only with texture_pool; the undrawn world only with menu_hold. No line: as the engine has it. An invalid line sets

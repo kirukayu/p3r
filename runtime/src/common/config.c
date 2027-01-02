@@ -1840,6 +1840,20 @@ bool o2n_game_info_load(O2nGameInfo *gi, const char *path)
             } else if (!gi->targets_floor_bad_line) {
                 gi->targets_floor_bad_line = lineno;
             }
+        } else if (strcmp(key, "objects") == 0) {
+            /* (7.32) main+0x1fbdcd0 0xd503237f */
+            if (o2n_patch_parse_entry(val, &gi->objects_at)) {
+                gi->objects = true;
+            } else if (!gi->objects_bad_line) {
+                gi->objects_bad_line = lineno;
+            }
+        } else if (strcmp(key, "cheats") == 0) {
+            /* (7.32) main+0x184ba50 0xd503237f */
+            if (o2n_patch_parse_entry(val, &gi->cheats_at)) {
+                gi->cheats = true;
+            } else if (!gi->cheats_bad_line) {
+                gi->cheats_bad_line = lineno;
+            }
         } else if (strcmp(key, "keep_targets") == 0) {
             /* (sf271) main+0x2476900 0xd503237f */
             if (o2n_patch_parse_entry(val, &gi->keep_targets_at)) {
@@ -2501,6 +2515,18 @@ bool o2n_game_info_load(O2nGameInfo *gi, const char *path)
             gi->unpack[k] = o2n_patch_parse_entry(val, &gi->unpack_at[k]);
             if (!gi->unpack[k] && !gi->unpack_bad_line) {
                 gi->unpack_bad_line = lineno;
+            }
+        } else if (strcmp(key, "shader_stubs") == 0) {
+            /* (7.32) main+0x24afc34 0xd503237f 0x1d0cb70 0x1d0cc28 */
+            char *end = NULL, *end2 = NULL;
+            const bool at = o2n_patch_parse_entry(val, &gi->stubs_at);
+            const unsigned long long get = at ? strtoull(gi->stubs_at.note, &end, 16) : 0, give = end && end != gi->stubs_at.note ? strtoull(end, &end2, 16) : 0;
+            if (end2 && end2 != end && get >= 0x1000ull && get < (1ull << 32) && !(get & 3u) && give >= 0x1000ull && give < (1ull << 32) && !(give & 3u)) {
+                gi->stubs_memory[0] = (uint32_t)get;
+                gi->stubs_memory[1] = (uint32_t)give;
+                gi->stubs = true;
+            } else if (!gi->stubs_bad_line) {
+                gi->stubs_bad_line = lineno;
             }
         } else if (strcmp(key, "fast_loads") == 0) {
             /* (sf540) 0x1ca2424 0x7d56c08 */

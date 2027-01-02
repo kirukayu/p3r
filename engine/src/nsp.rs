@@ -117,7 +117,9 @@ impl Locks {
     pub fn text(&self, old: &str) -> String {
         let mut l: Vec<String> = self.made.lock().unwrap().iter().map(|(t, id, h)| format!("{t:016x} {} {}\n", hex(id), hex(h))).collect();
         let new: Vec<String> = l.iter().map(|l| l[..16].to_string()).collect();
-        l.extend(old.lines().filter(|o| o.len() > 0x1800 && o.get(..16).is_some_and(|t| !new.iter().any(|n| n == t))).map(|o| format!("{o}\n")));
+        // (the game's own content does not change with the port, and each choice of a smaller game has one of its own)
+        let game = format!("{:016x}", crate::build::TITLE + DATA);
+        l.extend(old.lines().filter(|o| o.len() > 0x1800 && o.get(..16).is_some_and(|t| t == game || !new.iter().any(|n| n == t))).map(|o| format!("{o}\n")));
         l.sort();
         l.dedup();
         l.concat()
@@ -633,6 +635,95 @@ fn hex(b: &[u8]) -> String {
     b.iter().map(|v| format!("{v:02x}")).collect()
 }
 
+/// The game's files as they lie in their content, from its beginning: in runs of whole blocks, each with its place; the last one may be shorter.
+fn runs(tree: &Tree, l: &Layout, each: &mut dyn FnMut(&mut [u8], u64) -> Res<()>) -> Res<()> {
+    const RUN: usize = 512 * BLOCK;
+    let (mut run, mut at) = (Vec::with_capacity(RUN), 0u64);
+    let mut push = |mut b: &[u8]| -> Res<()> {
+        while !b.is_empty() {
+            let n = b.len().min(RUN - run.len());
+            run.extend_from_slice(&b[..n]);
+            b = &b[n..];
+            if run.len() == RUN || b.is_empty() && at + run.len() as u64 == l.size {
+                each(&mut run, at)?;
+                at += run.len() as u64;
+                run.clear();
+            }
+        }
+        Ok(())
+    };
+    push(&l.head)?;
+    let (mut pos, mut buf) = (0u64, vec![0u8; 1 << 20]);
+    for ((name, src), &place) in tree.iter().zip(&l.places) {
+        push(&vec![0; (place - pos) as usize])?;
+        let (mut r, mut n) = (src.open()?, 0u64);
+        loop {
+            let k = r.read(&mut buf)?;
+            if k == 0 {
+                break;
+            }
+            n += k as u64;
+            push(&buf[..k])?;
+        }
+        if n != src.size() {
+            return Err(Fail::new(Kind::Damaged(name.clone()), format!("{n} bytes instead of {}", src.size())));
+        }
+        pos = place + n;
+    }
+    push(&vec![0; (l.tables_at - 0x200 - pos) as usize])?;
+    push(&l.tables)
+}
+
+/// For whoever releases the port: the locked headers of the game's own content and of its list go to those that were made, and nothing is written. What they say is what `write` makes.
+pub fn seal(locks: &Locks, id: u64, tree: &Tree, tell: &dyn Fn(u64) -> bool) -> Res<()> {
+    let (title, threads) = (id + DATA, std::thread::available_parallelism().map_or(4, |n| n.get().clamp(2, 8)));
+    let l = layout(&tree.iter().map(|x| (x.0.clone(), x.1.size())).collect::<Vec<_>>());
+    let up = |n: u64| (n.div_ceil(BLOCK as u64) * 32).next_multiple_of(BLOCK as u64);
+    let mut sizes = vec![up(l.size)];
+    while sizes.len() < 5 {
+        sizes.push(up(*sizes.last().unwrap()));
+    }
+    let start = 0xC00 + sizes.iter().sum::<u64>();
+    let end = (start + l.size).next_multiple_of(0x200);
+    let go = |n: u64| if tell(n) { Ok(()) } else { Err(Fail::new(Kind::Stopped, "while the seals were made")) };
+    let mut last = Vec::with_capacity(sizes[0] as usize);
+    runs(tree, &l, &mut |run, at| {
+        // (a short last block is filled up with zeros)
+        let mut run = run.to_vec();
+        run.resize(run.len().next_multiple_of(BLOCK), 0);
+        let each = run.len().div_ceil(BLOCK).div_ceil(threads).max(1) * BLOCK;
+        let all: Vec<Vec<u8>> = std::thread::scope(|s| run.chunks(each).map(|p| s.spawn(move || sums(p, BLOCK))).collect::<Vec<_>>().into_iter().map(|t| t.join().unwrap()).collect());
+        last.extend(all.concat());
+        go(at)
+    })?;
+    last.resize(sizes[0] as usize, 0);
+    let mut levels = vec![last];
+    while levels.len() < 5 {
+        levels.push(level(levels.last().unwrap()));
+    }
+    levels.reverse();
+    let c = ctr(0);
+    let mut front = levels.concat();
+    c.run(0xC00, &mut front);
+    let mut sum = Sha256::new();
+    sum.update(header(locks, Content::PublicData, title, end, &[Section { start: 0xC00, end, header: tree_header(&levels, l.size, 0) }])?);
+    sum.update(&front);
+    runs(tree, &l, &mut |run, at| {
+        // the last one is filled up to the end of its section, which is locked like the rest
+        let whole = if at + run.len() as u64 == l.size { (end - start - at) as usize } else { run.len() };
+        let mut b = run.to_vec();
+        b.resize(whole, 0);
+        let each = b.len().div_ceil(16).div_ceil(threads).max(1) * 16;
+        std::thread::scope(|s| b.chunks_mut(each).enumerate().for_each(|(k, p)| drop(s.spawn({ let c = &c; move || c.run(start + at + (k * each) as u64, p) }))));
+        sum.update(&b);
+        go(l.size + at)
+    })?;
+    let mut extra = id.to_le_bytes().to_vec();
+    extra.extend([0; 8]);
+    meta(locks, 0x82, "AddOnContent", title, 0, &extra, &[(2, sum.finalize().into(), end)])?;
+    Ok(())
+}
+
 /// The game's files as a content of 23 GB: written in one pass, then read back for its checksum.
 fn game(f: &mut File, base: u64, locks: &Locks, title: u64, tree: &Tree, tell: Tell) -> Res<(u64, [u8; 32])> {
     let l = layout(&tree.iter().map(|x| (x.0.clone(), x.1.size())).collect::<Vec<_>>());
@@ -776,6 +867,24 @@ fn game(f: &mut File, base: u64, locks: &Locks, title: u64, tree: &Tree, tell: T
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn seals_without_writing() {
+        let keys = || Some(Keys { header: [3; 32], area: [4; 16] });
+        let dir = std::env::temp_dir().join(format!("seal-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        for (k, sizes) in [&[0usize, 5, 16384, 70001][..], &[8 << 20, 1], &[(8 << 20) - 0x200, 3, 40]].into_iter().enumerate() {
+            let tree = || -> Tree { sizes.iter().enumerate().map(|(i, n)| (format!("a/f{i}"), Source::Bytes((0..*n).map(|x| (x * 7 + i) as u8).collect()))).collect() };
+            let (a, b) = (Locks::new("", keys()), Locks::new("", keys()));
+            let about = About { name: "x".into(), maker: "y".into(), version: "1".into(), icon: vec![1] };
+            let mut t = Title { id: 0x0100_0000_0000_2000, version: 0, about, program: vec![("main".into(), vec![1; 50])], port: vec![("p".into(), vec![2])], game: Some(tree()) };
+            write(&dir.join(format!("{k}")), &a, &mut t, &mut |_| true).unwrap();
+            seal(&b, t.id, &tree(), &|_| true).unwrap();
+            let own = |l: &Locks| l.text("").lines().filter(|l| l.starts_with("0100000000003001")).map(String::from).collect::<Vec<_>>();
+            assert!(own(&a).len() == 2 && own(&a) == own(&b), "{k}");
+        }
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 
     #[test]
     fn keys_that_are_not_the_ones() {

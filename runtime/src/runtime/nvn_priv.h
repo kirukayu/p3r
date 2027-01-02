@@ -1631,27 +1631,53 @@ typedef struct {
     bool ahead; /* (sf275) a picture ahead of time may be made of this one: it is written twice, the interface's layer emptied, and the depth and the motion get their marks in their last bits */
 } O2nTaau3In;
 /* P3R fork (sf275), pictures ahead of time (nvn_taau.c; notes/framegen/ahead). Service thread. ready: all is set up. layer: the interface over black, a colour target next to the picture's own from the upscaler's passes to the frame's end; false: the last
-   run left none. run: one picture made of the last run's, on a queue of its own before the game's, after the fences given; done is signalled after it. whole: the picture as shown, interface and all; out: the target; ahead: the picture's clip space to the made one's
+   run left none. run: one picture made of the last run's, on a queue of its own before the game's, after the fences given; done is signalled after it. out: the target; ahead: the picture's clip space to the made one's
    (four rows, a point times them); own: how many of its last frame's ways what moves by itself goes on. */
 typedef struct {
-    DkImageView whole, out;
+    DkImageView out;
     float ahead[16];
     float own;
     float body; /* (sf353) and how many of the mean way of the whole of whoever it is */
-    DkFence *wait[2];
+    DkFence *wait[3];
     uint32_t waits;
     bool covered; /* (sf346) the frame that has begun has a view no smaller than this one's */
     const struct O2nPeople *who; /* (sf368) whoever is drawn once more over the picture; NULL: nobody is */
-    const float (*moved)[4];     /* (sf528) where the interface moves, and `whole` has it half way: left, top, right, bottom, pixels of the picture; moved_n of them, O2N_MOVED at most */
-    uint32_t moved_n;
+    DkCmdBuf cb; /* (7.32) the game's own list: the picture goes into it and the caller hands it over, done is no fence before that; NULL: a list of its own on a queue of its own */
 } O2nAheadIn;
-#define O2N_MOVED 8u
 /* (sf368) People drawn once more (people.h, nvn_taau.c; notes/framegen/people). jit: the jitter in the vertices that the game's velocity pass leaves, NDC: this frame's, the last one's (VIEW[126]); near_: the z of clip space, one number for all. */
 typedef struct O2nPeople {
     float jit[4];
     float near_;
     uint32_t n; /* draws */
+    uint32_t shades;     /* (7.32) of those who go somewhere the nearest eight, for their shadows: */
+    float shade[8][8];   /* where each stands, and by how much they have gone since the pose they are shown in: clip space without the jitter, x, y, w each */
+    float unit[2];       /* a unit of the view in one of clip space, across and up */
+    bool keep;           /* (7.32) the frame's own picture stays as the upscaler left it: only what the pictures made of it will need is worked out */
+    float light;         /* (7.32) what changes on the spot, a shadow, a flame, is so much of its last way back in the frame's own picture: half way, where the next picture has it as the frame does. People may be where the frame has them: then a shadow is a refresh late, evenly */
+    bool next;           /* (7.32) a made picture: the list is the next frame's, everybody in it is between that frame's pose and this one's; jit, near_: that frame's */
+    float to[16], on[16]; /* ... that frame's clip space to the made picture's, and this frame's to that one's; four rows, a point times them */
 } O2nPeople;
+/* (7.32) The next frame's materials, for a made picture's side (notes/framegen/people/people_next.glsl): its base colour and its depth as the game has just drawn them, in the list the picture goes into. tex: 1 / the targets' size; view: its view in texels, its jitter in texels; back: its clip space to the newest
+   picture's. For the pictures made from here on; NULL: there is none. */
+typedef struct {
+    DkImageView colour, depth, lit; /* lit: what its surfaces shine by themselves, and the light from all round */
+    float tex[2], view[4], back[16];
+    DkImageView tone, expo; /* the game's table from light to the screen's colour; the texel with its exposure; by: what the scene's light is taken times for the table, r, g, b, and 1: there is one; 2: and the exposure is in expo */
+    float by[4];
+} O2nNext;
+/* (7.32) What the game lays over its whole picture and that hangs on the place on the screen (nvn_dk.c, rims_seen; notes/framegen/people/rims.glsl). u, v: the place, 0 to 1. */
+typedef struct {
+    float k;                           /* the light times (1 + k r^2)^-2, r from the middle, half the picture's width is 1; 0: nothing */
+    float dark, q, sharp;              /* the dark hour: the colour times 1 - dark E(u, v); how far its haze reaches, how sharply it begins (people_rims.glsl) */
+    float glow[3];                     /* ... the haze's own light, added */
+    float cloud[3], scale, scroll;     /* ... and what it does to a colour: clouds of a picture of the game's, laid over twice, that go by */
+    DkImageView clouds;
+    bool hour, hazed;
+    float left[3], across[3], down[3]; /* a gradient on top: left + across u (1 - v) + down v */
+    bool grad;
+} O2nRims;
+extern O2nRims g_o2n_rims; /* of the newest picture of the game's; service thread */
+void o2n_fga_next(const O2nNext *n);
 extern volatile uint32_t g_o2n_pe_on;
 bool o2n_people_ready(void);
 uint32_t o2n_people_layers(void); /* 1: somebody is all there, 2: somebody fades before the camera */
@@ -1659,9 +1685,11 @@ void o2n_people_at(float own, float body); /* (sf460) where between their last t
 bool o2n_people_ere(float jit[4], float step[2], const float **clip); /* (sf469) the last frame's list: the jitter in its numbers, the refreshes this frame's way took for each of that one's and its share of both, and the newest camera's projection; false: there is none */
 bool o2n_people_pale(void); /* (sf487) somebody of whom less than half is there is in the list */
 void o2n_people_send(DkCmdBuf cb, volatile uint8_t *cpu, DkGpuAddr gpu, float body, uint32_t layers); /* the list, whatever queue cb is for; cpu, gpu: 64 blocks of 256 bytes */
+void o2n_people_next(bool on); /* (7.32) from here on all of these speak of the next frame's list, and of whoever was in the last one alone */
 bool o2n_fga_ready(void);
 bool o2n_fga_layer(DkImageView *v, uint32_t white);
 bool o2n_fga_run(const O2nAheadIn *in, DkFence *done);
+void o2n_fga_settle(void); /* (sf584) */
 uint64_t o2n_fga_within(uint64_t from, uint64_t to); /* (sf473) how much of the card's time between two of its time stamps went into pictures ahead of time */
 uint32_t o2n_fga_costs(void);                         /* ... what one of them takes, us; 0: none is made */
 uint32_t o2n_fga_costs_still(void);                   /* (sf500) ... while the camera stands */

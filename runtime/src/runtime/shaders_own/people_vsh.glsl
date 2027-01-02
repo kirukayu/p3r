@@ -18,6 +18,7 @@ layout (binding = 0, std140) uniform Way
     vec4 BACK[4];   // the clip space of the picture before the last one to the newest one's
     vec4 JIT2;      // the jitter in the last list's numbers: xy: its own frame's, zw: the one's before
     vec4 STEP;      // x: the refreshes this frame's way took for each the last one's did; y: their share of both
+                    // z: 1 (7.32): the list is the next frame's, the newest picture is of the frame before it: "this frame" is the next one in all of the above, and the pictures have him where he was in the last one and in the one before that
 };
 layout (binding = 1, std140) uniform Whose
 {
@@ -25,7 +26,7 @@ layout (binding = 1, std140) uniform Whose
     vec4 NOW[4];    // from where they stand in this frame to where they are in the made picture, the newest clip space's x, y, w: three columns and what is added
     vec4 WAS[4];    // ... from where they stood in the last one
     vec4 ERE[4];    // ... and in the one before
-    vec4 BEND;      // x: 1: that one counts; y: for a test: whoever's vertices are known from three frames stands so far to the right of where he is
+    vec4 BEND;      // x: 1: that one counts; y: for a test: whoever's vertices are known from three frames stands so far to the right of where he is; z: 1 (7.32): he is in the last list alone (i_c, i_d), and stands where that one has him
 };
 #ifdef PULL
 layout (binding = 2, std140) uniform Ours { vec4 not_his[12]; vec4 PULL3_, PULL4_, PULL5_; };       // common.glsl's
@@ -39,6 +40,8 @@ void main()
     vec3 a = i_a, b = i_b, c = i_c, d = i_d;
     a.xy = fma(JIT.xy, -a.zz, a.xy); b.xy = fma(JIT.zw, -b.zz, b.xy);
     c.xy = fma(JIT2.xy, -c.zz, c.xy); d.xy = fma(JIT2.zw, -d.zz, d.xy);
+    bool left_ = BEND.z > 0.5;
+    b = mix(b, c, bvec3(left_));
     vec3 was = fma(ON[0].xyw, b.xxx, fma(ON[1].xyw, b.yyy, fma(ON[2].xyw, GO.yyy, ON[3].xyw * b.z)));
     vec3 ere = fma(BACK[0].xyw, d.xxx, fma(BACK[1].xyw, d.yyy, fma(BACK[2].xyw, GO.yyy, BACK[3].xyw * d.z)));
     vec3 p = fma(NOW[0].xyz, a.xxx, fma(NOW[1].xyz, a.yyy, fma(NOW[2].xyz, a.zzz, NOW[3].xyz)));
@@ -48,7 +51,7 @@ void main()
     vec3 off = abs(c - b), g = go * vec3(GO.zw, 1.0), h = e * vec3(GO.zw, 1.0);
     float m = dot(h, h), k = STEP.y * min(1.0, sqrt(dot(g, g) / max(m, 1e-9)));       // never more than the way itself: whoever has stopped stands (way_bend)
     bool same = BEND.x > 0.5 && max(off.x, off.y) < 0.0005 * b.z && off.z < 0.0005 * b.z;
-    float s = GO.x * HOW.x;
+    float s = left_ ? -1.0 : GO.x * HOW.x;
     p = fma(go, vec3(s), p);
     p = fma(e, vec3(same ? k * s * (s + 1.0) : 0.0), p);
     p.x = fma(same ? BEND.y : 0.0, p.z, p.x);
@@ -65,5 +68,7 @@ void main()
         }
     }
 #endif
-    o_now = a; o_then = b; o_how = HOW.yzw; o_at = gl_Position.xyw;
+    // (7.32) The places in the pictures there are: of the next list's they are the last pose and the one before. Another vertex, or one that nobody knows of then: a place no picture has.
+    bool next_ = STEP.z > 0.5;
+    o_now = mix(a, b, bvec3(next_)); o_then = next_ ? (same ? d : vec3(9.0, 9.0, 1.0)) : b; o_how = HOW.yzw; o_at = gl_Position.xyw;
 }

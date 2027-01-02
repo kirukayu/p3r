@@ -1,0 +1,4 @@
+LZMA SDK 26.07 by Igor Pavlov, https://www.7-zip.org/sdk.html
+
+The files in engine/lzma are taken from it unchanged, except seven.c, which is this project's own. Igor Pavlov has placed them in the public domain;
+every one of them says so at its beginning.

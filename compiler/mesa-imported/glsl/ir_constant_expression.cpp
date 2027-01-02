@@ -40,6 +40,7 @@
 #include "compiler/glsl_types.h"
 #include "util/hash_table.h"
 #include "util/u_math.h"
+#include "util/same_numbers.h"
 
 static float
 dot_f(ir_constant *op0, ir_constant *op1)
@@ -696,6 +697,24 @@ ir_expression::constant_expression_value(void *mem_ctx,
    }
 
 #include "ir_expression_operation_constant.h"
+
+   /* P3R change: a NaN made here has the sign it has on every computer. Those of exact_math.c have theirs. */
+   if (this->type->is_float() && op[0]->type->is_float()) {
+      switch (this->operation) {
+      case ir_unop_exp: case ir_unop_log: case ir_unop_exp2: case ir_unop_log2: case ir_unop_sin: case ir_unop_cos: case ir_binop_pow:
+         break;
+      default: {
+         float of = 0.0f;
+         for (unsigned o = 0; o < ARRAY_SIZE(op); o++)
+            if (op[o] && op[o]->type->is_float())
+               for (unsigned c = 0; c < op[o]->type->components(); c++)
+                  if (op[o]->value.f[c] != op[o]->value.f[c])
+                     of = op[o]->value.f[c];
+         for (unsigned c = 0; c < this->type->components(); c++)
+            data.f[c] = same_nan(data.f[c], of);
+      }
+      }
+   }
 
    return new(mem_ctx) ir_constant(this->type, &data);
 }

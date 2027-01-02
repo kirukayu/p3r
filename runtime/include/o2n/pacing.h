@@ -48,6 +48,8 @@ void o2n_pace_early(bool on);
    many us with it: the frame whose lists run now has to begin early enough for it. */
 void o2n_pace_ahead(bool on);
 void o2n_pace_camera(uint64_t tick, uint32_t job_us, uint32_t made);
+/* (7.32) Those pictures wait for that frame's velocity pass (people.h, g_o2n_fg_next). tick: its first draw of the scene; us: what the card has to do for it before it comes to them. 0, 0: they wait for nothing. */
+void o2n_pace_behind(uint64_t tick, uint32_t us);
 /* (sf422) The lists of the next frame to be shown begin to run: the refreshes it covers; it may get one more here (0: not paced). Service thread. */
 uint32_t o2n_pace_look(void);
 

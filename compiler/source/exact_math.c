@@ -3,12 +3,19 @@
  * rounded, so the result is the true one to the last digit, and the same everywhere. */
 #include <math.h>
 #include <stdint.h>
+#include <stdlib.h>
 #include <string.h>
 
+#ifdef __cplusplus /* exact_math_soft.cpp: for a compiler without __float128 */
+#include "soft_quad.h"
+#define LN2 quad::of(-1, 0x62e42fefa39e, 0xf35793c7673007e6)
+#define PI  quad::of(1, 0x921fb54442d1, 0x8469898cc51701b8)
+#else
 typedef __float128 quad;
-
+#define Q(x) x##Q
 #define LN2 0.693147180559945309417232121458176568075500134360255254120680Q
 #define PI  3.14159265358979323846264338327950288419716939937510582097494Q
+#endif
 
 static double from_bits(uint64_t b)
 {
@@ -37,7 +44,7 @@ static quad two_to(int k)
 
 static int nearest(quad x)
 {
-	return (int)(x < 0 ? x - 0.5Q : x + 0.5Q);
+	return (int)(x < 0 ? x - Q(0.5) : x + Q(0.5));
 }
 
 /* e^x for |x| < 1200 */
@@ -64,13 +71,13 @@ static quad log_of(double x, int *e)
 	b = bits_of(x);
 	*e += (int)(b >> 52) - 1023;
 	m = from_bits((b & 0xFFFFFFFFFFFFFull) | (uint64_t)1023 << 52);
-	if (m > 1.4142135623730950488Q) {
+	if (m > Q(1.4142135623730950488)) {
 		m /= 2;
 		*e += 1;
 	}
 	s = (m - 1) / (m + 1);
 	for (n = 26; n >= 0; n--)
-		t = t * s * s + 1.0Q / (2 * n + 1);
+		t = t * s * s + Q(1.0) / (2 * n + 1);
 	return 2 * s * t;
 }
 
@@ -101,8 +108,8 @@ static float sine(float x, int quarter)
 	r = x;
 	/* whole turns off, as many bits at a time as the constant is good for; no shader asks for the sine of more */
 	if (fabsf(x) > 0x1p60f)
-		return quarter ? (float)cos(x) : (float)sin(x);
-	k = (int64_t)(r / (PI / 2) + (r < 0 ? -0.5Q : 0.5Q));
+		return quarter ? (float)cos((double)x) : (float)sin((double)x);
+	k = (int64_t)(r / (PI / 2) + (r < 0 ? -Q(0.5) : Q(0.5)));
 	r -= k * (PI / 2);
 	k = (k + quarter) & 3;
 	if (k & 1) {

@@ -13,6 +13,8 @@
 
 #include "o2n/config.h"
 #include "o2n/ipc.h"
+#include "o2n/rtpool.h"
+#include "o2n/texpool.h"
 #include "o2n/log.h"
 #include "o2n/commit.h"
 #include "o2n/commit_boot.h"
@@ -1429,6 +1431,9 @@ void o2n_gate_kept_tick(void)
 
 /* MapPhysicalMemory (0x2C) or UnmapPhysicalMemory (0x2D) with arguments in;
    sends it and counts what it did. */
+/* (sf584) MB the process had left after the game took a piece of 1 MB or more: the least so far. */
+volatile uint32_t g_o2n_free_least = ~0u;
+
 static void phys_call(uint32_t n, const uint64_t *in, uint64_t *r, uint64_t site)
 {
     O2nGatePhys *p = &g_o2n_gate_phys;
@@ -1512,8 +1517,17 @@ static void phys_call(uint32_t n, const uint64_t *in, uint64_t *r, uint64_t site
                     (unsigned long)(__atomic_load_n(&g_o2n_gb.out, __ATOMIC_RELAXED) >> 20),
                     (unsigned long)(o2n_commit_bytes(&g_o2n_commit) >> 20),
                     (unsigned long)free_mib);
+            O2N_ERR("game memory: textures %u MB, their pool %u MB, the game could still take %u MB; the scene's targets are %ux%u, %u changes of their size, the pool of them "
+                    "emptied %u times, left alone %u + %u times, all let go of first %u times (the longest %u us)",
+                    g_o2n_texpool_now[1], g_o2n_texpool_now[0], g_o2n_texpool_now[2], g_o2n_rt_size_n[3] & 0xFFFFu, g_o2n_rt_size_n[3] >> 16, g_o2n_rt_size_n[2],
+                    g_o2n_rt_n[1], g_o2n_rt_n[0], g_o2n_rt_hold_n[1], g_o2n_rt_hold_n[2], g_o2n_rt_hold_n[3]); /* (sf584) */
         }
         return;
+    }
+    if (n == 0x2C && in[1] >= 1u << 20) {
+        uint64_t left = 0;
+        phys_free_mib(&left);
+        g_o2n_free_least = left < g_o2n_free_least ? (uint32_t)left : g_o2n_free_least;
     }
     uint64_t after = mapped_in(in[0], in[1]), now;
     if (__builtin_expect(g_o2n_map_test & 2u, 0) && n == 0x2C && in[1] >= O2N_GB_CHUNK) {

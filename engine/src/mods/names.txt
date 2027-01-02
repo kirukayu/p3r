@@ -1,0 +1,90 @@
+# A setting of the FemC mod, and the colours of the game it stands for (* behind one: only in the pause menu). "=": colours that stay as they are, Saturday's mark and the blue ones of a text
+= 3FBDF2 7AFDFF 3838FF 1200FF 1F00BA 00AEFF 45FEFF
+BackLogBlackboardColor 040408
+BackLogGladationColor 6155FF
+BackLogTexColorSelected 05DFDC
+BackLogTexColorUnselectedEx 03918F
+BustupShadowColor 001D9A
+CampCalendarTextColor 080443
+CampFemcShadow 9AA4B7
+CampHighlightedLowerColor EE0000
+CampItemEffectFont 012B4E
+CampItemMenuCharacterBottomColor 01165F
+CampItemMenuCharacterTopColor 176BA2
+CampMenuItemColor1 67FCFC
+CampMenuItemColor2 6AE5FD
+CampMenuItemColor3 0CC9FF
+CampPersonaArcanaBgColor 000B44 000C74
+CampRootHighlightedColor1 FF0000*
+CampSkillCardBackground 686C78
+CampSkillCardFemc 080D21
+CampSkillCardFrame 354265
+CampSkillTextColor 00DBEF 00FCFF 00FFFF
+CampSkillTextColorNoSel 08C2EA
+CampSocialLinkArcanaHighlightedColor 03046D
+CampSocialLinkDark 0C205C 0E0E54
+CampSocialLinkDetailDescBg 000158
+CampSocialLinkDetailDescName 08E2FD 0EE2F8
+CampSocialLinkDetailDescTriangle 0600FD
+CampSocialLinkLight 72FFFF
+CampStatsMenuUnderlay 010840
+CampStatusInactiveMemberDetailsPalePinkTartarus C0D4EC
+CampSystemCurveColor 0B29C1
+CampSystemStartFadeColor 043E9F
+CampSystemStartFallingWordsColor 000B2B
+CheckPromptBackBoxColorNew 0044FF
+CheckPromptFrontBoxColorHighNew 2D3584
+CmmuRankUpDarkCardColor 050730
+CmmuRankUpMaxColor 174A90
+CmmuStatusStrip 001EFF
+DateTimePanelBottomColor 042FE4
+DateTimePanelTopTextColor 162066
+DateTimePanelWaterColor 005BE3
+EndGamePreSecondFontTint1 011597
+EndGamePreSecondFontTint2 0144B7
+EquipDotsColor 364690
+EquipPMUnavailableColor 1A3879
+EquipTitleBackground 0C1645
+GenericSelectTitle 0004FF
+HighlightedUpDownArrows EA0029
+InheritableSkillTick 318CB2
+InheritableSkillTickBg 363A71
+MinimapFieldInnerCircle 0032CD
+MinimapFieldOutterCircle 15172C
+MinimapPlaceNameBgColor 182069
+MsgSimpleSystemDarkColor 000538
+MsgSimpleSystemGradationColor 0019D6
+MutationStripColor 000EC6
+NetworkDailyActionNetworkIcon 002FC9
+NetworkDailyActionSecondBlueBgColor 10132E
+NetworkDailyActionStickyNoteTextColor1 CDE3F0
+NextSkillZero 0A6AAE
+NoneSkillColor 83839F
+PersonaFusionShadow 1D2057
+PersonaSkillListNextSkillInfoName 00D3FF
+PersonaStatusPlayerInfoColor 00FFEA
+PersonaStatusSkillListCheckboardAlt 1D2058 2B2F66
+RegisteredStatsArrowsBg 5A667B
+RegisteredStatsBg 2B2E4B
+RegisteredStatsButtonOutline 4A586E
+SelectedSkillFontColor 00023B
+SocialStatsTriangle 222630
+StatsFontColor B4B5B5
+StatsGekkoukanDark 7C849C
+StatusDetailBigShard 6F7E87
+StatusDetailMainBackground 3D3E46
+StatusDetailTagColors 343E4D
+StatusDetailTitleAndGekkoukanDark 1E202B
+StatusDetailTransitionBGDark B0B3C1
+StatusDetailTransitionBGLight D1D2D8
+StatusTheurgyBigShard 4D5975
+SwapSkillShadowSelectedFontColor 8DBAFE
+SwapSkillUnselectedBgColor 627AD1
+SwapSkillUnselectedFontColor 3C529E
+TextBoxBackFillColor 0023F7 002AFF
+TextBoxFrontFillColor 0D0DF3 121423
+TextBoxLeftHaze 0E00CF
+TextBoxSpeakerName 08EFEC
+TextBoxSpeakerNameTriangle 1C2367
+TextBoxSpeakerNameTriangleFront 1800FF
+WipeBgColor 051851

@@ -46,6 +46,7 @@
 #include "o2n/gfx.h"
 #include "o2n/ipc.h"
 #include "o2n/log.h"
+#include "o2n/tint.h"
 #include "o2n/reclaim.h"
 #include "o2n/nvn_fmt.h"
 #include "o2n/nvn_pack.h"
@@ -1293,13 +1294,16 @@ static void dith_open(void)
    neither depth nor stencil (bit 2). For leaves, fences and hair (bit 4) the draw goes out twice: first with colours masked through
    the shader's short version, which ends at its last discard, the game's own depth and stencil state in force: the depth of what is
    seen; then through the game's shader with the depth equal to that, the test first and no writes: each pixel seen is worked out
-   once. Within the draw the nearest pixel wins and at equal depth the last, as in one step. */
+   once. Within the draw the nearest pixel wins and at equal depth the last, as in one step. (sf606) Bit 8: the draws that gather how glass,
+   heat and water bend what is behind them. They leave a mark in the stencil, so the test came after the shader and what a wall hides was
+   worked out in full: the sea under the tower, 2.3 to 2.9 ms a frame, with nothing of it in the picture. With the test first a pixel the
+   shader leaves out, one that bends nothing, gets the mark as well; the two passes the mark is for copy such a pixel over itself. */
 #define EZ_NAME "shaders.earlyz"
 #define EZ_MAGIC "O2NEZ01"
 #define EZ_MAX 65536u
 #define EZ_M_EARLY 0x084u /* SET_API_MANDATED_EARLY_Z */
 #define EZ_M_COUNT 0x545u /* SET_ZPASS_PIXEL_COUNT: whether the samples-passed counter runs */
-enum { EZC_FADE, EZC_PLAIN, EZC_TWO, EZC_IDX, EZC_FADING, EZC_UNREAD, EZC_STATE, EZC_BIG, EZC_SHORT, EZC_QUERY, EZC_COUNT };
+enum { EZC_FADE, EZC_PLAIN, EZC_TWO, EZC_IDX, EZC_FADING, EZC_UNREAD, EZC_STATE, EZC_BIG, EZC_SHORT, EZC_QUERY, EZC_BEND, EZC_COUNT };
 static uint32_t g_ez_mode;
 static NvnEarlyZ *g_ez;
 static NvnShader **g_ez_sh; /* each entry's short shader, once loaded */
@@ -1311,7 +1315,7 @@ volatile uint32_t g_o2n_ez_max; /* the two steps only for draws of at most so ma
 void o2n_nvn_set_early_z(uint32_t mode)
 {
     g_ez_mode = mode;
-    g_o2n_ez_on = mode == 1u ? 7u : 0u;
+    g_o2n_ez_on = mode == 1u ? 15u : 0u;
 }
 
 static const NvnEarlyZ *ez_find(uint64_t key)
@@ -4227,11 +4231,24 @@ static NvnShader *load_shader(uint64_t key)
     uint32_t hdr = (uint32_t)((sizeof(O2nPackEntry) + nb * 2 + pe->nc2tex * sizeof(O2nPackC2Tex) +
                                7) &
                               ~7u);
+    uint32_t size = e->size, tint = 0;
+    const uint8_t *const tinted = key == ML_UI_VS ? o2n_tint_shader(&tint) : NULL;
+    if (tinted && hdr <= size) { /* (7.32) the interface in a mod's colours: the same places to bind */
+        uint8_t *const own = malloc(hdr + tint);
+        if (own) {
+            memcpy(own, buf, hdr);
+            memcpy(own + hdr, tinted, tint);
+            free(buf);
+            buf = own;
+            pe = (const O2nPackEntry *)buf;
+            size = hdr + tint;
+        }
+    }
     const O2nDkshHeader *dh = (const O2nDkshHeader *)(buf + hdr);
-    if (e->size < hdr + sizeof(O2nDkshHeader) || pe->ncbuf > 16 || pe->ntex > NVN_SH_MAX_BIND ||
+    if (size < hdr + sizeof(O2nDkshHeader) || pe->ncbuf > 16 || pe->ntex > NVN_SH_MAX_BIND ||
         pe->nc2tex > NVN_SH_MAX_BIND || pe->nimg > 8 || pe->nsbuf > 16 ||
         dh->magic != O2N_DKSH_MAGIC ||
-        dh->program_count != 1 || (uint64_t)dh->control_size + dh->code_size > e->size - hdr) {
+        dh->program_count != 1 || (uint64_t)dh->control_size + dh->code_size > size - hdr) {
         O2N_ERR("NVN: shader %016lx: bad pack entry", (unsigned long)key);
         free(buf);
         return NULL;
@@ -4341,6 +4358,9 @@ static NvnShader *load_shader(uint64_t key)
     }
     if (s->nsbuf && g_sbuf_nfix) {
         sbuf_fix_apply(s);
+    }
+    if (tinted && tint && s->ncbuf < 16u) {
+        s->cbuf[s->ncbuf++] = (NvnBind){2, O2N_PACK_CBUF_OWN}; /* (7.32) the mod's colours lie where a shader of the game's has its own constants (tint_upload) */
     }
     s->mat = pe->dk_stage == DkStage_Fragment && g_fsm.nmat ? fsm_shader(s) : NULL; /* (sf307) */
     s->lean = pe->dk_stage == DkStage_Fragment ? lean_find(key) : 0u;               /* (sf327) */
@@ -4851,6 +4871,14 @@ static bool reads_bank(const NvnShader *s, uint32_t bank)
     return false;
 }
 
+/* (7.32) The interface's shader of the port's own: its constants are the mod's colours. */
+static bool tint_upload(NvnShader *s)
+{
+    uint32_t n = 0;
+    const uint32_t *const t = s->key == ML_UI_VS ? o2n_tint_table(&n) : NULL;
+    return t && (s->c1_gpu || c1_copy((uint64_t)(uintptr_t)t, n, &s->c1_gpu, &s->c1_size));
+}
+
 static uint32_t g_c1_missing, g_c0_readers;
 
 static bool prog_load(NvnProgHost *p)
@@ -4877,7 +4905,7 @@ static bool prog_load(NvnProgHost *p)
         }
         p->sh[i] = s;
         mask |= 1u << s->dk_stage;
-        if (reads_bank(s, O2N_PACK_CBUF_OWN) && !c1_upload(s, p->c1[i], p->c1n[i])) {
+        if (reads_bank(s, O2N_PACK_CBUF_OWN) && !tint_upload(s) && !c1_upload(s, p->c1[i], p->c1n[i])) {
             if (g_c1_missing++ < 8) {
                 O2N_ERR("NVN: shader %016lx reads its own constants, which were not found "
                         "(%u bytes at 0x%lx)",
@@ -10045,6 +10073,7 @@ static void pd_wslots_make(void); /* (sf154) */
 static uint32_t g_fg_mode;
 static uint64_t g_fg_menu_at = (uint64_t)-1000; /* (sf189) the present in which the pause menu's blur was last drawn */
 static bool g_fg_rest;                          /* (sf264) a heavy interface: ui_time below */
+static bool g_fg_deep;                          /* (7.32) a heavy scene: deep_time below */
 volatile uint32_t g_o2n_fg_on;
 volatile uint32_t g_o2n_fg_ahead; /* (sf275) 1: the made pictures come after the frame's own */
 volatile uint32_t g_o2n_late_body = 1u; /* (sf353) a test's switch: 0: people sway where a frame is shown for longer than the others */
@@ -10065,6 +10094,8 @@ static void fg_made(NvnQueueHost *q, NvnWinHost *w, bool ran);
 static void ui_begins(NvnQueueHost *q, bool made);
 static uint32_t g_ah_want; /* (sf275) the last frame's picture waits for the next frame's camera, to be moved on by it */
 static void ah_look(NvnQueueHost *q);
+static uint8_t g_nx_due; /* (7.32) pictures wait for this frame's velocity pass */
+static void nx_bind(NvnQueueHost *q, const RecRenderTargets *r);
 static void fg_state(NvnQueueHost *q, uint32_t n);
 static void color_state_bind(NvnQueueHost *q);
 static void color_mask_bind(NvnQueueHost *q);
@@ -10467,6 +10498,7 @@ static uint32_t srv_word(const NvnReplayState *rs, uint32_t ns, uint32_t off)
 
 /* The handle a bank 2 record makes (nvn_pack.h O2N_PACK_C2_*): from the runtime's copy of bank 2, or with
    O2N_PACK_C2_SRV from the stage's shader resource view table. */
+static uint32_t g_idle_from, g_idle_to; /* (7.32) idle.h: the texture handle of the bones a frame ago, and the one that stands for it in the draw that goes out; 0: none */
 static uint32_t c2tex_handle(const NvnReplayState *rs, uint32_t ns, const NvnC2Tex *t)
 {
     const bool srv = (t->kind & O2N_PACK_C2_SRV) != 0;
@@ -10478,6 +10510,9 @@ static uint32_t c2tex_handle(const NvnReplayState *rs, uint32_t ns, const NvnC2T
         h |= (srv ? srv_word(rs, ns, t->samp) : c2_word(rs, ns, t->samp)) << 20;
     } else if (kind == O2N_PACK_C2_SAMP_IMM) {
         h |= (uint32_t)t->samp << 20;
+    }
+    if (__builtin_expect(g_idle_from != 0, 0) && h == g_idle_from && ns == NVN_STAGE_VERTEX) {
+        return g_idle_to;
     }
     return h;
 }
@@ -11560,18 +11595,19 @@ static const char *const k_pf_kept[PK_COUNT] = {
 static uint64_t g_pf_draws, g_pf_copies, g_pf_kept[PK_COUNT];
 
 /* The folded vertex shaders loaded so far (NULL: tried, not in the pack or refused). */
-#define PF_CACHE 256u
+#define PF_CACHE 1024u /* (7.32) the game's materials hold 859 pairs */
 static struct {
     uint64_t key;
     NvnShader *s;
-} g_pf_cache[PF_CACHE];
+} g_pf_cache[2u * PF_CACHE]; /* by the key, the next free place behind it */
 static uint32_t g_pf_cache_n;
 
 static NvnShader *pf_shader(uint64_t key)
 {
-    for (uint32_t i = 0; i < g_pf_cache_n; i++) {
-        if (g_pf_cache[i].key == key) {
-            return g_pf_cache[i].s;
+    uint32_t at = (uint32_t)(key ^ key >> 29) & (2u * PF_CACHE - 1u);
+    for (; g_pf_cache[at].key; at = (at + 1u) & (2u * PF_CACHE - 1u)) {
+        if (g_pf_cache[at].key == key) {
+            return g_pf_cache[at].s;
         }
     }
     if (g_pf_cache_n == PF_CACHE) {
@@ -11582,8 +11618,8 @@ static NvnShader *pf_shader(uint64_t key)
         O2N_ERR("NVN: point fold: shader %016lx in the pack is not a vertex shader; not used", (unsigned long)key);
         v = NULL;
     }
-    g_pf_cache[g_pf_cache_n].key = key;
-    g_pf_cache[g_pf_cache_n].s = v;
+    g_pf_cache[at].key = key;
+    g_pf_cache[at].s = v;
     g_pf_cache_n++;
     if (v) {
         O2N_INFO("NVN: point fold: folded vertex shader %016lx loaded", (unsigned long)key);
@@ -12521,7 +12557,7 @@ static bool vsp_plan(NvnQueueHost *q, uint32_t prim)
     if ((bare || g_vsp_any_full) && !rs->pf_fvs && prim != DkPrimitive_Points && !rs->gprog[DkStage_TessCtrl] &&
         !rs->gprog[DkStage_TessEval] && !rs->gprog[DkStage_Geometry]) {
         v = stage_shader(rs, DkStage_Vertex);
-        p = v && !rs->gover[DkStage_Vertex] ? vsp_find(v->key) : NULL;
+        p = v && !rs->gover[DkStage_Vertex] && !(g_o2n_tints && v->key == ML_UI_VS) ? vsp_find(v->key) : NULL; /* (7.32) a variant knows nothing of a mod's colours */
         if (p && !p->full && !bare && !p->c) {
             p = NULL; /* a position-only variant only where nothing reads the vertex outputs */
         }
@@ -13877,6 +13913,24 @@ static uint32_t nvn_stage_mask_to_dk(uint32_t m)
     return d;
 }
 
+/* (7.32) Whether the pause menu is open, for the colours that count only there: its background, the world in the menu's two colours, is the first of it in every frame (k: that shader, or the interface's, is about to be bound). Service thread. */
+static uint64_t g_tint_menu; /* 1 + the frame it was open in, 0: it is not */
+static void tint_menu(NvnQueueHost *q, const NvnShader *s)
+{
+    static uint64_t table; /* where the interface's shader has its colours */
+    const bool ui = s->key == ML_UI_VS, open = s->key == ML_PAPER_PS;
+    table = ui ? s->c1_gpu : table;
+    if (table && (open ? g_tint_menu != g_presents_seen + 1u : ui && g_tint_menu && g_tint_menu != g_presents_seen + 1u)) {
+        const uint32_t w = open;
+        if (open != (g_tint_menu != 0)) {
+            uint32_t n = 0;
+            (void)o2n_tint_table(&n);
+            dkCmdBufPushConstants(q->cb, table, (n + DK_UNIFORM_BUF_ALIGNMENT - 1u) & ~(DK_UNIFORM_BUF_ALIGNMENT - 1u), O2N_TINT_MENU, sizeof(w), &w);
+        }
+        g_tint_menu = open ? g_presents_seen + 1u : 0;
+    }
+}
+
 static void bind_program(NvnQueueHost *q, const RecProgram *r)
 {
     NvnReplayState *rs = &q->rs;
@@ -13940,6 +13994,9 @@ static void bind_program(NvnQueueHost *q, const RecProgram *r)
                 continue;
             }
             sh[n++] = &p->sh[i]->shader;
+            if (__builtin_expect(g_o2n_tints != 0, 0)) {
+                tint_menu(q, p->sh[i]);
+            }
         }
     }
     if (mask) {
@@ -15705,6 +15762,33 @@ static void draw_again(DkCmdBuf cb, uint32_t op, const void *pl)
     }
 }
 
+/* (sf606) The engine's DistortionAccum: added up in one BGRA8 target, depth looked at and not written, bit 0 of the stencil set where it passes. */
+static bool ez_bends(const NvnReplayState *rs)
+{
+    const DkDepthStencilState *ds = &rs->ds;
+    if (ds->depthWriteEnable || !ds->stencilTestEnable || rs->last_rt.ncolor != 1u || rs->stencil_mask[0] != 1u || rs->stencil_mask[1] != 1u ||
+        !(rs->stencil_ref[0] & rs->stencil_ref[1] & 1u) || ds->stencilFrontCompareOp != DkCompareOp_Always || ds->stencilBackCompareOp != DkCompareOp_Always ||
+        ds->stencilFrontPassOp != DkStencilOp_Replace || ds->stencilBackPassOp != DkStencilOp_Replace || ds->stencilFrontFailOp != DkStencilOp_Keep ||
+        ds->stencilBackFailOp != DkStencilOp_Keep || ds->stencilFrontDepthFailOp != DkStencilOp_Keep || ds->stencilBackDepthFailOp != DkStencilOp_Keep) {
+        return false;
+    }
+    if ((rs->have_qc & 3u) != 3u) {
+        return false;
+    }
+    DkColorState cs;
+    DkBlendState b;
+    dkColorStateDefaults(&cs);
+    dkBlendStateDefaults(&b);
+    memcpy(&cs, &rs->qc_color, 4);
+    memcpy(&b, &rs->qc_blend0, 4);
+    if (!(cs.blendEnableMask & 1u) || cs.logicOp != DkLogicOp_Copy || cs.alphaCompareOp != DkCompareOp_Always || b.colorBlendOp != DkBlendOp_Add ||
+        b.srcColorBlendFactor != DkBlendFactor_One || b.dstColorBlendFactor != DkBlendFactor_One) {
+        return false;
+    }
+    const NvnTexHost *h = nvn_tex_host(rs->last_rt.color[0].tex);
+    return h && h->format == 0x9au;
+}
+
 /* gpu_early_z, right before a draw (OP_DRAW, OP_DRAW_IDX): how it goes out (rs->ez). n: its indices times its instances. */
 static void ez_plan(NvnQueueHost *q, uint64_t n)
 {
@@ -15741,17 +15825,18 @@ static void ez_plan(NvnQueueHost *q, uint64_t n)
                        (ds->stencilFrontFailOp == DkStencilOp_Keep && ds->stencilFrontPassOp == DkStencilOp_Keep &&
                         ds->stencilFrontDepthFailOp == DkStencilOp_Keep && ds->stencilBackFailOp == DkStencilOp_Keep &&
                         ds->stencilBackPassOp == DkStencilOp_Keep && ds->stencilBackDepthFailOp == DkStencilOp_Keep);
-    const bool plain = (on & 2u) && !ds->depthWriteEnable && keeps, two = (on & 4u) && e->kind == NVN_EZ_KILL && ds->depthWriteEnable;
-    if (!plain && !two) {
+    const bool plain = (on & 2u) && !ds->depthWriteEnable && keeps, two = (on & 4u) && e->kind == NVN_EZ_KILL && ds->depthWriteEnable,
+               bends = (on & 8u) && !keeps && ez_bends(rs);
+    if (!plain && !two && !bends) {
         return;
     }
     if (rs->sg_draw || rs->fsp_stats) {
         g_ez_c[EZC_QUERY]++; /* the samples passed are asked for: with the test first they count what the shader leaves out */
         return;
     }
-    if (plain) {
+    if (plain || bends) {
         rs->ez = 1;
-        g_ez_c[EZC_PLAIN]++;
+        g_ez_c[plain ? EZC_PLAIN : EZC_BEND]++;
         return;
     }
     DkColorState cs;
@@ -15930,10 +16015,10 @@ static void ez_window_log(uint64_t n)
     if (!g_ez_n || !n) {
         return;
     }
-    O2N_INFO_LONG("frame pacing: early z: a frame %lu.%lu draws with the depth test first (the fade), %lu.%lu that write no depth, %lu.%lu in "
+    O2N_INFO_LONG("frame pacing: early z: a frame %lu.%lu draws with the depth test first (the fade), %lu.%lu that write no depth, %lu.%lu that bend what is behind, %lu.%lu in "
                   "two steps (%lu thousand indices); as the game's: %lu.%lu fading, %lu.%lu with the fade unread, %lu.%lu for their state, "
                   "%lu.%lu too big, %lu.%lu without a short shader, %lu.%lu counted by the game (gpu_early_z, state %u)",
-                  EZ10(EZC_FADE), EZ10(EZC_PLAIN), EZ10(EZC_TWO),
+                  EZ10(EZC_FADE), EZ10(EZC_PLAIN), EZ10(EZC_BEND), EZ10(EZC_TWO),
                   (unsigned long)(g_ez_c[EZC_IDX] / n / 1000u), EZ10(EZC_FADING), EZ10(EZC_UNREAD),
                   EZ10(EZC_STATE), EZ10(EZC_BIG), EZ10(EZC_SHORT),
                   EZ10(EZC_QUERY), g_o2n_ez_on);
@@ -17443,7 +17528,7 @@ static bool rb_target(NvnQueueHost *q, uint32_t qi, uint32_t pass, const RecTarg
     for (uint32_t y = 0; y < RB_GRID; y++) {
         for (uint32_t x = 0; x < RB_GRID; x++) {
             DkImageRect r = {(2 * x + 1) * sw / (2 * RB_GRID), (2 * y + 1) * sh / (2 * RB_GRID),
-                             v.layerOffset, 1, 1, 1};
+                             0, 1, 1, 1}; /* (7.32) the view has the layer already */
             DkCopyBuf d = {gpu + (DkGpuAddr)(y * RB_GRID + x) * RB_STRIDE, 0, 0};
             dkCmdBufCopyImageToBuffer(q->cb, &v, &r, &d, 0);
         }
@@ -17456,7 +17541,7 @@ static bool rb_target(NvnQueueHost *q, uint32_t qi, uint32_t pass, const RecTarg
         uint32_t n = cw * ch * bpb, size = (n + 255u) & ~255u;
         if (g_rbc_used + size <= RB_CROP_SIZE) {
             uint32_t x0 = (sw - cw) / 2, y0 = (sh - ch) / 2;
-            DkImageRect r = {x0, y0, v.layerOffset, cw, ch, 1};
+            DkImageRect r = {x0, y0, 0, cw, ch, 1};
             DkCopyBuf d = {dkMemBlockGetGpuAddr(g_rbc) + g_rbc_used, 0, 0}; /* packed rows */
             dkCmdBufCopyImageToBuffer(q->cb, &v, &r, &d, 0);
             g_rbc_ent[g_rb_n] = (RbCrop){g_rbc_used, n, bpb, cw, ch, x0, y0};
@@ -18085,7 +18170,7 @@ static void hls_take(NvnQueueHost *q)
     /* The copy reads what the draws before it wrote, and the draws after it
        must not write before it read. */
     dkCmdBufBarrier(q->cb, DkBarrier_Full, 0);
-    DkImageRect r = {0, 0, v.layerOffset, s->w, s->h, 1};
+    DkImageRect r = {0, 0, 0, s->w, s->h, 1};
     DkCopyBuf d = {dkMemBlockGetGpuAddr(g_hls) + s->off, 0, 0}; /* packed rows */
     dkCmdBufCopyImageToBuffer(q->cb, &v, &r, &d, 0);
     dkCmdBufBarrier(q->cb, DkBarrier_Full, 0);
@@ -21167,6 +21252,8 @@ static uint64_t g_ck_last; /* ck_before: the key of the G-buffer draw it reporte
 static bool g_ck_ids;      /* the last key ck_key made is over the numbers of the objects */
 static void boxc_answers(uint32_t f);
 static void lp_answers(uint32_t f);
+static void hd_answers(uint32_t frame, const volatile uint64_t *c); /* (7.32) */
+static void hd_present(void);
 static void hc_answers(uint32_t f, const volatile uint64_t *c);
 static void boxc_next(void);
 static uint32_t ck_pass(const NvnReplayState *rs)
@@ -22165,6 +22252,7 @@ static void ck_present(void)
         vn_answer(f, c); /* (sf313) */
         boxc_answers(f); /* (sf315) */
         lp_answers(f);   /* (sf319) */
+        hd_answers(g_ck_frame - CK_BACK, c); /* (7.32) */
         hc_answers(f, c); /* (sf320) */
         mk_answers(f, c); /* gpu_marks */
         for (uint32_t i = 0; i < g_ck_tw_n[f]; i++) { /* (twins) what the reported prepass draws left */
@@ -22206,6 +22294,7 @@ static void ck_present(void)
         g_o2n_sa_n[4] = (uint32_t)g_ck_agree[2];
         g_o2n_sa_n[5] = (uint32_t)g_ck_differ[2];
     }
+    hd_present(); /* (7.32) */
     g_ck_frame++;
     g_ck_used[g_ck_frame % CK_FRAMES] = 0;
     g_ck_chk_n[g_ck_frame % CK_FRAMES] = 0; /* (sf115) */
@@ -23228,6 +23317,7 @@ static void lkp_drawn(NvnQueueHost *q)
     }
 }
 
+static void part_window_log(uint64_t n);
 static void lkp_window_log(uint64_t n)
 {
     if (!g_lkp_cfg || !n) {
@@ -23377,9 +23467,26 @@ static __attribute__((noinline)) uint32_t t3_desc_tex(const NvnReplayState *rs, 
    does not jump). far: its way, cm squared; turn: 1 - cos of its turn. */
 static float g_cam_far, g_cam_turn; /* the last frame's */
 static float g_cam_eye[3];          /* (sf412) where it stood then */
+volatile uint32_t g_o2n_cam_turned, g_o2n_cam_went;
+volatile uint32_t g_o2n_field[2] = {100u, 100u}; /* (7.32) g_o2n_cam_rim and g_o2n_pe_fast where the player walks the hero: the camera runs into walls there, and the hero is right before it */
+volatile uint32_t g_o2n_cam_rim[2] = {16u, 0u}; /* (7.32) hundredths of half the picture: a made picture would show so much at its rim that the last one has not, for what stands two and a half metres away: it is not made (a camera that is pulled back: the sides and the foot were smeared). 0: a test: not asked; how often */
+volatile uint32_t g_o2n_cam_whip[3] = {9u, 200u, 5u}, g_o2n_cam_torn[2]; /* (7.32) degrees, centimetres a frame, degrees where nobody has touched the right stick for a second: a camera that is torn round so fast (the common attack turns it by a third of the picture a frame, right behind somebody's shoulder) shows between two frames what neither of them has seen: nobody is shown half way then, and no picture is made on the way (ah_look). The player's own stick: 4.1 degrees a frame at 30, seven at the most; the game's own camera in a battle: under one, and 5.7, 8.8, 12.8 there. 0: not asked. torn: such frames; those behind which nothing was made because somebody had gone too far in them (people.h: g_pe_fast_at) */
+static uint32_t cam_whip(void) /* degrees a frame, 0: not asked */
+{
+    static uint64_t pushed;
+    pushed = o2n_pm_turns() ? g_presents_seen : pushed;
+    return g_presents_seen - pushed < 30u ? g_o2n_cam_whip[0] : g_o2n_cam_whip[2];
+}
+
+static bool cam_torn(float far, float turn)
+{
+    const float deg = (float)cam_whip() * 0.0174533f, cm = (float)g_o2n_cam_whip[1];
+    return (deg > 0.0f && turn > 0.5f * deg * deg) || (cm > 0.0f && far > cm * cm);
+}
+
 static bool cam_jumps(float far, float turn)
 {
-    return (far > 1e4f && far > 9.0f * g_cam_far) || (turn > 0.0340742f && turn > 9.0f * g_cam_turn);
+    return (far > (o2n_pm_walks() ? 25e4f : 1e4f) && far > 9.0f * g_cam_far) || (turn > 0.0340742f && turn > 9.0f * g_cam_turn); /* (7.32) where the player walks the hero a wall pushes the camera by up to three metres in a frame, or lets it go: along its own look, and that way can be shown. As a jump it cost the picture before it and the one behind it */
 }
 
 static bool taau3_dispatch(NvnQueueHost *q, const NvnShader *cs)
@@ -23609,6 +23716,8 @@ static bool taau3_dispatch(NvnQueueHost *q, const NvnShader *cs)
             } else {
                 g_cam_far = g_cam_turn = 0.0f;
             }
+            g_o2n_cam_turned = g_cam_turn > 0.0f ? (uint32_t)(__builtin_sqrtf(2.0f * g_cam_turn) * 5729.578f) : 0u; /* (7.32) */
+            g_o2n_cam_went = g_cam_far > 0.0f && g_cam_far < 1e12f ? (uint32_t)__builtin_sqrtf(g_cam_far) : 0u;
             memcpy(eye, E, sizeof(eye));
             memcpy(g_cam_eye, E, sizeof(g_cam_eye));
             memcpy(dir, D, sizeof(dir));
@@ -24053,6 +24162,7 @@ static void states_again(NvnQueueHost *q)
 }
 
 /* targets: the game's targets as well; not where it is about to bind others (figtwice.h). */
+static bool g_own_bare; /* (7.32) the passes before it read no descriptors of their own and wrote no picture (hide.h) */
 static void own_end_but(NvnQueueHost *q, bool targets)
 {
     NvnReplayState *rs = &q->rs;
@@ -24064,7 +24174,7 @@ static void own_end_but(NvnQueueHost *q, bool targets)
         dkCmdBufBindSamplerDescriptorSet(cb, rs->samp_pool[0], (uint32_t)rs->samp_pool[1]);
     }
     /* The passes are done with their own descriptors before the game's count; what they drew may be read from here on. */
-    dkCmdBufBarrier(cb, DkBarrier_Primitives, DkInvalidateFlags_Image | DkInvalidateFlags_Descriptors);
+    dkCmdBufBarrier(cb, DkBarrier_Primitives, g_own_bare ? 0 : DkInvalidateFlags_Image | DkInvalidateFlags_Descriptors);
     if (targets) {
         targets_back(q);
     } else {
@@ -26363,13 +26473,17 @@ static __attribute__((noinline)) void asc_wipe(NvnQueueHost *q, const AscPend *d
     g_o2n_pt_n[PT_N_WINDOWS]++;
 }
 
-/* A draw that asc_draw cut behind such a wipe while gpu_framegen's made pictures are bound and gpu_ui_even is on: a part of the interface that has moved goes out twice then, half way into the picture that is seen first (uie_draw), and a cut
-   draw is never asked about. A speech window slides. So asc_draw leaves the pieces here and says "as it is"; the draw is asked about first, whole, as ever, and goes out in the pieces when it stands still. */
+/* A draw that asc_draw cut while gpu_framegen's made pictures are bound and gpu_ui_even is on: a part of the interface that has moved goes out twice then, half way into the picture that is seen first (uie_draw), and a cut
+   draw is never asked about. A speech window slides. So asc_draw leaves the pieces here and says "as it is"; the draw is asked about first, whole, as ever, and goes out in the pieces when it stands still.
+   (7.32) Behind any mask, not a speech window's alone. The mask itself went out twice, half way in the picture seen first, and what shows through it once, where it is now: every second picture had only what the two have in common, a caption or a
+   picture that slides in was cut off on one side. The pieces hold the mask's both places (uie_try), so what goes out twice goes out in them, too. */
 static uint64_t g_asc_late; /* the queue's count of records at that draw, + 1; its pieces are in g_asc_list */
+static uint32_t g_uie_pieces; /* (7.32) of the draw uie_try is asked about: how many of g_asc_list are its */
 static __attribute__((noinline)) bool asc_even(NvnQueueHost *q, uint32_t prim, uint32_t first, uint32_t count, uint32_t instances, uint32_t base_instance, const RecDrawIdx *idx)
 {
     const bool late = g_asc_late == q->records + 1u;
     g_asc_late = 0; /* for this draw alone, whatever becomes of it */
+    g_uie_pieces = late ? g_asc_n : 0u;
     if (uie_draw(q, prim, first, count, instances, base_instance, idx)) {
         return true;
     }
@@ -26513,10 +26627,10 @@ static int asc_draw(NvnQueueHost *q, uint32_t prim, bool indexed, uint32_t first
             if (blend && (ch & 8u) && b.alphaBlendOp == DkBlendOp_Add && b.srcAlphaBlendFactor == DkBlendFactor_Zero && b.dstAlphaBlendFactor == DkBlendFactor_Zero) {
                 asc_drop(rs, (uint32_t)i, ASC_WHY_ALPHA); /* the second of the window's two pictures wipes the shape of its plate: nothing big reads it from here on, and the letters that follow need not be followed */
             }
-            if (__builtin_expect(g_fg_bound != 0, 0) && g_o2n_ui_even) {
-                g_asc_late = q->records + 1u; /* first whether it has moved: asc_even */
-                return 0;
-            }
+        }
+        if (__builtin_expect(g_fg_bound != 0, 0) && g_o2n_ui_even) {
+            g_asc_late = q->records + 1u; /* first whether it has moved: asc_even */
+            return 0;
         }
         dkCmdBufSetScissors(q->cb, 0, &l[0], 1);
         rs->as_cut = 1;
@@ -26851,6 +26965,7 @@ static bool qc_draw(NvnQueueHost *q, const RecDraw *r)
     if (corners != 0xFu) {
         return false;
     }
+    o2n_tint(colour); /* (7.32) a mod's colours */
     float src[4];
     for (uint32_t k = 0; k < 3; k++) {
         src[k] = qc_gamma(qc_gamma(colour[k], vc[0]), fc[0]);
@@ -26928,7 +27043,14 @@ static bool qc_draw(NvnQueueHost *q, const RecDraw *r)
 #define LOD_STILL 4u
 #define LOD_CALM 48u /* an object that did not move for so many presents is looked at every eighth only */
 enum { LODB_VIEW = 1, LODB_SHADOW = 2, LODB_PLANTS = 4, LODB_PLANT_SHADOW = 8, LODB_CULL = 16, LODB_BONES = 32, LODB_BONES_SHADOW = 64,
-       LODB_CROWD = 128, LODB_CROWD_SHADOW = 256, LODB_ALL = 511 };
+       LODB_CROWD = 128, LODB_CROWD_SHADOW = 256, LODB_ALL = 511,
+       LODB_HUGE = 512, LODB_FULL = LODB_ALL | LODB_HUGE };
+/* (7.32) Geometry = Full is the game's own lists, but for the few dozen still meshes of fifty thousand triangles and more, the largest of which the card cannot draw in a frame at all: a chain of half a million, wires of 370 thousand. LODB_HUGE: only meshes of so
+   many vertices (told by the size of their positions, which all of a mesh's draws share), and from half the scale on that a list was judged for. */
+#define LOD_BONES_BYTES (12u * 13000u) /* (7.32) ... of a thing with bones, for a draw of LOD_BONES_LEAST indices and more: the handles of a carriage */
+#define LOD_BONES_LEAST 12000u
+#define LOD_HUGE_BYTES (12u * 29000u)
+volatile uint32_t g_o2n_lod_qh = 500; /* the quality of those, in views */
 enum { LODC_KNOWN, LODC_OTHER, LODC_BAN, LODC_PASS, LODC_STREAM, LODC_OBJECT, LODC_FRESH, LODC_PLANTS, LODC_ROOM, LODC_GONE, LODC_FULL, LODC_LISTED, LODC_COUNT };
 /* The bits above; the scales a list is chosen for, in thousandths of the pass's own pixels (above 1000: thinner), for views and for
    shadow maps; how many triangles more are cheaper than cutting a run of plants once more. */
@@ -26975,29 +27097,36 @@ static uint64_t g_lod_c[2][LODC_COUNT], g_lod_why[2][O2N_LOD_WHYS], g_lod_draws[
 void o2n_nvn_set_lod(uint32_t mode)
 {
     g_lod_mode = mode;
-    g_o2n_lod_on = mode == 1u ? LODB_ALL : 0u;
+    g_o2n_lod_on = mode == 1u ? LODB_ALL : mode ? LODB_FULL : 0u;
 }
 
 /* (sf224) The port menu's Geometry row: the pack is there; the lists by size, or the game's own. */
 bool o2n_nvn_lod_there(void)
 {
-    return g_lod_mode != 0;
+    return g_lod_mode != 0 && o2n_lod_meshes() > 100u; /* (7.32) a pack of the huge ones alone is no choice */
 }
 
 void o2n_nvn_lod_pick(bool light)
 {
-    __atomic_store_n(&g_o2n_lod_on, light ? LODB_ALL : 0u, __ATOMIC_RELAXED);
+    __atomic_store_n(&g_o2n_lod_on, light ? LODB_ALL : LODB_FULL, __ATOMIC_RELAXED);
 }
 
 static void boxc_open(void);
 static void boxc_gone(void);
 static void lp_gone(void);
+static void hd_gone(void); /* (7.32) */
 static void lod_open(void)
 {
     char path[O2N_PATH_MAX];
-    if (!g_lod_mode || snprintf(path, sizeof(path), "%s/%s", g_game_dir, O2N_LOD_FILE) >= (int)sizeof(path)) {
+    if (!g_lod_mode || snprintf(path, sizeof(path), "%s/%s", o2n_nvn_write_dir(), O2N_LOD_FILE) >= (int)sizeof(path)) {
         g_lod_mode = 0;
         return;
+    }
+    FILE *const own = fopen(path, "rb"); /* (7.32) one the player has laid into the card's folder goes first */
+    if (own) {
+        fclose(own);
+    } else {
+        snprintf(path, sizeof(path), "%s/%s", g_game_dir, O2N_LOD_FILE);
     }
     boxc_open(); /* (sf315) */
     g_lod_obj = calloc(LOD_OBJ_SETS * LOD_OBJ_WAYS, sizeof(*g_lod_obj));
@@ -27020,6 +27149,7 @@ static void lod_device_gone(void)
     g_lod_scene = 0;
     boxc_gone(); /* (sf315) */
     lp_gone(); /* (sf316) */
+    hd_gone(); /* (7.32) */
 }
 
 static int sl_level(const NvnReplayState *rs);
@@ -27031,6 +27161,9 @@ static __attribute__((noinline)) void lod_frame(uint32_t present)
     const uint32_t q[4] = {g_o2n_lod_q, g_o2n_lod_qs, g_o2n_lod_qp, g_o2n_lod_qc};
     for (uint32_t i = 0; i < 4; i++) {
         g_lod_quality[i] = (float)(q[i] < 50u ? 50u : q[i] > 20000u ? 20000u : q[i]) / 1000.0f;
+    }
+    if (g_lod_now & LODB_HUGE) {
+        g_lod_quality[0] = g_lod_quality[2] = (float)(g_o2n_lod_qh < 50u ? 50u : g_o2n_lod_qh) / 1000.0f;
     }
     g_lod_worth = g_o2n_lod_run;
     g_lod_npass = g_lod_pass_last = 0;
@@ -27417,32 +27550,26 @@ static int lod_plants(const NvnReplayState *rs, const NvnShader *v, const O2nLod
     return o2n_lod_runs(u, scale, r->instances, flags, quality, g_lod_worth, r->base_instance, g_lod_sub, &g_lod_n);
 }
 
-/* A draw of objects of the scene buffer: each one by itself. */
-static int lod_objects(const NvnReplayState *rs, const NvnShader *v, const O2nLodVs *k, const LodPass *p, const RecDrawIdx *r, O2nLodUse *u,
-                       uint32_t flags, float quality, uint64_t *cnt)
+/* The numbers of a draw's objects in the scene buffer (id: room for O2N_LOD_INSTS) and where that lies. */
+static bool lod_ids(const NvnReplayState *rs, const NvnShader *v, const O2nLodVs *k, const RecDrawIdx *r, DkBufExtents *scene, uint32_t *id)
 {
-    static uint32_t id[O2N_LOD_INSTS];
-    DkBufExtents scene; /* the shader's storage buffer 0, as emit_bindings binds it: P3R names it by a shader resource view */
-    if (!fsu_extents(rs, v, 0, &scene)) {
-        cnt[LODC_STREAM]++;
-        return 0;
+    /* the shader's storage buffer 0, as emit_bindings binds it: P3R names it by a shader resource view */
+    if (!fsu_extents(rs, v, 0, scene)) {
+        return false;
     }
     const uint32_t w = k->id < rs->va_n ? rs->va_words[k->id] : 1u << 6, sb = VA_BUF(w);
     if (VA_FIXED(w) || sb >= 16u || sb >= rs->vs_n || !rs->vb_addr[sb] || r->instances > O2N_LOD_INSTS) {
-        cnt[LODC_STREAM]++;
-        return 0;
+        return false;
     }
     const uint32_t stride = rs->vs_words[sb * 2u], divisor = rs->vs_words[sb * 2u + 1u];
     if (!divisor || stride < 4u || stride > 64u) {
-        cnt[LODC_STREAM]++;
-        return 0;
+        return false;
     }
     const uint64_t lo = rs->vb_addr[sb] + VA_OFF(w) + (uint64_t)r->base_instance * stride;
     const uint64_t len = (uint64_t)((r->instances - 1u) / divisor) * stride + 4u;
     const uint8_t *ids = lo + len <= rs->vb_addr[sb] + rs->vb_size[sb] ? fold_cpu(lo, len) : NULL;
     if (!ids) {
-        cnt[LODC_STREAM]++;
-        return 0;
+        return false;
     }
     if (stride == 4u && divisor == 1u) {
         memcpy(id, ids, (size_t)r->instances * 4u); /* the game's memory is not cached: no word by word */
@@ -27450,6 +27577,19 @@ static int lod_objects(const NvnReplayState *rs, const NvnShader *v, const O2nLo
         for (uint32_t i = 0; i < r->instances; i++) {
             memcpy(&id[i], ids + (uint64_t)(i / divisor) * stride, 4);
         }
+    }
+    return true;
+}
+
+/* A draw of objects of the scene buffer: each one by itself. */
+static int lod_objects(const NvnReplayState *rs, const NvnShader *v, const O2nLodVs *k, const LodPass *p, const RecDrawIdx *r, O2nLodUse *u,
+                       uint32_t flags, float quality, uint64_t *cnt)
+{
+    static uint32_t id[O2N_LOD_INSTS];
+    DkBufExtents scene;
+    if (!lod_ids(rs, v, k, r, &scene, id)) {
+        cnt[LODC_STREAM]++;
+        return 0;
     }
     const uint32_t mesh = o2n_lod_mesh(u);
     const bool cut = (g_lod_now & LODB_CULL) && !k->moves && o2n_lod_parts(u) > 1u;
@@ -27523,7 +27663,7 @@ static int lod_skinned(const NvnReplayState *rs, const NvnShader *v, const O2nLo
     }
     O2nLodEye e;
     lod_eye(p, seen[way].m, seen[way].big, &e);
-    return o2n_lod_add(u, &e, flags, quality, r->base_instance, r->instances, g_lod_sub, &g_lod_n);
+    return o2n_lod_add(u, &e, flags | ((g_lod_now & LODB_CULL) && o2n_lod_stiff(u) ? O2N_LOD_CULL : 0u), quality, r->base_instance, r->instances, g_lod_sub, &g_lod_n);
 }
 
 /* A running dump gets a line about the draw. */
@@ -27549,6 +27689,13 @@ static const uint8_t *skin_cpu(uint64_t gpu, uint64_t bytes)
 }
 
 volatile uint32_t g_o2n_skin_on, g_o2n_skin_n[16]; /* gpu_skin_cull, a test's switch; the module's counts, summed (SkinCullStats) */
+/* (7.32) The third half: a large draw goes out without its parts outside (skincull.h "a large draw, in parts"). The chain of F150_107, 1.4 million triangles with not one sample, took 26 of that
+   place's 63 ms. */
+#define PART_BUDGET (512u << 10) /* bytes of new large meshes a frame, as long as one waits */
+volatile uint32_t g_o2n_part_on, g_o2n_part_large = SKINCULL_LARGE, g_o2n_part_n[16]; /* a test's switch; from how many indices on; SkinCullPartStats, summed */
+volatile uint32_t g_o2n_part_us[2], g_o2n_part_why[8]; /* microseconds making boxes and asking; draws not asked about: see part_out */
+static bool g_part_now;
+static uint64_t g_part_ticks[2];
 extern volatile uint32_t g_o2n_still_on;
 static uint32_t g_skin_cfg;
 void o2n_nvn_set_skin_cull(uint32_t mode)
@@ -27556,6 +27703,7 @@ void o2n_nvn_set_skin_cull(uint32_t mode)
     g_skin_cfg = mode;
     g_o2n_skin_on = mode == 1u;
     g_o2n_still_on = mode == 1u;
+    g_o2n_part_on = mode == 1u;
 }
 
 static void skin_open(void) /* with lod_open; needs its vertex shader table, not its lists */
@@ -27567,9 +27715,16 @@ static void skin_open(void) /* with lod_open; needs its vertex shader table, not
 static void skin_frame(uint32_t present)
 {
     g_skc_now = g_skc && g_o2n_skin_on;
+    g_part_now = false;
     if (g_skc_now) {
         g_skc_npass = 0;
         skincull_frame(g_skc, present, SKIN_BUDGET);
+        g_part_now = g_o2n_part_on != 0;
+        if (g_part_now) {
+            const uint64_t t = armGetSystemTick();
+            skincull_parts_frame(g_skc, PART_BUDGET);
+            g_part_ticks[0] += armGetSystemTick() - t;
+        }
         if ((present & 31u) == 0) {
             SkinCullStats s;
             skincull_stats(g_skc, &s);
@@ -27577,6 +27732,17 @@ static void skin_frame(uint32_t present)
             _Static_assert(sizeof(s) == 16u * sizeof(uint32_t), "sixteen counts");
             for (uint32_t i = 0; i < 16u; i++) {
                 g_o2n_skin_n[i] = i < 14u ? g_o2n_skin_n[i] + w[i] : w[i];
+            }
+            SkinCullPartStats ps;
+            skincull_part_stats(g_skc, &ps);
+            const uint32_t *pw = (const uint32_t *)&ps;
+            _Static_assert(sizeof(ps) == 16u * sizeof(uint32_t), "sixteen counts");
+            for (uint32_t i = 0; i < 16u; i++) {
+                g_o2n_part_n[i] = i < 12u || i == 15u ? g_o2n_part_n[i] + pw[i] : pw[i];
+            }
+            for (uint32_t i = 0; i < 2u; i++) {
+                g_o2n_part_us[i] += (uint32_t)(armTicksToNs(g_part_ticks[i]) / 1000u);
+                g_part_ticks[i] = 0;
             }
         }
     }
@@ -27666,15 +27832,8 @@ static bool skin_four(const NvnReplayState *rs, const O2nLodVs *k)
 }
 
 volatile uint32_t g_o2n_skin_why[8]; /* draws not asked about: no vertex shader the table knows, none with bones, one that moves its vertices, other streams, something in its spare attributes, no pass, an unsound one, no bones or primitive */
-static bool skin_out(NvnQueueHost *q, const RecDrawIdx *r)
+static bool skin_geom(const NvnReplayState *rs, const NvnShader *v, const O2nLodVs *k, const RecDrawIdx *r, SkinCullGeom *g)
 {
-    const NvnReplayState *rs = &q->rs;
-    const NvnShader *v = stage_shader(rs, DkStage_Vertex);
-    const O2nLodVs *k = v ? v->lod : NULL;
-    if (!k || k->kind != O2N_LOD_VS_SKINNED || !skincull_vs(v->key, k->moves) || rs->va_n < 5u) {
-        g_o2n_skin_why[!k ? 0 : k->kind != O2N_LOD_VS_SKINNED ? 1 : 2]++;
-        return false;
-    }
     /* positions: three floats from an offset of 0, 12 bytes a vertex; bone numbers and weights: eight bytes a vertex */
     const uint32_t a = rs->va_words[0], b = rs->va_words[3], c = rs->va_words[4], sa = VA_BUF(a), sb = VA_BUF(b);
     if (VA_FIXED(a) || VA_OFF(a) || VA_SIZE(a) != DkVtxAttribSize_3x32 || VA_TYPE(a) != DkVtxAttribType_Float || sa >= 16u || sa >= rs->vs_n ||
@@ -27690,6 +27849,24 @@ static bool skin_out(NvnQueueHost *q, const RecDrawIdx *r)
         g_o2n_skin_why[4]++;
         return false;
     }
+    *g = (SkinCullGeom){.ib = r->ib, .count = r->count, .wide = r->type == DkIdxFormat_Uint32, .base_vertex = r->base_vertex, .vb_size = rs->vb_size[sa],
+                        .vb = rs->vb_addr[sa], .sk = rs->vb_addr[sb], .sk_size = rs->vb_size[sb]};
+    return true;
+}
+
+static bool skin_out(NvnQueueHost *q, const RecDrawIdx *r)
+{
+    const NvnReplayState *rs = &q->rs;
+    const NvnShader *v = stage_shader(rs, DkStage_Vertex);
+    const O2nLodVs *k = v ? v->lod : NULL;
+    if (!k || k->kind != O2N_LOD_VS_SKINNED || !skincull_vs(v->key, k->moves) || rs->va_n < 5u) {
+        g_o2n_skin_why[!k ? 0 : k->kind != O2N_LOD_VS_SKINNED ? 1 : 2]++;
+        return false;
+    }
+    SkinCullGeom g;
+    if (!skin_geom(rs, v, k, r, &g)) {
+        return false;
+    }
     const SkinCullPass *p = skin_pass(rs, k);
     const uint64_t *mb = rs->ubo[NVN_STAGE_VERTEX][k->prim & 15u];
     uint64_t bones;
@@ -27698,8 +27875,6 @@ static bool skin_out(NvnQueueHost *q, const RecDrawIdx *r)
         g_o2n_skin_why[!p ? 5 : !p->serial ? 6 : 7]++;
         return false;
     }
-    const SkinCullGeom g = {.ib = r->ib, .count = r->count, .wide = r->type == DkIdxFormat_Uint32, .base_vertex = r->base_vertex, .vb_size = rs->vb_size[sa],
-                            .vb = rs->vb_addr[sa], .sk = rs->vb_addr[sb], .sk_size = rs->vb_size[sb]};
     return skincull_test(g_skc, p, &g, mb[0], bones, n / 3u) == SKINCULL_OUT;
 }
 
@@ -27707,6 +27882,7 @@ static bool skin_out(NvnQueueHost *q, const RecDrawIdx *r)
    nothing is written the upscaler works out just that, from the same matrices. So a velocity draw whose bones and whose primitive's matrix are those of the last frame, to the bit, is left out: 0.4 ms in the dormitory's lounge; and the thing is no longer
    taken for somebody (notes/upscaler/plate remembered what lies behind the television, for whenever it might walk away). A person always breathes: the first bones say so. */
 volatile uint32_t g_o2n_still_on, g_o2n_still_n[4]; /* a test's switch; asked, left out, bones differ, the primitive's matrix differs */
+volatile uint32_t g_o2n_still_used = 1u, g_o2n_still_by; /* (7.32) a test's switch: 1: of the bones a draw uses alone (skincull_stays); left out so */
 static bool skin_still(const NvnReplayState *rs, const RecDrawIdx *r)
 {
     const NvnShader *v = stage_shader(rs, DkStage_Vertex);
@@ -27717,12 +27893,18 @@ static bool skin_still(const NvnReplayState *rs, const RecDrawIdx *r)
     const uint64_t *mb = rs->ubo[NVN_STAGE_VERTEX][k->prim & 15u];
     uint64_t b0, b1;
     uint32_t n0, n1;
-    if (!mb[0] || mb[1] < 14u * 16u || !lod_texels(rs, v, 0, 0x01u, &b0, &n0) || !lod_texels(rs, v, 1, 0x01u, &b1, &n1) || n0 != n1 || !n0 || n0 > 3u * 64u) {
+    if (!mb[0] || mb[1] < 14u * 16u || !lod_texels(rs, v, 0, 0x01u, &b0, &n0) || !lod_texels(rs, v, 1, 0x01u, &b1, &n1) || n0 != n1 || !n0) {
         return false;
     }
     g_o2n_still_n[0]++;
+    SkinCullGeom g;
+    const int stays = g_o2n_still_used && g_skc_now && b0 != b1 && rs->va_n >= 5u && skin_geom(rs, v, k, r, &g) ? skincull_stays(g_skc, &g, b0, b1, n0 / 3u) : -1; /* (7.32) */
+    if (!stays || (stays < 0 && n0 > 3u * 64u)) {
+        g_o2n_still_n[2] += !stays;
+        return false;
+    }
     /* two bones at a time; whoever breathes differs in the first ones */
-    for (uint32_t at = 0; b0 != b1 && at < n0 * 16u; at += 96u) {
+    for (uint32_t at = 0; stays < 0 && b0 != b1 && at < n0 * 16u; at += 96u) {
         const uint32_t n = n0 * 16u - at < 96u ? n0 * 16u - at : 96u;
         uint64_t x[12], y[12];
         const uint8_t *p = skin_cpu(b0 + at, n), *q = p ? skin_cpu(b1 + at, n) : NULL;
@@ -27748,7 +27930,26 @@ static bool skin_still(const NvnReplayState *rs, const RecDrawIdx *r)
         return false;
     }
     g_o2n_still_n[1]++;
+    g_o2n_still_by += stays > 0;
     return true;
+}
+
+static void part_window_log(uint64_t n)
+{
+    static uint32_t was[18];
+    uint32_t now[18], d[18];
+    for (uint32_t i = 0; i < 18u; i++) {
+        now[i] = i < 16u ? g_o2n_part_n[i] : g_o2n_part_us[i - 16u];
+        d[i] = now[i] - was[i];
+        was[i] = now[i];
+    }
+    if (!g_o2n_part_on || !n || !(d[0] | d[9])) {
+        return;
+    }
+    O2N_INFO("frame pacing: large draws in parts: a frame %lu.%lu asked about, %lu.%lu thousand indices, %lu.%lu sent; %u whole, %u cut, %u with nothing in sight, %u without boxes yet, %u never, "
+             "%u odd, %u asked before in the same frame; boxes made for %u meshes out of %u KiB in %u us, %u stale; now %u meshes, %u parts, %u boxes; asking took %lu us a frame (gpu_skin_cull)",
+             (unsigned long)(d[0] / n), (unsigned long)(d[0] * 10ull / n % 10u), (unsigned long)(d[7] / n), (unsigned long)(d[7] * 10ull / n % 10u), (unsigned long)(d[8] / n),
+             (unsigned long)(d[8] * 10ull / n % 10u), d[4], d[5], d[6], d[1], d[2], d[3], d[15], d[9], d[10], d[16], d[11], now[12], now[13], now[14], (unsigned long)(d[17] / n));
 }
 
 static void skin_gone(void)
@@ -27882,6 +28083,7 @@ static __attribute__((noinline)) uint64_t disc_ib(const NvnReplayState *rs, cons
 #define BOXC_NOTES 1024u
 #define BOXC_SCATTER 0xb9363f8b98d7e3caull
 volatile uint32_t g_o2n_boxc_on; /* a test's switch: 1 ASK, 2 TEST */
+volatile uint32_t g_o2n_boxc_least = 900u; /* (7.32) indices: a smaller draw costs less than its question */
 extern volatile uint32_t g_o2n_lp_on; /* gpu_late_prepass, below */
 static uint32_t g_bx_cfg;        /* 0 off, 1 on, 2 loaded */
 void o2n_nvn_set_box_ask(uint32_t mode)
@@ -28570,7 +28772,7 @@ static inline __attribute__((always_inline)) void boxc_first(NvnQueueHost *q)
 static uint32_t boxc_before(NvnQueueHost *q, DkCmdBuf cb, const RecDrawIdx *r, bool whole, uint32_t csk)
 {
     NvnReplayState *rs = &q->rs;
-    if (!g_bxc || !(g_bx_on & 1u) || rs->last_rt.ncolor != 6u || !(csk & 0x80000000u) || !g_ck_last || !whole) {
+    if (!g_bxc || !(g_bx_on & 1u) || rs->last_rt.ncolor != 6u || !(csk & 0x80000000u) || !g_ck_last || !whole || r->count * r->instances < g_o2n_boxc_least) {
         return 0;
     }
     const NvnShader *v = stage_shader(rs, DkStage_Vertex);
@@ -29051,6 +29253,102 @@ static void lod_note(const NvnQueueHost *q, const RecDrawIdx *r, const O2nLodUse
     dd_entry(DD_TAG_REC, &h, sizeof(h), line, (uint32_t)strlen(line));
 }
 
+/* (7.32) A large draw: 0 it goes out as it is, 1 in the pieces of g_lod_sub, 2 not at all. What decides (the pass's planes, bones and rows as this frame has them) is the same in all passes
+ * of a view, and a part left out makes no sample in any of them: the prepass, the G-buffer and velocity still see one another's triangles. */
+static int part_out(NvnQueueHost *q, const RecDrawIdx *r)
+{
+    static SkinCullRun run[SKINCULL_RUNS];
+    static uint32_t id[O2N_LOD_INSTS];
+    const NvnReplayState *rs = &q->rs;
+    const NvnShader *v = stage_shader(rs, DkStage_Vertex);
+    const O2nLodVs *k = v ? v->lod : NULL;
+    const bool bones = k && k->kind == O2N_LOD_VS_SKINNED;
+    if (!k || rs->gprog[DkStage_TessCtrl] || rs->gprog[DkStage_TessEval]) {
+        g_o2n_part_why[0]++;
+        return 0;
+    }
+    if (bones ? !skincull_vs(v->key, k->moves) || rs->va_n < 5u || r->instances != 1u || (k->moves && r->count < SKINCULL_LARGE) /* frame generation knows a person's draw by its list */
+              : k->moves || !rs->va_n || (k->kind != O2N_LOD_VS_STATIC && (k->kind != O2N_LOD_VS_PRIMITIVE || r->instances != 1u))) {
+        g_o2n_part_why[1]++;
+        return 0;
+    }
+    SkinCullGeom g;
+    if (bones) {
+        if (!skin_geom(rs, v, k, r, &g)) {
+            g_o2n_part_why[2]++;
+            return 0;
+        }
+    } else {
+        const uint32_t a = rs->va_words[0], sa = VA_BUF(a);
+        if (VA_FIXED(a) || VA_OFF(a) || VA_SIZE(a) != DkVtxAttribSize_3x32 || VA_TYPE(a) != DkVtxAttribType_Float || sa >= 16u || sa >= rs->vs_n ||
+            rs->vs_words[sa * 2u] != 12u || rs->vs_words[sa * 2u + 1u] || !rs->vb_addr[sa]) {
+            g_o2n_part_why[3]++;
+            return 0;
+        }
+        g = (SkinCullGeom){.ib = r->ib, .count = r->count, .wide = r->type == DkIdxFormat_Uint32, .vb = rs->vb_addr[sa], .vb_size = rs->vb_size[sa]};
+    }
+    const SkinCullPass *p = skin_pass(rs, k);
+    if (!p || !p->serial) {
+        g_o2n_part_why[4]++;
+        return 0;
+    }
+    const uint32_t isz = g.wide ? 4u : 2u, most = bones && k->moves ? 4u : SKINCULL_RUNS; /* the velocity pass's: frame generation keeps each piece of who moves in a list of its own */
+    g_lod_idx = 0;
+    bool any = false;
+    if (k->kind != O2N_LOD_VS_STATIC) {
+        const uint64_t *mb = rs->ubo[NVN_STAGE_VERTEX][k->prim & 15u];
+        uint64_t at = 0;
+        uint32_t n = 0;
+        if (!mb[0] || mb[1] < 0x40u || (bones && !lod_texels(rs, v, k->texel & 15u, 0x01u, &at, &n))) {
+            g_o2n_part_why[5]++;
+            return 0;
+        }
+        const int got = skincull_parts(g_skc, p, &g, NULL, mb[0], at, n / 3u, run, most);
+        if (got < 0) {
+            return 0;
+        }
+        for (int i = 0; i < got; i++) {
+            g_lod_sub[g_lod_n++] = (O2nLodSub){.ib = r->ib + (uint64_t)run[i].first * isz, .count = run[i].count, .first = r->base_instance, .insts = 1, .wide = isz == 4u};
+            g_lod_idx += run[i].count;
+        }
+        any = true;
+    } else {
+        DkBufExtents scene;
+        if (!lod_ids(rs, v, k, r, &scene, id)) {
+            g_o2n_part_why[6]++;
+            return 0;
+        }
+        const uint32_t mesh = (uint32_t)(r->ib >> 4) | 0x80000000u; /* the place of its rows among those kept: not one of the pack's meshes */
+        for (uint32_t i = 0; i < r->instances; i++) {
+            /* what is read of the scene is a frame or two old: only an object that has lain still (lod_objects) */
+            const LodObj *o = lod_obj(scene.addr, scene.size, id[i], mesh, true);
+            const bool still = o && o->big > 0.0f && o->since + LOD_FRESH <= g_lod_present && o->read == g_lod_present && o->moved + LOD_STILL <= g_lod_present;
+            const int got = still ? skincull_parts(g_skc, p, &g, o->m, 0, 0, 0, run, most) : -1;
+            const uint32_t n = got < 0 ? 1u : (uint32_t)got;
+            if (g_lod_n + n > O2N_LOD_SUBS) {
+                g_lod_n = 0;
+                g_o2n_part_why[7]++;
+                return 0;
+            }
+            for (uint32_t j = 0; j < n; j++) {
+                const uint32_t first = got < 0 ? 0u : run[j].first, count = got < 0 ? r->count : run[j].count;
+                g_lod_sub[g_lod_n++] = (O2nLodSub){.ib = r->ib + (uint64_t)first * isz, .count = count, .first = r->base_instance + i, .insts = 1, .wide = isz == 4u};
+                g_lod_idx += count;
+            }
+            any |= got >= 0;
+        }
+    }
+    if (!any) {
+        g_lod_n = 0;
+        return 0;
+    }
+    g_lod_bones = k->pass != O2N_LOD_NO_SLOT; /* a shadow map's: gpu_slist's list for it may be the shorter one */
+    return g_lod_n ? 1 : 2;
+}
+
+#include "lampface.h" /* (7.32) */
+
+static const O2nLodUse *g_lod_use; /* (7.32) what the pack knows the draw at hand by, NULL: it does not */
 static int lod_plan(NvnQueueHost *q, const RecDrawIdx *r)
 {
     NvnReplayState *rs = &q->rs;
@@ -29066,6 +29364,9 @@ static int lod_plan(NvnQueueHost *q, const RecDrawIdx *r)
     }
     const uint64_t vb = rs->vb_addr[sb];
     const uint32_t vn = rs->vb_size[sb];
+    if (g_lod_now & LODB_HUGE && vn < (k && k->kind == O2N_LOD_VS_SKINNED && r->count >= LOD_BONES_LEAST ? LOD_BONES_BYTES : LOD_HUGE_BYTES)) {
+        return 0;
+    }
     const bool wide = r->type == DkIdxFormat_Uint32;
     /* Moved by pictures: placed like any other object if the pack knows the mesh as one of the crowd. */
     const bool pictures = k && k->moves > 1u && k->kind == O2N_LOD_VS_STATIC;
@@ -29108,13 +29409,14 @@ static int lod_plan(NvnQueueHost *q, const RecDrawIdx *r)
         return 0;
     }
     cnt[LODC_KNOWN]++;
+    g_lod_use = u; /* (7.32) */
     const LodPass *p = lod_pass(rs, k);
     if (!p) {
         cnt[LODC_PASS]++;
         return 0;
     }
     const uint32_t flags = (sh ? O2N_LOD_SHADOW : 0u) | (k->moves ? O2N_LOD_MOVES : 0u);
-    const float quality = g_lod_quality[sh ? 1 : bones ? 2 : crowd ? 3 : 0];
+    const float quality = g_lod_quality[sh ? 1 : bones && !(g_lod_now & LODB_HUGE) ? 2 : crowd ? 3 : 0]; /* (7.32) the pack of the largest things has nobody in it */
     int got;
     if (plants) {
         got = lod_plants(rs, v, k, p, r, u, flags, quality, cnt);
@@ -29173,12 +29475,15 @@ static int lod_plan(NvnQueueHost *q, const RecDrawIdx *r)
     return 1;
 }
 
+static bool g_part_cut; /* (7.32) what lod_draw says 1 to are a large draw's own parts, not a shorter list */
 /* Before an indexed draw: 0 it goes out as the game's, 1 in g_lod_n pieces (lod_send), 2 not at all (nothing of it is in the view). */
 static int lod_draw(NvnQueueHost *q, const RecDrawIdx *r)
 {
     g_lod_n = 0;
     g_lod_rec = NULL;
     g_lod_bones = false;
+    g_part_cut = false;
+    g_lod_use = NULL;
     if (__builtin_expect(g_lod_present != (uint32_t)g_presents_seen, 0)) {
         lod_frame((uint32_t)g_presents_seen);
         skin_frame((uint32_t)g_presents_seen);
@@ -29193,16 +29498,27 @@ static int lod_draw(NvnQueueHost *q, const RecDrawIdx *r)
     if (g_o2n_still_on && r->prim == DkPrimitive_Triangles && r->type != DkIdxFormat_Uint8 && !q->rs.gprog[DkStage_Geometry] && skin_still(&q->rs, r)) {
         return 2; /* (sf303) */
     }
-    if (!g_lod_now || r->prim != DkPrimitive_Triangles || r->type == DkIdxFormat_Uint8 || r->base_vertex || r->count < 12u || !r->instances ||
+    const bool large = g_part_now && r->count >= g_o2n_part_large;
+    if ((!g_lod_now && !large) || r->prim != DkPrimitive_Triangles || r->type == DkIdxFormat_Uint8 || r->base_vertex || r->count < 12u || !r->instances ||
         q->rs.gprog[DkStage_Geometry]) {
         return 0;
     }
-    const bool timed = (g_lod_present & 15u) == 0;
-    const uint64_t t0 = timed ? armGetSystemTick() : 0;
-    const int got = lod_plan(q, r);
-    if (timed) {
-        g_lod_ticks += armGetSystemTick() - t0;
-        g_lod_timed++;
+    int got = 0;
+    if (g_lod_now) {
+        const bool timed = (g_lod_present & 15u) == 0;
+        const uint64_t t0 = timed ? armGetSystemTick() : 0;
+        got = lod_plan(q, r);
+        if (timed) {
+            g_lod_ticks += armGetSystemTick() - t0;
+            g_lod_timed++;
+        }
+    }
+    if (!got && large) {
+        const uint64_t t0 = armGetSystemTick();
+        g_lod_n = 0;
+        got = part_out(q, r);
+        g_part_cut = got == 1;
+        g_part_ticks[1] += armGetSystemTick() - t0;
     }
     if (got == 1) {
         g_lod_rec = r;
@@ -29214,7 +29530,8 @@ static int lod_draw(NvnQueueHost *q, const RecDrawIdx *r)
 /* The planned pieces do not go out after all: gpu_slist's list for the draw has fewer indices. */
 static void lod_shorter(const RecDrawIdx *r, uint32_t count)
 {
-    g_lod_tri[1][1] = g_lod_tri[1][1] - g_lod_idx / 3u + (uint64_t)count * r->instances / 3u;
+    const uint64_t was = g_lod_idx / 3u < g_lod_tri[1][1] ? g_lod_idx / 3u : g_lod_tri[1][1]; /* a large draw's parts are not among those counted */
+    g_lod_tri[1][1] = g_lod_tri[1][1] - was + (uint64_t)count * r->instances / 3u;
     g_lod_c[1][LODC_LISTED]++;
     g_lod_n = 0;
     g_lod_rec = NULL;
@@ -29232,6 +29549,8 @@ static void lod_send(DkCmdBuf cb)
         dkCmdBufDrawIndexed(cb, DkPrimitive_Triangles, s->count, s->insts, 0, 0, s->first);
     }
 }
+
+#include "hide.h" /* (7.32) */
 
 #define LOD10(v) (unsigned long)((v) / n), (unsigned long)((v) * 10 / n % 10)
 static void lod_window_log(uint64_t n)
@@ -30056,7 +30375,7 @@ static void veil_window_log(void)
       US_SURE frames went by in which nothing read it and the same draws made it, while no button is down and for US_CALM frames after: pages turn at a button. (Frames, not
       seconds: exp407 stood still for two seconds between the button and the page, and one frame of it showed the hero as he had been.) Its first draws tell the pictures apart; at the first draw that is not the last frame's the rest is drawn.
    State, copies, clears and compute work go on as ever. Service thread; the button's time from port_menu.c. */
-enum { US_LOOK, US_NONE, US_END, US_AFTER, US_LIGHT, US_COVER, US_UP };
+enum { US_LOOK, US_NONE, US_END, US_AFTER, US_LIGHT, US_COVER, US_UP, US_RIMS /* (7.32) lies over the whole picture, by the place on the screen: rims_seen */ };
 static const struct {
     uint64_t key;
     uint8_t is;
@@ -30073,6 +30392,10 @@ static const struct {
     {0x5bb780ec88fa5b9aull, US_LIGHT},
     {0xda738a3603616730ull, US_COVER}, /* the pause menu's background */
     {T3_UPSCALE_PS, US_UP},
+    {0x3b743df65d5ace5aull, US_RIMS}, /* (7.32) the dark hour's darkness and haze */
+    {0x9e8fa74eeb8a9272ull, US_RIMS}, /* gradients of three colours */
+    {0x41e4d744ef5965ecull, US_RIMS},
+    {0x6b6c1d199fead691ull, US_RIMS},
 };
 #define US_HZB 0x1e6f53a885fbc21aull /* FHZBBuildCS: the main view alone has it, after its depth and before its picture */
 #define US_SURE 3u
@@ -30248,6 +30571,210 @@ static bool us_plain(void)
     return g_us.shot && g_us.plain_now;
 }
 
+/* (7.32) What the game lays over its whole picture, as strong as it draws it in this frame: read out of the constants of its tone pass (PostProcessTonemap.usf, ComputeVignetteMask) and of three kinds of materials behind it. A made picture is the last own one moved on: notes/framegen/people/rims.glsl. */
+O2nRims g_o2n_rims;
+static O2nRims g_rims_now;                            /* since this frame's tone pass */
+volatile uint32_t g_o2n_rims_on = 7u;                 /* a test's switch: 1 the rim's darkening, 2 the dark hour, 4 the gradients */
+volatile uint32_t g_o2n_rims_n[4];                    /* since the start: tone passes read, the dark hour's, gradients; of them not to be read */
+volatile float g_o2n_rims_raw[64];                    /* for a look: k, dark, q, sharp, cloud; left, across, down; whether there is a gradient; the exposure's share; from 20 on the dark hour's own numbers as they stand */
+static struct {
+    uint32_t slot, gen;
+    NvnView view;
+    bool set;
+} g_clouds;
+/* The same pass's table from light to the screen's colour, and what the scene's light is taken times for it: for the strips at a made picture's sides (people_next.glsl, shown_as). */
+static struct {
+    uint32_t slot, gen, eslot, egen; /* e: the exposure's texel; 0: it is in by */
+    NvnView view, eview;
+    bool set, eset;  /* the views have words of their own */
+    float by[3];
+    uint64_t frame;  /* g_presents_seen then */
+} g_tone;
+volatile uint32_t g_o2n_tone_n[4]; /* tone passes with a table and a scale; without a table; without a scale that is known; pictures whose sides had it */
+static bool rims_words(const uint64_t u[2], uint32_t at, float *out, uint32_t n) /* numbers of a draw's constants, at: bytes */
+{
+    const float *v = NULL;
+    if (!u[0] || u[1] < at + 4u * n || fold_gpu_pending(u[0] + at, u[0] + at + 4u * n) || (v = (const float *)cap_cpu(u[0] + at, 4u * n)) == NULL) {
+        return false;
+    }
+    memcpy(out, v, 4u * n);
+    for (uint32_t i = 0; i < n; i++) {
+        if (!(out[i] > -1e6f && out[i] < 1e6f)) { /* no number */
+            return false;
+        }
+    }
+    return true;
+}
+static void tone_seen(const NvnReplayState *rs, const NvnShader *ps, uint32_t scale) /* scale: where ColorScale0 stands among the pass's constants, bytes */
+{
+    const NvnShader *const vs = stage_shader(rs, DkStage_Vertex);
+    float expo = 0.0f, pre = 0.0f, by[3] = {0.0f, 0.0f, 0.0f};
+    /* The exposure: a number (DefaultEyeExposure), or a texel the card has written. */
+    g_tone.eslot = 0;
+    if (vs && vs->key == 0x9aa3638cbea3eaa9ull) {
+        rims_words(rs->ubo[NVN_STAGE_VERTEX][0], 60u, &expo, 1);
+    } else if (vs && vs->key == 0x14145aecb07a9f18ull) {
+        for (uint32_t i = 0; i < vs->nc2tex && !g_tone.eslot; i++) {
+            const uint32_t hd = vs->c2tex[i].kind & O2N_PACK_C2_AS_IMAGE ? 0u : c2tex_handle(rs, NVN_STAGE_VERTEX, &vs->c2tex[i]) & 0xFFFFFu;
+            const NvnRegEntry *const e = hd ? nvn_reg_find(false, hd) : NULL;
+            const NvnTexHost *const h = e ? nvn_tex_host(e->slot) : NULL;
+            if (h && h->ok && h->width == 1u && h->height == 1u && h->target == NVN_TARGET_2D) {
+                g_tone.eslot = e->slot;
+                g_tone.egen = h->gen;
+                g_tone.eview = e->view;
+                g_tone.eset = e->view.set != 0;
+                expo = 1.0f;
+            }
+        }
+    }
+    /* View.OneOverPreExposure */
+    bool ok = expo > 0.0f && rims_words(rs->ubo[NVN_STAGE_FRAGMENT][1], 135u * 16u + 8u, &pre, 1) && rims_words(rs->ubo[NVN_STAGE_FRAGMENT][0], scale, by, 3);
+    for (uint32_t i = 0; i < 3u; i++) {
+        by[i] *= expo * pre;
+        ok = ok && by[i] > 0.0f && by[i] < 1e4f;
+    }
+    g_o2n_rims_raw[17] = expo;
+    g_o2n_rims_raw[18] = pre;
+    g_o2n_rims_raw[19] = by[0];
+    if (!ok) {
+        g_o2n_tone_n[2]++;
+        return;
+    }
+    for (uint32_t i = 0; i < ps->nc2tex; i++) {
+        const NvnC2Tex *const t = &ps->c2tex[i];
+        const uint32_t hd = t->kind & O2N_PACK_C2_AS_IMAGE ? 0u : c2tex_handle(rs, NVN_STAGE_FRAGMENT, t) & 0xFFFFFu;
+        const NvnRegEntry *const e = hd ? nvn_reg_find(false, hd) : NULL;
+        const NvnTexHost *const h = e ? nvn_tex_host(e->slot) : NULL;
+        if (h && h->ok && h->width == 32u && h->height == 32u && h->target == NVN_TARGET_3D) {
+            g_tone.slot = e->slot;
+            g_tone.gen = h->gen;
+            g_tone.view = e->view;
+            g_tone.set = e->view.set != 0;
+            memcpy(g_tone.by, by, sizeof(by));
+            g_tone.frame = g_presents_seen;
+            g_o2n_tone_n[0]++;
+            return;
+        }
+    }
+    g_o2n_tone_n[1]++;
+}
+/* For the next frame's materials: the table as it is, when the last frames were drawn with it; and the haze's picture. */
+static void tone_give(O2nNext *n)
+{
+    const NvnTexHost *const c = g_o2n_rims.hour && g_clouds.slot ? nvn_tex_host(g_clouds.slot) : NULL;
+    g_o2n_rims.hazed = c && c->ok && c->gen == g_clouds.gen && o2n_nvn_view(g_clouds.slot, g_clouds.set ? &g_clouds.view : NULL, &g_o2n_rims.clouds);
+    if (!g_o2n_rims.hazed) { /* (its glow and its darkness alone) */
+        memset(g_o2n_rims.cloud, 0, sizeof(g_o2n_rims.cloud));
+    }
+    const NvnTexHost *const h = g_tone.slot && g_presents_seen - g_tone.frame < 4u ? nvn_tex_host(g_tone.slot) : NULL;
+    const NvnTexHost *const e = h && g_tone.eslot ? nvn_tex_host(g_tone.eslot) : NULL;
+    const bool ok = h && h->ok && h->gen == g_tone.gen && o2n_nvn_view(g_tone.slot, g_tone.set ? &g_tone.view : NULL, &n->tone) &&
+                    (!g_tone.eslot || (e && e->ok && e->gen == g_tone.egen && o2n_nvn_view(g_tone.eslot, g_tone.eset ? &g_tone.eview : NULL, &n->expo)));
+    for (uint32_t i = 0; i < 3u; i++) {
+        n->by[i] = ok ? g_tone.by[i] : 0.0f;
+    }
+    n->by[3] = ok ? g_tone.eslot ? 2.0f : 1.0f : 0.0f;
+    g_o2n_tone_n[3] += ok;
+}
+/* A draw of one of those passes. */
+static void rims_seen(const NvnReplayState *rs, const NvnShader *ps)
+{
+    static const struct {
+        uint64_t key;
+        uint32_t at, scale; /* TonemapperParams.x and ColorScale0 among the pass's constants, bytes; ~0: this kind darkens nothing */
+    } k_tone[3] = {{0x8ba454b314f4cd4dull, 64u, 32u}, {0x45919b3e7b76491eull, 96u, 64u}, {0x3ad07fa03a293966ull, ~0u, 32u}};
+    static const struct {
+        uint64_t key;
+        uint32_t slot, how, left, right, down, off; /* the material's constants: how strong each colour is (how: for the left one, the right one, the bottom one, all of them), the colours; off: the slot of the number that takes it away, 0: none */
+        bool turned;                                /* the right one's strength stands first */
+    } k_grad[3] = {{0x9e8fa74eeb8a9272ull, 2u, 0u, 32u, 48u, 64u, 1u, false}, {0x41e4d744ef5965ecull, 1u, 0u, 16u, 32u, 48u, 0u, false}, {0x6b6c1d199fead691ull, 2u, 96u, 48u, 16u, 80u, 1u, true}};
+    const uint64_t(*const u)[2] = rs->ubo[NVN_STAGE_FRAGMENT];
+    for (uint32_t i = 0; i < 3u; i++) {
+        if (k_tone[i].key == ps->key) {
+            float by = 0.0f;
+            memset(&g_rims_now, 0, sizeof(g_rims_now)); /* a new picture */
+            tone_seen(rs, ps, k_tone[i].scale);
+            g_o2n_rims_n[0]++;
+            if (k_tone[i].at != ~0u && !rims_words(u[0], k_tone[i].at, &by, 1)) {
+                g_o2n_rims_n[3]++;
+            }
+            by = by > 0.0f && by < 4.0f ? by : 0.0f;
+            g_rims_now.k = by * by * (2.0f / (1.0f + 0.5625f * 0.5625f));
+            return;
+        }
+        if (k_grad[i].key == ps->key) {
+            float how[4], c[3][3], off = 0.0f;
+            g_o2n_rims_n[2]++;
+            if (!rims_words(u[k_grad[i].slot], k_grad[i].how, how, 4) || !rims_words(u[k_grad[i].slot], k_grad[i].left, c[0], 3) || !rims_words(u[k_grad[i].slot], k_grad[i].right, c[1], 3) || !rims_words(u[k_grad[i].slot], k_grad[i].down, c[2], 3) ||
+                (k_grad[i].off && !rims_words(u[k_grad[i].off], 0u, &off, 1))) {
+                g_o2n_rims_n[3]++;
+                return;
+            }
+            const float all = how[3] * (1.0f - off), l = how[k_grad[i].turned ? 1 : 0] * all, r = how[k_grad[i].turned ? 0 : 1] * all, d = how[2] * all;
+            for (uint32_t j = 0; j < 3u; j++) {
+                g_rims_now.left[j] = l * c[0][j];
+                g_rims_now.across[j] = r * c[1][j] - l * c[0][j];
+                g_rims_now.down[j] = d * c[2][j] - l * c[0][j];
+                g_rims_now.grad = g_rims_now.grad || fabsf(g_rims_now.across[j]) > 0.002f || fabsf(g_rims_now.down[j]) > 0.002f;
+            }
+            return;
+        }
+    }
+    if (ps->key == 0x3b743df65d5ace5aull) {
+        float m[4], c[28], t = 0.0f; /* the material's own four numbers, the collection's first seven vectors, the time */
+        g_o2n_rims_n[1]++;
+        if (!rims_words(u[2], 0u, m, 4) || !rims_words(u[3], 0u, c, 28) || !rims_words(u[1], 142u * 16u + 8u, &t, 1)) {
+            g_o2n_rims_n[3]++;
+            return;
+        }
+        for (uint32_t i = 0; i < 32u; i++) {
+            g_o2n_rims_raw[20u + i] = i < 4u ? m[i] : c[i - 4u];
+        }
+        g_o2n_rims_raw[52] = t;
+        const float much = m[1], dark = (1.0f - c[26]) * much, q = 1.0f + (c[23] - 1.0f) * (much > 0.0f ? much * much : 0.0f);
+        g_rims_now.hour = true;
+        g_rims_now.dark = dark < 0.0f ? 0.0f : dark > 0.98f ? 0.98f : dark;
+        g_rims_now.q = q > 0.01f ? 1.0f / q : 100.0f;
+        g_rims_now.sharp = c[24];
+        g_rims_now.scale = c[21];
+        g_rims_now.scroll = c[20] * m[0] * t;
+        g_rims_now.scroll -= floorf(g_rims_now.scroll);
+        for (uint32_t i = 0; i < 3u; i++) {
+            g_rims_now.glow[i] = c[16u + i];
+            g_rims_now.cloud[i] = c[8u + i] - 0.5f;
+        }
+        g_clouds.slot = 0;
+        for (uint32_t i = 0; i < ps->nc2tex; i++) { /* the haze's clouds: the translated shader's picture 2 */
+            const NvnC2Tex *const x = &ps->c2tex[i];
+            const uint32_t hd = x->binding != 2u || (x->kind & O2N_PACK_C2_AS_IMAGE) ? 0u : c2tex_handle(rs, NVN_STAGE_FRAGMENT, x) & 0xFFFFFu;
+            const NvnRegEntry *const e = hd ? nvn_reg_find(false, hd) : NULL;
+            const NvnTexHost *const h = e ? nvn_tex_host(e->slot) : NULL;
+            if (h && h->ok && h->target == NVN_TARGET_2D) {
+                g_clouds.slot = e->slot;
+                g_clouds.gen = h->gen;
+                g_clouds.view = e->view;
+                g_clouds.set = e->view.set != 0;
+                g_o2n_rims_raw[53] = (float)h->width;
+                g_o2n_rims_raw[54] = (float)h->height;
+            }
+        }
+    }
+}
+/* The upscaler's draw comes next: the picture is as it will be shown. */
+static void rims_done(void)
+{
+    const uint32_t on = g_o2n_rims_on;
+    g_o2n_rims = g_rims_now;
+    g_o2n_rims.k *= (float)(on & 1u);
+    g_o2n_rims.hour = g_o2n_rims.hour && (on & 2u);
+    g_o2n_rims.grad = g_o2n_rims.grad && (on & 4u);
+    const float raw[17] = {g_o2n_rims.k, g_o2n_rims.dark, g_o2n_rims.q, g_o2n_rims.sharp, g_o2n_rims.cloud[0], g_o2n_rims.cloud[1], g_o2n_rims.cloud[2], g_o2n_rims.left[0], g_o2n_rims.left[1], g_o2n_rims.left[2], g_o2n_rims.across[0], g_o2n_rims.across[1], g_o2n_rims.across[2], g_o2n_rims.down[0], g_o2n_rims.down[1],
+                           g_o2n_rims.down[2], g_o2n_rims.grad ? 1.0f : 0.0f};
+    for (uint32_t i = 0; i < 17u; i++) {
+        g_o2n_rims_raw[i] = raw[i];
+    }
+}
+
 static uint8_t us_class(NvnShader *s)
 {
     if (s->unseen == US_LOOK) {
@@ -30347,6 +30874,11 @@ static bool us_draw(NvnQueueHost *q, uint32_t count)
         return false; /* depth alone */
     }
     const uint8_t is = ps ? us_class(ps) : US_NONE;
+    if (__builtin_expect(is == US_AFTER || is == US_RIMS, 0)) { /* (7.32) */
+        rims_seen(rs, ps);
+    } else if (__builtin_expect(is == US_UP, 0)) {
+        rims_done();
+    }
     const uint32_t on = g_o2n_us_on;
     if (g_us.main) {
         const bool leave = (on & 1u) && !g_us.drawn && g_us.hidden >= US_SURE;
@@ -31282,6 +31814,75 @@ static bool prim_box(const NvnReplayState *rs, const NvnShader *v, uint32_t base
     return pb_box(&scene, id, b);
 }
 
+/* (7.32) The numbers of the thing a draw draws, where its vertex shader finds them in the scene's buffer (a mesh without bones; its number is what stream 13 gives). For the list of people (people.h).
+   pb_who: 0: this shader has a block of its own; 1: what names the thing; 3: nobody can tell. pb_rows: its rows 0 to 13. 1: as the card will see them in this frame; 2: as they were a frame or a few ago; 3: not to be had. */
+#define PR_KEPT 512u
+static struct {
+    uint32_t id, sent;
+    float m[4 * 14];
+} g_pr[PR_KEPT]; /* what was sent last, of whom it was asked then: until it is sent again nothing else is there */
+volatile uint32_t g_o2n_pr_n[6]; /* since the start: read where they were sent from, kept from then, out of the buffer, the same too early to be sure, not to be had, no number */
+static uint32_t pb_who(const NvnReplayState *rs, const NvnShader *v, uint32_t base, uint32_t *id, uint64_t *who)
+{
+    DkBufExtents scene;
+    if (!(v->attr_in >> 13 & 1u) || rs->va_n <= 13u || !fsu_extents(rs, v, 0, &scene)) {
+        return 0;
+    }
+    const uint32_t w = rs->va_words[13], sb = VA_BUF(w);
+    const bool told = !VA_FIXED(w) && (w >> 21 & 0x3Fu) == DkVtxAttribSize_1x32 && sb < 16u && sb < rs->vs_n && rs->vb_addr[sb] && rs->vs_words[sb * 2u + 1u];
+    const uint64_t at = told ? rs->vb_addr[sb] + VA_OFF(w) + (uint64_t)base * rs->vs_words[sb * 2u] : 0u;
+    const uint8_t *const p = told && at + 4u <= rs->vb_addr[sb] + rs->vb_size[sb] ? skin_cpu(at, 4u) : NULL;
+    if (p) {
+        memcpy(id, p, 4);
+    }
+    if (!p || *id >= PB_IDS || ((uint64_t)*id + 1u) * 0x250u > scene.size) {
+        g_o2n_pr_n[5]++;
+        return 3;
+    }
+    if (scene.addr != g_pb.scene) {
+        if (!g_pb.scene) {
+            pb_scene(scene.addr);
+        }
+        g_o2n_pr_n[5]++;
+        return 3;
+    }
+    *who = scene.addr + (uint64_t)*id * 0x250u;
+    return 1;
+}
+
+static uint32_t pb_rows(uint32_t id, float m[4 * 14])
+{
+    const uint32_t now = (uint32_t)g_presents_seen, sent = g_pb.sent[id];
+    __typeof__(g_pr[0]) *const k = &g_pr[id & (PR_KEPT - 1u)];
+    if (sent && k->sent == sent && k->id == id) {
+        memcpy(m, k->m, sizeof(k->m));
+        g_o2n_pr_n[1]++;
+        return 1;
+    }
+    if (sent == now + 1u) {
+        const uint8_t *const p = skin_cpu(g_pb.src[id], sizeof(k->m));
+        if (!p) {
+            g_o2n_pr_n[4]++;
+            return 3;
+        }
+        rc_copy_wide((uint8_t *)m, p, sizeof(k->m));
+        memcpy(k->m, m, sizeof(k->m));
+        k->id = id;
+        k->sent = sent;
+        g_o2n_pr_n[0]++;
+        return 1;
+    }
+    const uint8_t *const p = fold_cpu(g_pb.scene + (uint64_t)id * 0x250u, sizeof(k->m));
+    if (!p) {
+        g_o2n_pr_n[4]++;
+        return 3;
+    }
+    rc_copy_wide((uint8_t *)m, p, sizeof(k->m));
+    const bool sure = now - (sent ? sent - 1u : g_pb.since) > PB_SETTLED;
+    g_o2n_pr_n[sure ? 2 : 3]++;
+    return sure ? 1 : 2;
+}
+
 /* (sf428) The readers of the light volumes: where they are. */
 #define RD_MOST SUN_ASKED
 #define RD_AGE 8u      /* presents a reader is reckoned with after he was met last, where nobody can be asked */
@@ -32031,7 +32632,9 @@ static const uint8_t k_vc_dk[3] = {DkStage_Vertex, DkStage_Geometry, DkStage_Fra
 static uint32_t vol_draw(NvnQueueHost *q, const RecDraw *r);
 
 #include "lampjoin.h" /* (gpu_lamp_join) */
+static bool g_part_cut; /* (7.32) set by lod_draw */
 #include "people.h" /* (sf368) gpu_framegen = .. drawn */
+#include "idle.h" /* (7.32) */
 
 static void binds_send(DkCmdBuf cb, DkStage st, const StageBinds *b, const StageBinds *was)
 {
@@ -34909,6 +35512,9 @@ quiet:
     switch (op) {
     case OP_RENDER_TARGETS: {
         const RecRenderTargets *r = pl;
+        if (__builtin_expect(g_nx_due, 0) && q == &g_nvn.queues[0]) {
+            nx_bind(q, r); /* (7.32) */
+        }
         if (__builtin_expect(g_fig_set != 0, 0)) {
             fig_bind(q, r); /* (sf363) */
         }
@@ -35535,6 +36141,9 @@ quiet:
             suc_draw(q, r->instances); /* (sf165) gpu_sun_cache */
         }
         if (g_taau3_mode && taau3_draw(q)) {
+            if (rs->as_live) {
+                asc_drop_all(rs, ASC_WHY_SHAPE); /* (7.32) gpu_alpha_scissor: the scene is in the window's picture now, with an alpha of its own: the clear before it says nothing any more */
+            }
             q->draws++; /* P3R fork: gpu_taau3's passes did FUpscalePS's work */
             break;
         }
@@ -35678,6 +36287,9 @@ quiet:
             suc_draw(q, r->instances); /* (sf165) gpu_sun_cache */
         }
         if (g_taau3_mode && taau3_draw(q)) {
+            if (rs->as_live) {
+                asc_drop_all(rs, ASC_WHY_SHAPE); /* (7.32) gpu_alpha_scissor: the scene is in the window's picture now, with an alpha of its own: the clear before it says nothing any more */
+            }
             q->draws++; /* P3R fork: gpu_taau3's passes did FUpscalePS's work (an indexed rectangle: dd156) */
             break;
         }
@@ -35706,6 +36318,9 @@ quiet:
             break;
         }
         const int lkp = g_lkp_cfg && !shc ? lkp_copy(q, r) : 0; /* gpu_lamp_keep: 1, 2: a lamp's kept map copied, 2: its marked tiles only */
+        if (__builtin_expect(g_idle_from != 0, 0) && q == &g_nvn.queues[0] && !pe_pass(&q->rs)) {
+            idle_set(&q->rs, 0, 0); /* (7.32) the last draw's bones: not for whoever is asked about before idle_look */
+        }
         int lod = g_lod_mode ? lod_draw(q, r) : 0; /* (sf173) gpu_lod */
         if (lod == 2) {
             break; /* nothing of it is in the view */
@@ -35749,6 +36364,10 @@ quiet:
         }
         OPP_MARK(g_opp_dd, 0); /* (sf133) */
         boxc_first(q); /* (sf315) before the draw is bound */
+        hd_first(q, r, lod, il != NULL); /* (7.32) */
+        if (__builtin_expect((g_o2n_fg_on | g_idle_from) != 0, 0)) {
+            idle_look(q); /* (7.32) */
+        }
         const bool ready_ = draw_ready(q, r->prim);
         OPP_MARK(g_opp_dd, 1); /* (sf133) */
         if (__builtin_expect(lkp != 0, 0) && !ready_) {
@@ -35813,6 +36432,9 @@ quiet:
             const uint32_t csk = lp          ? lp_csk
                                  : g_ck_mode ? ck_before(q, cb, r->prim, r->type, r->ib, r->count, r->base_vertex, r->instances, r->base_instance)
                                              : 0; /* P3R fork (sf110): gpu_cond_skip */
+            if (__builtin_expect(g_hd.hist != 0, 0)) {
+                hd_note(csk); /* (7.32) */
+            }
             const uint32_t sgk = rs->sg_draw ? sg_before(cb) : ~0u; /* P3R fork (sf124): gpu_sun_gate */
             const uint32_t bxk = boxc_before(q, cb, r, !lod && !il, csk); /* (sf315) gpu_box_ask */
             uint32_t sa = CK_SLOTS, sa_own = CK_SLOTS; /* (sf311) gpu_sun_ask */
@@ -35844,10 +36466,19 @@ quiet:
             if (__builtin_expect(g_pe_go, 0) && !asc && !up && q == &g_nvn.queues[0] && pe_pass(rs)) {
                 pe_take(q, r, lod != 0, csk); /* (sf368) */
             }
+            const bool cf = __builtin_expect(rs->pf_fvs != NULL, 0) && !asc && !up && !lod && lkp != 2 && cf_ready(q, r); /* (7.32) */
             for (uint32_t c = 0, nc = twice ? 0u : FOLD_COPIES(rs); c < nc; c++) {
                 fold_copy(q, c);
+                if (cf) {
+                    cf_send(q, r, c);
+                    continue;
+                }
                 if (__builtin_expect(g_o2n_pt_on != 0, 0) && rs->dsh[DkStage_Fragment] && ((const NvnShader *)rs->dsh[DkStage_Fragment])->pt && !asc && !up && !lod && !il && pt_draw(q, r, (const uint8_t *)pl + size)) {
                     continue; /* (sf349) gpu_portrait: it has gone out in pieces */
+                }
+                if (__builtin_expect(g_hd.n != 0, 0)) {
+                    hd_send(cb, rs, r, lod != 0); /* (7.32) */
+                    continue;
                 }
                 if (lod) {
                     lod_send(cb);
@@ -37827,9 +38458,177 @@ static void seq_take(NvnQueueHost *q, const NvnWinHost *w, int img, uint32_t whi
     h[3] = covers;
 }
 
+/* (7.32) The last pictures the screen got, small ones, in a ring: for what comes once and cannot be filmed on a word (a battle's beginning). Poke g_o2n_ring_w (their width; 0: 640), then g_o2n_ring_go = how many (up to RING_MAX): it runs from then on.
+   g_o2n_ring_stop = 1: it ends and is written, the oldest first, as ring-<k>.bin in the form of seq-<k>.bin; words 4 to 7 of a picture's head: the time (us), pairs of the interface's masks that were not of one mind, frames they are still held, draws cut to
+   a mask's pieces. Costs nothing while nobody asks. */
+#define RING_MAX 200u
+volatile uint32_t g_o2n_ring_go, g_o2n_ring_stop, g_o2n_ring_done, g_o2n_ring_w, g_o2n_ring_more;
+bool o2n_fga_look(uint32_t what, DkImageView *v, uint32_t *w, uint32_t *h);
+static struct {
+    DkMemBlock mem;
+    DkImage img[RING_MAX];
+    DkFence fence;
+    uint32_t state, n, at, total, w, h, size, k;
+    uint32_t head[8u + 8u * RING_MAX], out[8u + 8u * RING_MAX];
+} g_lastpic;
+static O2nDiagFile g_lastpic_df;
+static O2nDiagSeg g_lastpic_segs[3];
+static uint32_t lastpic_word(uint32_t i);
+
+static void lastpic_written(O2nDiagFile *d, bool ok)
+{
+    (void)d;
+    __atomic_store_n(&g_o2n_ring_done, ok ? g_lastpic.k : 0xFFFFFFFFu, __ATOMIC_RELEASE);
+}
+
+static void lastpic_take(NvnQueueHost *q, const NvnWinHost *w, int img, uint32_t which, uint32_t of, uint32_t covers)
+{
+    DkImageView sv, dv;
+    uint32_t sw = w->width, sh = w->height;
+    if (img >= 0) {
+        dkImageViewDefaults(&sv, &w->images[img]);
+    } else if (!o2n_fga_look((uint32_t)(-1 - img), &sv, &sw, &sh)) {
+        return;
+    }
+    dkImageViewDefaults(&dv, &g_lastpic.img[g_lastpic.at]);
+    const DkImageRect r = {0, 0, 0, sw, sh, 1}, to = {0, 0, 0, g_lastpic.w, g_lastpic.h, 1};
+    dkCmdBufBlitImage(q->cb, &sv, &r, &dv, &to, DkBlitFlag_FilterLinear, 0);
+    uint32_t *const h = &g_lastpic.head[8u * g_lastpic.at];
+    h[0] = (uint32_t)w->presents + 1u;
+    h[1] = which;
+    h[2] = of;
+    h[3] = covers;
+    h[4] = (uint32_t)(armTicksToNs(armGetSystemTick()) / 1000u);
+    h[5] = lastpic_word(0);
+    h[6] = lastpic_word(1);
+    h[7] = lastpic_word(2);
+    g_lastpic.at = (g_lastpic.at + 1u) % g_lastpic.n;
+    g_lastpic.total++;
+}
+
+static __attribute__((noinline)) void lastpic_tick(NvnQueueHost *q, const NvnWinHost *w, uint32_t made, int img, uint32_t covers)
+{
+    if (g_lastpic.state == 0u) {
+        const uint32_t n = __atomic_exchange_n(&g_o2n_ring_go, 0u, __ATOMIC_ACQ_REL);
+        g_lastpic.n = n < 8u ? 8u : n > RING_MAX ? RING_MAX : n;
+        g_lastpic.w = g_o2n_ring_w ? g_o2n_ring_w & ~15u : 640u;
+        g_lastpic.h = g_lastpic.w * 9u / 16u;
+        DkImageLayoutMaker lm;
+        dkImageLayoutMakerDefaults(&lm, g_nvn.dev);
+        lm.flags = DkImageFlags_PitchLinear | DkImageFlags_Usage2DEngine;
+        lm.format = DkImageFormat_RGBA8_Unorm;
+        lm.dimensions[0] = g_lastpic.w;
+        lm.dimensions[1] = g_lastpic.h;
+        lm.pitchStride = g_lastpic.w * 4u;
+        DkImageLayout l;
+        dkImageLayoutInitialize(&l, &lm);
+        g_lastpic.size = g_lastpic.w * g_lastpic.h * 4u;
+        DkMemBlockMaker mm;
+        dkMemBlockMakerDefaults(&mm, g_nvn.dev, (g_lastpic.size * g_lastpic.n + DK_MEMBLOCK_ALIGNMENT - 1u) & ~(DK_MEMBLOCK_ALIGNMENT - 1u));
+        mm.flags = DkMemBlockFlags_CpuCached | DkMemBlockFlags_GpuCached | DkMemBlockFlags_Image; /* (7.32: read past the cache it took half a minute) */
+        g_lastpic.mem = memblock_create(&mm);
+        if (!g_lastpic.mem) {
+            lastpic_written(NULL, false);
+            return;
+        }
+        for (uint32_t i = 0; i < g_lastpic.n; i++) {
+            dkImageInitialize(&g_lastpic.img[i], &l, g_lastpic.mem, i * g_lastpic.size);
+        }
+        g_lastpic.at = g_lastpic.total = 0;
+        g_o2n_ring_stop = 0;
+        g_lastpic.state = 1;
+        return;
+    }
+    if (g_lastpic.state == 1u) {
+        dkCmdBufBarrier(q->cb, DkBarrier_Full, 0);
+        if (covers & 0x100u) { /* those ahead have been taken (seq_ahead) */
+            made = (covers & 0xFFu) - 1u;
+        } else {
+            for (uint32_t i = 0; i < made; i++) {
+                lastpic_take(q, w, w->fg_img[i], i, made + 1u, covers);
+            }
+        }
+        lastpic_take(q, w, img, made, made + 1u, covers & 0xFFu);
+        for (uint32_t i = 0; i < 2u; i++) {
+            if (g_o2n_ring_more >> i & 1u) {
+                lastpic_take(q, w, -1 - (int)i, 100u + i, made + 1u, covers & 0xFFu);
+            }
+        }
+        if (__atomic_exchange_n(&g_o2n_ring_stop, 0u, __ATOMIC_ACQ_REL)) {
+            dkCmdBufSignalFence(q->cb, &g_lastpic.fence, true);
+            g_lastpic.state = 2;
+        }
+        return;
+    }
+    if (g_lastpic.state == 2u && dkFenceWait(&g_lastpic.fence, 0) == DkResult_Success) {
+        const uint32_t have = g_lastpic.total < g_lastpic.n ? g_lastpic.total : g_lastpic.n, from = g_lastpic.total < g_lastpic.n ? 0u : g_lastpic.at, first = g_lastpic.n - from < have ? g_lastpic.n - from : have;
+        g_lastpic.k++;
+        const uint32_t h[8] = {0x31514553u, have, g_lastpic.w, g_lastpic.h, 8u, 0, 0, 0};
+        memcpy(g_lastpic.out, h, sizeof(h));
+        for (uint32_t i = 0; i < have; i++) {
+            memcpy(&g_lastpic.out[8u + 8u * i], &g_lastpic.head[8u * ((from + i) % g_lastpic.n)], 32);
+        }
+        O2nDiagFile *d = &g_lastpic_df;
+        o2n_snprintf(d->path, sizeof(d->path), "%s/ring-%u.bin", o2n_log_dir(), g_lastpic.k);
+        uint8_t *const p = dkMemBlockGetCpuAddr(g_lastpic.mem);
+        armDCacheFlush(p, (size_t)have * g_lastpic.size); /* what the cache still has of it is from before the pictures */
+        g_lastpic_segs[0] = (O2nDiagSeg){g_lastpic.out, 32u + 32u * have};
+        g_lastpic_segs[1] = (O2nDiagSeg){p + (uint64_t)from * g_lastpic.size, (uint64_t)first * g_lastpic.size};
+        g_lastpic_segs[2] = (O2nDiagSeg){p, (uint64_t)(have - first) * g_lastpic.size};
+        d->size = g_lastpic_segs[0].size + g_lastpic_segs[1].size + g_lastpic_segs[2].size;
+        d->fill = NULL;
+        d->segs = g_lastpic_segs;
+        d->nsegs = have > first ? 3 : 2;
+        d->done = lastpic_written;
+        d->ctx = NULL;
+        if (o2n_diagfile_post(d)) {
+            g_lastpic.state = 3;
+        }
+        return;
+    }
+    if (g_lastpic.state == 3u && !o2n_diagfile_busy(&g_lastpic_df)) {
+        dkMemBlockDestroy(g_lastpic.mem);
+        g_lastpic.mem = NULL;
+        o2n_gpu_arena_trim();
+        g_lastpic.state = 0;
+    }
+}
+
 /* Each present, in its list before the submit: the made pictures' images, then the frame's own. */
+/* (7.32) The black box: with a file of that name in the game's folder on the card the ring runs by itself, small pictures, and both sticks pressed for half a second (port_menu.c) keep it: for whoever has seen something and wants to show it. */
+#define BOX_W 320u
+#define BOX_N 132u     /* two seconds and more with frame generation; 30 MB */
+#define BOX_AFTER 900u /* presents after the start, or after there was no room for it */
+volatile uint32_t g_o2n_box; /* 1: it is asked for */
+static void box_tick(void)
+{
+    static bool asked;
+    static uint64_t next;
+    if (!asked) {
+        asked = true;
+        char path[O2N_PATH_MAX];
+        o2n_snprintf(path, sizeof(path), "%s/blackbox", o2n_nvn_game_dir());
+        FILE *const f = fopen(path, "rb");
+        g_o2n_box = f != NULL;
+        if (f) {
+            fclose(f);
+            O2N_HEAD("black box: on: both sticks pressed for half a second keep the last pictures (logs/ring-<n>.bin)");
+        }
+        next = g_presents_seen + BOX_AFTER;
+    }
+    if (g_o2n_box && !g_lastpic.state && !g_o2n_ring_go && g_presents_seen >= next) {
+        next = g_presents_seen + BOX_AFTER;
+        g_o2n_ring_w = BOX_W;
+        g_o2n_ring_go = BOX_N;
+    }
+}
+
 static void seq_tick(NvnQueueHost *q, const NvnWinHost *w, uint32_t made, int img, uint32_t covers)
 {
+    box_tick();
+    if (__builtin_expect((g_lastpic.state | g_o2n_ring_go) != 0u, 0)) {
+        lastpic_tick(q, w, made, img, covers);
+    }
     if (__builtin_expect(g_seq.state == 0u, 1)) {
         const uint32_t n = __atomic_exchange_n(&g_o2n_seq_go, 0u, __ATOMIC_ACQ_REL);
         if (__builtin_expect(!n, 1)) {
@@ -37925,6 +38724,13 @@ static void seq_tick(NvnQueueHost *q, const NvnWinHost *w, uint32_t made, int im
 /* (sf275) A picture ahead of time, as it is made: it counts to the frame that has begun, as those between two frames do. The game's queue waits for it here, in a recording alone. */
 static void seq_ahead(NvnQueueHost *q, const NvnWinHost *w, int img, uint32_t which, uint32_t of, DkFence *done)
 {
+    if (__builtin_expect(g_lastpic.state == 1u, 0)) {
+        own_begin(q);
+        dkCmdBufWaitFence(q->cb, done);
+        dkCmdBufBarrier(q->cb, DkBarrier_Full, DkInvalidateFlags_Image);
+        lastpic_take(q, w, img, which, of, of);
+        own_end(q);
+    }
     if (__builtin_expect(g_seq.state != 1u || g_seq.wait || !g_seq.taken || g_seq.taken + 1u >= g_seq.want, 1)) {
         return;
     }
@@ -38866,7 +39672,7 @@ static NvnWinHost *fg_take(NvnQueueHost *q, uint32_t tex, O2nTaau3In *in)
     const uint32_t covers = o2n_pace_frame();
     uint32_t want = covers ? covers - 1u : w && w->interval == 2 ? 1u : 0u;
     want = want > NVN_FG_MADE ? NVN_FG_MADE : want;
-    if (g_presents_seen - g_fg_menu_at < 3u || g_fg_rest) {
+    if (g_presents_seen - g_fg_menu_at < 3u || g_fg_rest || g_fg_deep) {
         why = FGW_MENU; /* the world stands still, and all the menu's layers would be drawn into two images; (sf264) or any other heavy interface's */
     } else if (!w || w->pd_img < 0 || w->pd_abandon || w->pd_tex != tex || w->pd_qi != (uint32_t)(q - g_nvn.queues) || w->fg_n) {
         why = FGW_DIRECT;
@@ -38920,9 +39726,8 @@ volatile uint32_t g_o2n_uie_n[4]; /* draws sent twice; left as they are: the sta
 static struct {
     DkMemBlock mem;
     bool tried, asked; /* asked: this frame's draws have gone through o2n_ui_half */
+    bool told;         /* (7.32) the draw in hand has */
     uint32_t frame, at;
-    float moved[2][O2N_MOVED][4]; /* (sf528) where this frame's draws that go out twice lie, both ways of them, and the last frame's: left, top, right, bottom, pixels of the window's picture (people_out.glsl, stands()) */
-    uint32_t moved_n[2];
 } g_uie;
 
 void o2n_nvn_set_ui_even(uint32_t mode)
@@ -38957,12 +39762,49 @@ static uint32_t uie_put(const void *v, uint32_t bytes, DkGpuAddr *at)
 
 #define UIE_MOST 3072u /* uimove.c UIH_MOST: vertices of one draw */
 static uint8_t uie_ix[6144u * 4u] __attribute__((aligned(64))); /* the draw's indices */
-static void uie_moved(const NvnReplayState *rs, const uint8_t *a, const uint8_t *b, uint32_t count, const float m[16]);
+/* (7.32) What a draw has to do with the picture's alpha (o2n/uimove.h): it raises it, it shows through it, it wipes it. */
+static uint32_t uie_kind(const NvnReplayState *rs)
+{
+    DkColorState cs;
+    DkBlendState b;
+    dkColorStateDefaults(&cs);
+    dkBlendStateDefaults(&b);
+    if (rs->have_qc & 1u) {
+        memcpy(&cs, &rs->qc_color, 4);
+    }
+    if (rs->have_qc & 2u) {
+        memcpy(&b, &rs->qc_blend0, 4);
+    }
+    const uint32_t ch = rs->have_qc & 4u ? rs->qc_chmask & 0xFu : 0xFu;
+    const bool blend = (cs.blendEnableMask & 1u) != 0;
+    const bool shown = blend && (ch & 7u) && (b.srcColorBlendFactor == DkBlendFactor_DstAlpha || b.srcColorBlendFactor == DkBlendFactor_InvDstAlpha || b.dstColorBlendFactor == DkBlendFactor_DstAlpha || b.dstColorBlendFactor == DkBlendFactor_InvDstAlpha);
+    uint32_t kind = shown ? O2N_UI_SHOWN : 0u;
+    if ((ch & 8u) && blend && b.alphaBlendOp == DkBlendOp_Add && b.srcAlphaBlendFactor == DkBlendFactor_Zero) {
+        kind |= b.dstAlphaBlendFactor == DkBlendFactor_Zero ? O2N_UI_WIPE : 0u;
+    } else if (ch & 8u) {
+        kind |= O2N_UI_MASK;
+    }
+    return kind;
+}
+
+/* A test against the stencil that lets some pixels through and others not, or a draw that changes it: the shape there is this frame's alone, and a second time it would be changed twice. */
+static bool uie_stencil(const NvnReplayState *rs)
+{
+    const DkDepthStencilState *const d = &rs->ds;
+    if (!rs->have_ds || !rs->last_rt.depth.tex || !d->stencilTestEnable) {
+        return false;
+    }
+    return d->stencilFrontCompareOp != DkCompareOp_Always || d->stencilFrontPassOp != DkStencilOp_Keep || d->stencilFrontDepthFailOp != DkStencilOp_Keep;
+}
+
 /* A draw into the two pictures: true: it has gone out, twice. */
 /* fig: (sf363) it shows the figure of a battle's lists, whose picture holds the pose half way: it goes out twice though it may stand itself. */
-static __attribute__((noinline)) bool uie_try(NvnQueueHost *q, uint32_t prim, uint32_t first, uint32_t count, uint32_t instances, uint32_t base_instance, const RecDrawIdx *idx, bool fig)
+static __attribute__((noinline)) bool uie_try(NvnQueueHost *q, uint32_t prim, uint32_t first, uint32_t count, uint32_t instances, uint32_t base_instance, const RecDrawIdx *idx, bool fig, uint32_t kind)
 {
     NvnReplayState *rs = &q->rs;
+    const uint32_t pieces = g_uie_pieces;
+    g_uie_pieces = 0;
+    g_o2n_ui_what = O2N_UI_NEW; /* whoever is not even asked about */
     const bool first_own = ah_first(); /* the picture seen first is the frame's own, and its layers (two) are the one made after it; else the made one */
     if (!fg_pair(q) || g_fg_cnt != (first_own ? 2u : 1u) || instances != 1u || rs->qc_stride0 != O2N_UI_STRIDE || rs->qc_attr[0] != QC_ATTR_POS || rs->qc_attr[1] != QC_ATTR_COLOUR || qc_stage_key(rs, DkStage_Vertex) != QC_VS_KEY) {
         return false;
@@ -38999,7 +39841,7 @@ static __attribute__((noinline)) bool uie_try(NvnQueueHost *q, uint32_t prim, ui
     }
     float m[16];
     memcpy(m, c + 16, sizeof(m));
-    O2nUiDraw d = {.vkey = QC_VS_KEY, .fkey = qc_stage_key(rs, DkStage_Fragment), .prim = prim | (idx ? 0x100u : 0u), .count = hi - lo, .stride = O2N_UI_STRIDE, .window = 1u, .m = m};
+    O2nUiDraw d = {.vkey = QC_VS_KEY, .fkey = qc_stage_key(rs, DkStage_Fragment), .prim = prim | (idx ? 0x100u : 0u), .count = hi - lo, .stride = O2N_UI_STRIDE, .window = 1u, .m = m, .kind = kind, .fixed = uie_stencil(rs)};
     const NvnProgHost *fp = nvn_prog_host(rs->gprog[DkStage_Fragment]);
     for (uint32_t i = 0; fp && fp->state == 1 && i < fp->n; i++) {
         if (fp->sh[i] && fp->sh[i]->dk_stage == DkStage_Fragment && fp->sh[i]->nc2tex) {
@@ -39007,8 +39849,17 @@ static __attribute__((noinline)) bool uie_try(NvnQueueHost *q, uint32_t prim, ui
         }
     }
     d.v = cap_cpu(rs->qc_vb0 + (uint64_t)lo * O2N_UI_STRIDE, (uint64_t)d.count * O2N_UI_STRIDE);
-    const void *const half = o2n_ui_half(&d);
-    g_uie.asked = true;
+    const NvnTexHost *const to = nvn_tex_host(rs->last_rt.color[0].tex);
+    const DkScissor whole = {0, 0, 0xFFFF, 0xFFFF}, *const sc = rs->have_sc0 ? &rs->sc[0] : &whole;
+    if (to) {
+        const uint32_t x1 = sc->x + sc->width, y1 = sc->y + sc->height;
+        d.cut[0] = sc->x < to->width ? sc->x : to->width;
+        d.cut[1] = sc->y < to->height ? sc->y : to->height;
+        d.cut[2] = x1 < to->width ? x1 : to->width;
+        d.cut[3] = y1 < to->height ? y1 : to->height;
+    }
+    const void *half = o2n_ui_half(&d);
+    g_uie.asked = g_uie.told = true;
     DkGpuAddr at;
     if (!half && !fig) {
         return false;
@@ -39017,9 +39868,9 @@ static __attribute__((noinline)) bool uie_try(NvnQueueHost *q, uint32_t prim, ui
         at = rs->qc_vb0 + (uint64_t)lo * O2N_UI_STRIDE;
     } else if (!uie_put(half, d.count * O2N_UI_STRIDE, &at)) {
         g_o2n_uie_n[2]++;
+        g_o2n_ui_what = O2N_UI_NEW; /* it goes out once, as one nobody knows */
         return false;
     }
-    uie_moved(rs, half ? half : d.v, d.v, d.count, m); /* (sf528) */
     if (__builtin_expect(g_asc_wiped == q->records + 1u, 0)) { /* (sf349) the quad that wipes the alpha has moved: the picture half way is wiped in another place */
         asc_drop_all(rs, ASC_WHY_SHAPE);
     }
@@ -39043,6 +39894,9 @@ static __attribute__((noinline)) bool uie_try(NvnQueueHost *q, uint32_t prim, ui
     DkColorWriteState w;
     dkColorWriteStateDefaults(&w);
     const uint32_t mask = (rs->have_qc & 4 ? rs->qc_chmask : w.masks) & 0xFu, own = mask, rest = mask << 4 | (first_own ? mask << 8 : 0u);
+    /* (7.32) its scissor half way, where that has moved as well; the pieces (asc_even) are cut with the one of now */
+    const bool slid = half && d.cut[2] && memcmp(g_o2n_ui_cut, d.cut, sizeof(d.cut)) != 0;
+    const DkScissor then = {g_o2n_ui_cut[0], g_o2n_ui_cut[1], g_o2n_ui_cut[2] > g_o2n_ui_cut[0] ? g_o2n_ui_cut[2] - g_o2n_ui_cut[0] : 0u, g_o2n_ui_cut[3] > g_o2n_ui_cut[1] ? g_o2n_ui_cut[3] - g_o2n_ui_cut[1] : 0u};
     for (uint32_t k = 0; k < 2u; k++) {
         const bool early = k == 0;
         const DkBufExtents e = {early ? at : rs->qc_vb0, early ? d.count * O2N_UI_STRIDE : (uint32_t)rs->qc_vb0_size};
@@ -39052,10 +39906,19 @@ static __attribute__((noinline)) bool uie_try(NvnQueueHost *q, uint32_t prim, ui
         }
         dkCmdBufBindColorWriteState(cb, &w);
         dkCmdBufBindVtxBuffers(cb, 0, &e, 1);
-        if (idx) {
-            dkCmdBufDrawIndexed(cb, (DkPrimitive)prim, count, 1, 0, early ? base - (int32_t)lo : base, base_instance);
-        } else {
-            dkCmdBufDraw(cb, (DkPrimitive)prim, count, 1, early ? 0u : first, base_instance);
+        const bool alone = early && slid;
+        for (uint32_t i = 0, n = pieces && !alone ? pieces : 1u; i < n; i++) {
+            if (alone || pieces) {
+                dkCmdBufSetScissors(cb, 0, alone ? &then : &g_asc_list[i], 1);
+            }
+            if (idx) {
+                dkCmdBufDrawIndexed(cb, (DkPrimitive)prim, count, 1, 0, early ? base - (int32_t)lo : base, base_instance);
+            } else {
+                dkCmdBufDraw(cb, (DkPrimitive)prim, count, 1, early ? 0u : first, base_instance);
+            }
+        }
+        if (alone || pieces) {
+            dkCmdBufSetScissors(cb, 0, sc, 1);
         }
     }
     color_mask_bind(q);
@@ -39063,66 +39926,45 @@ static __attribute__((noinline)) bool uie_try(NvnQueueHost *q, uint32_t prim, ui
     return true;
 }
 
+/* (7.32) A draw that has to do with masks and is none of those that can go half way: where it may lie is all that is known of it. */
+static void uie_aside(const NvnReplayState *rs, uint32_t kind)
+{
+    const NvnTexHost *const to = nvn_tex_host(rs->last_rt.color[0].tex);
+    const uint32_t w = to ? to->width : 1280u, h = to ? to->height : 720u, x = rs->have_sc0 ? rs->sc[0].x : 0u, y = rs->have_sc0 ? rs->sc[0].y : 0u, x1 = rs->have_sc0 ? x + rs->sc[0].width : w, y1 = rs->have_sc0 ? y + rs->sc[0].height : h;
+    const uint32_t cut[4] = {x < w ? x : w, y < h ? y : h, x1 < w ? x1 : w, y1 < h ? y1 : h};
+    o2n_ui_aside(kind, cut);
+}
+
 static bool uie_draw(NvnQueueHost *q, uint32_t prim, uint32_t first, uint32_t count, uint32_t instances, uint32_t base_instance, const RecDrawIdx *idx)
 {
     const bool fig = __builtin_expect(g_fig_go == 2u, 0) && fig_shown(&q->rs); /* (sf363) */
-    const bool twice = uie_try(q, prim, first, count, instances, base_instance, idx, fig);
+    const uint32_t kind = uie_kind(&q->rs);
+    g_uie.told = false;
+    const bool twice = uie_try(q, prim, first, count, instances, base_instance, idx, fig, kind);
+    if (fg_pair(q)) {
+        if (kind && !g_uie.told) { /* (7.32) */
+            uie_aside(&q->rs, kind);
+        }
+        if (__builtin_expect(g_o2n_ui_look, 0)) {
+            const uint32_t cut[4] = {(uint32_t)q->rs.sc[0].x, (uint32_t)q->rs.sc[0].y, (uint32_t)(q->rs.sc[0].x + q->rs.sc[0].width), (uint32_t)(q->rs.sc[0].y + q->rs.sc[0].height)};
+            o2n_ui_more(kind | g_o2n_ui_what << 8 | (uint32_t)twice << 16, cut);
+        }
+    }
     if (fig && !twice) {
         fig_back(q, false);
     }
     return twice;
 }
 
-/* (sf528) A draw that goes out twice covers this much of the picture, in the one place and in the other. More than there is room for: with the one that grows least by it. */
-static void uie_moved(const NvnReplayState *rs, const uint8_t *a, const uint8_t *b, uint32_t count, const float m[16])
+/* What a picture of the ring is told with (lastpic_take). */
+static uint32_t lastpic_word(uint32_t i)
 {
-    static float xy[UIE_MOST][2];
-    float r[4] = {1e9f, 1e9f, -1e9f, -1e9f};
-    for (uint32_t k = 0; k < 2u; k++) {
-        if (count > UIE_MOST || !(rs->vp_set & 1u) || !asc_window(k ? b : a, count, O2N_UI_STRIDE, m, &rs->vp[0], xy)) {
-            r[0] = r[1] = -1.0f;
-            r[2] = r[3] = 1e9f;
-            break;
-        }
-        for (uint32_t i = 0; i < count; i++) {
-            r[0] = xy[i][0] < r[0] ? xy[i][0] : r[0];
-            r[1] = xy[i][1] < r[1] ? xy[i][1] : r[1];
-            r[2] = xy[i][0] > r[2] ? xy[i][0] : r[2];
-            r[3] = xy[i][1] > r[3] ? xy[i][1] : r[3];
-        }
-    }
-    r[0] -= 1.0f;
-    r[1] -= 1.0f;
-    r[2] += 1.0f;
-    r[3] += 1.0f;
-    float(*const to)[4] = g_uie.moved[0];
-    uint32_t at = g_uie.moved_n[0];
-    float least = 3e38f;
-    for (uint32_t i = 0; i < g_uie.moved_n[0]; i++) {
-        const float *const t = to[i], x0 = t[0] < r[0] ? t[0] : r[0], y0 = t[1] < r[1] ? t[1] : r[1], x1 = t[2] > r[2] ? t[2] : r[2], y1 = t[3] > r[3] ? t[3] : r[3];
-        const float more = (x1 - x0) * (y1 - y0) - (t[2] - t[0]) * (t[3] - t[1]);
-        if (more < least && (more <= 0.0f || g_uie.moved_n[0] == O2N_MOVED)) {
-            least = more;
-            at = i;
-        }
-    }
-    if (at == g_uie.moved_n[0]) {
-        g_uie.moved_n[0]++;
-        memcpy(to[at], r, sizeof(r));
-        return;
-    }
-    to[at][0] = to[at][0] < r[0] ? to[at][0] : r[0];
-    to[at][1] = to[at][1] < r[1] ? to[at][1] : r[1];
-    to[at][2] = to[at][2] > r[2] ? to[at][2] : r[2];
-    to[at][3] = to[at][3] > r[3] ? to[at][3] : r[3];
+    return i == 0u ? g_o2n_uie_masks[0] : i == 1u ? g_o2n_uie_masks[1] + g_o2n_uie_masks[2] : (uint32_t)g_asc_cut;
 }
 
 /* A present: this frame's draws are the last ones now; a frame without them, or after a cut, is nobody's past. */
 static void uie_frame(void)
 {
-    memcpy(g_uie.moved[1], g_uie.moved[0], sizeof(g_uie.moved[1])); /* (sf528) for the picture that is made when the next frame has begun */
-    g_uie.moved_n[1] = g_uie.moved_n[0];
-    g_uie.moved_n[0] = 0;
     if (!g_ui_even) {
         return;
     }
@@ -39180,7 +40022,32 @@ static struct {
     bool busy;
     uint64_t people;  /* (sf368) the frame whose list of people (people.h) goes with the picture; 0: none does */
     O2nPeople who;
+    bool next;        /* (7.32) its own picture is the upscaler's; the pictures made of it wait for the next frame's velocity pass */
 } g_ah;
+/* (7.32) The next pose (people.h, g_o2n_fg_next). The pictures between this frame's own one and the next frame's have people between the two poses, so they are made when the next frame's velocity pass has gone by: its camera and how many refreshes there are is known since
+ * its first draw (ah_look). They go out on their own queue, behind what the game's has been handed so far, and the game's goes on behind them. */
+static struct {
+    bool geometry, velocity; /* the targets of the materials have been bound since there are pictures to be made (g_nx_due), the velocity's */
+    RecTarget colour, depth, lit; /* of the first: the base colour, the depth, and what shines by itself */
+    uint64_t frame;               /* g_presents_seen then */
+    AhCam c;
+    uint32_t n;
+    float on[16], back[16]; /* the last frame's clip space to this one's, and back */
+    O2nPeople who;
+    uint32_t films; /* for a film (seq_ahead): the pictures made, until the game's next list is there */
+    struct {
+        int img;
+        uint32_t which;
+        DkFence *done;
+    } film[8];
+} g_nx;
+/* What the card has to do for a frame before it comes to the pictures that wait for its velocity pass: its own stamps, at the first draw of the scene and behind that pass, of the last eight frames. */
+static DkMemBlock g_nx_mem;
+static volatile uint64_t *g_nx_ts; /* four a frame: a number and the stamp, twice */
+static uint32_t g_nx_at;
+static uint64_t g_nx_look; /* the tick of that first draw */
+volatile uint32_t g_o2n_nx_us; /* the last one known */
+volatile uint32_t g_o2n_nx_n[8]; /* since the start: frames whose pictures waited; made behind a velocity pass; behind another one (there was none); never made; not made, somebody went too far; people between two poses; people where the last frame has them */
 static struct { /* (sf460) how g_ah.cam came from the last frame's place and direction: the world's units, radians about its own axes */
     bool known;
     uint32_t at; /* the present it was taken at */
@@ -39421,6 +40288,11 @@ static void ah_settle(NvnQueueHost *q)
         g_ah_want = 0;
         g_o2n_ah_n[AHN_LATE]++;
     }
+    if (g_nx_due) { /* (7.32) */
+        g_nx_due = 0;
+        g_o2n_nx_n[3]++;
+        g_o2n_ah_n[AHN_LATE]++;
+    }
     if (g_ah.busy && dkFenceWait(&g_ah.last, 0) != DkResult_Success) {
         dkCmdBufWaitFence(q->cb, &g_ah.last);
     }
@@ -39443,7 +40315,7 @@ static bool ah_may(NvnQueueHost *q, uint32_t tex, const O2nTaau3In *in)
 {
     uint32_t k = 0, why = FGW_YES;
     const NvnWinHost *w = pd_window(tex, &k);
-    if (g_presents_seen - g_fg_menu_at < 3u || g_fg_rest) {
+    if (g_presents_seen - g_fg_menu_at < 3u || g_fg_rest || g_fg_deep) {
         why = FGW_MENU;
     } else if (!w || w->pd_img < 0 || w->pd_abandon || w->pd_tex != tex || w->pd_qi != (uint32_t)(q - g_nvn.queues) || w->fg_n) {
         why = FGW_DIRECT;
@@ -39498,6 +40370,65 @@ static void path_at(const PeSet *s, float own, float body, const float *to, vola
     o[2] = c[3];
 }
 
+/* (7.32) Whoever goes somewhere takes the shadow along (notes/framegen/people/people_world.glsl). left: so much of the last way lies between the pose they are shown in and this frame's. */
+volatile uint32_t g_o2n_pe_shade = 1u, g_o2n_pe_shades; /* a test's switch; how many the last frame had */
+static void pe_shades(O2nPeople *w, float left)
+{
+    float far_[8], at[8][3], way[8][3];
+    uint32_t n = 0;
+    for (uint32_t i = 0; g_o2n_pe_shade && left > 0.0f && i < g_pe.sets; i++) {
+        const PeSet *const s = &g_pe.set[i];
+        const float l = s->way[0] * s->way[0] + s->way[1] * s->way[1] + s->way[2] * s->way[2];
+        const float x = s->pos[0] - g_ah.cam.eye[0], y = s->pos[1] - g_ah.cam.eye[1], z = s->pos[2] - g_ah.cam.eye[2], d = x * x + y * y + z * z;
+        if (s->put || !(l > 0.25f && l < 40000.0f) || !(d < 9e6f)) { /* (half a centimetre, two metres; thirty metres) */
+            continue;
+        }
+        uint32_t k = 0;
+        for (; k < n; k++) { /* a part of one who is in already: hair, a bag */
+            const float a = at[k][0] - s->pos[0], b = at[k][1] - s->pos[1];
+            if (a * a + b * b < 2500.0f) {
+                break;
+            }
+        }
+        if (k < n) {
+            at[k][2] = s->pos[2] < at[k][2] ? s->pos[2] : at[k][2]; /* where the feet are */
+            continue;
+        }
+        if (n == 8u && !(d < far_[7])) {
+            continue;
+        }
+        k = n < 8u ? n++ : 7u;
+        for (; k && far_[k - 1u] > d; k--) {
+            far_[k] = far_[k - 1u];
+            memcpy(at[k], at[k - 1u], sizeof(at[0]));
+            memcpy(way[k], way[k - 1u], sizeof(way[0]));
+        }
+        far_[k] = d;
+        memcpy(at[k], s->pos, sizeof(at[0]));
+        memcpy(way[k], s->way, sizeof(way[0]));
+    }
+    for (uint32_t i = 0; i < n; i++) {
+        float v[2][3] = {{0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}};
+        for (uint32_t a = 0; a < 3u; a++) {
+            for (uint32_t k = 0; k < 3u; k++) {
+                v[0][k] += (at[i][a] - g_ah.cam.eye[a]) * g_ah.cam.r[a][k];
+                v[1][k] += way[i][a] * left * g_ah.cam.r[a][k];
+            }
+        }
+        for (uint32_t j = 0; j < 2u; j++) {
+            for (uint32_t a = 0; a < 3u; a++) {
+                const uint32_t k = a < 2u ? a : 3u; /* x, y, w */
+                w->shade[i][4u * j + a] = v[j][0] * g_ah.cam.p[0][k] + v[j][1] * g_ah.cam.p[1][k] + v[j][2] * g_ah.cam.p[2][k] + (j ? 0.0f : g_ah.cam.p[3][k]);
+            }
+            w->shade[i][4u * j + 3u] = j ? left : 0.0f; /* which part of their step that is */
+        }
+    }
+    w->shades = n;
+    w->unit[0] = 1.0f / g_ah.cam.p[0][0];
+    w->unit[1] = 1.0f / g_ah.cam.p[1][1];
+    g_o2n_pe_shades = n;
+}
+
 /* After the passes: from here on the interface goes into the layer, too. */
 static bool ah_made(NvnQueueHost *q, const O2nTaau3In *in, bool ran)
 {
@@ -39506,6 +40437,10 @@ static bool ah_made(NvnQueueHost *q, const O2nTaau3In *in, bool ran)
         return false;
     }
     g_ah.late = 0.0f;
+    g_ah.next = g_o2n_fg_next && __atomic_load_n(&g_o2n_fg_late, __ATOMIC_RELAXED) && g_pe_go; /* (7.32) */
+    if (!g_ah.next) {
+        o2n_pace_behind(0, 0);
+    }
     if (__atomic_load_n(&g_o2n_fg_late, __ATOMIC_RELAXED)) { /* (sf352) this picture and those made of it, up to the next frame's own, share the way from the last pose to this one evenly */
         const uint32_t covers = o2n_pace_after();
         const float left = (float)(covers - 1u) / (float)covers, meant = (float)(covers - 1u);
@@ -39543,6 +40478,7 @@ static bool ah_made(NvnQueueHost *q, const O2nTaau3In *in, bool ran)
             __atomic_store_n(&g_o2n_path_n, g_o2n_path_n + 1u, __ATOMIC_RELEASE);
         }
         g_ah.people = 0;
+        pe_settle(g_ah.cam.eye); /* (7.32) */
         if (g_pe_go && g_o2n_pe_on && g_pe.frame == g_presents_seen + 1u && g_pe.n) { /* (sf368) */
             g_ah.people = g_pe.frame;
             memcpy(g_ah.who.jit, g_ah.cam.jit, sizeof(g_ah.who.jit));
@@ -39553,7 +40489,16 @@ static bool ah_made(NvnQueueHost *q, const O2nTaau3In *in, bool ran)
             g_pe_eye = g_ah.cam.eye; /* (sf469) */
             pe_jitter(g_ah.cam.jit);
         }
-        const bool own = o2n_fga_own(q->cb, in, -left, ah_body(0, -left), g_ah.people ? &g_ah.who : NULL);
+        const uint32_t whip = cam_whip(); /* (7.32) everybody where the frame has them */
+        const bool torn = (whip && g_o2n_cam_turned >= whip * 100u) || g_pe_torn == g_presents_seen + 1u;
+        g_o2n_light_stays = pe_gone(g_ah.cam.eye) ? 1u : 0u; /* (7.32) */
+        if (g_ah.people) { /* (7.32) */
+            pe_shades(&g_ah.who, torn ? 0.0f : left);
+        }
+        g_ah.who.keep = g_ah.next && g_o2n_fg_keep;
+        g_ah.who.light = torn ? 0.0f : left;
+        const float back = torn || g_ah.next ? 0.0f : -left;
+        const bool own = g_ah.next && !g_ah.people ? false : o2n_fga_own(q->cb, in, back, torn || g_ah.next ? 0.0f : ah_body(0, -left), g_ah.people ? &g_ah.who : NULL);
         if (g_ah.people && (q->rs.have_qc & 2u)) { /* they are blended over the world */
             DkBlendState b;
             memcpy(&b, &q->rs.qc_blend0, sizeof(b));
@@ -39561,7 +40506,7 @@ static bool ah_made(NvnQueueHost *q, const O2nTaau3In *in, bool ran)
         }
         g_o2n_pe_n[PEN_OWN] += g_ah.people != 0;
         if (own) {
-            g_ah.late = left;
+            g_ah.late = g_ah.next ? 0.0f : left;
             g_o2n_ah_n[AHN_OWN]++;
         }
     }
@@ -39577,6 +40522,7 @@ static bool ah_made(NvnQueueHost *q, const O2nTaau3In *in, bool ran)
 static void seq_ahead(NvnQueueHost *q, const NvnWinHost *w, int img, uint32_t which, uint32_t of, DkFence *done);
 
 static uint32_t g_fp_made; /* (sf421) made pictures drawn in this frame's lists so far */
+static DkFence *ah_pictures(NvnQueueHost *q, const AhCam *c, uint32_t n, DkFence *behind);
 /* A draw of the next frame while the last one's picture waits: is this the main view's camera? Then the pictures up to that frame's own, one a refresh. */
 static __attribute__((noinline)) void ah_look(NvnQueueHost *q)
 {
@@ -39601,7 +40547,15 @@ static __attribute__((noinline)) void ah_look(NvnQueueHost *q)
     { /* (sf289) from one place to another: nothing half way between the two (a battle's camera does it without a cut; ah_may asks the same of the frame before) */
         const AhCam *const a = &g_ah.cam;
         const float x = c.eye[0] - a->eye[0], y = c.eye[1] - a->eye[1], z = c.eye[2] - a->eye[2];
-        if (g_o2n_fg_jump && cam_jumps(x * x + y * y + z * z, 1.0f - (c.r[0][2] * a->r[0][2] + c.r[1][2] * a->r[1][2] + c.r[2][2] * a->r[2][2]))) {
+        const float far = x * x + y * y + z * z, turn = 1.0f - (c.r[0][2] * a->r[0][2] + c.r[1][2] * a->r[1][2] + c.r[2][2] * a->r[2][2]);
+        if (g_o2n_fg_jump && cam_jumps(far, turn)) {
+            g_o2n_ah_n[AHN_OTHER]++;
+            return;
+        }
+        const bool torn = cam_torn(far, turn), fast = !g_ah.next && g_pe_fast_at && g_pe_fast_at == g_presents_seen; /* (7.32) (the next pose: both of its ends are drawn ones, how far he went in the frame before says nothing) */
+        g_pe_torn = torn ? g_presents_seen + 1u : g_pe_torn;
+        if (torn || fast) {
+            g_o2n_cam_torn[torn ? 0 : 1]++;
             g_o2n_ah_n[AHN_OTHER]++;
             return;
         }
@@ -39611,6 +40565,121 @@ static __attribute__((noinline)) void ah_look(NvnQueueHost *q)
         g_o2n_ah_n[AHN_ONE]++;
         return;
     }
+    if (g_o2n_cam_rim[0]) { /* (7.32) */
+        const AhCam *const a = &g_ah.cam;
+        const float w[3] = {c.eye[0] - a->eye[0], c.eye[1] - a->eye[1], c.eye[2] - a->eye[2]};
+        float to[3]; /* to the right, up, ahead */
+        for (uint32_t k = 0; k < 3u; k++) {
+            to[k] = w[0] * a->r[0][k] + w[1] * a->r[1][k] + w[2] * a->r[2][k];
+        }
+        const float back = to[2] < 0.0f ? -to[2] : 0.0f, wide = __builtin_fabsf(to[0] * a->p[0][0]) + back, high = __builtin_fabsf(to[1] * a->p[1][1]) + back;
+        float near_ = 1e12f; /* whoever of the last frame's list is nearest: what stands nearer than seven tenths of that is rare */
+        for (uint32_t i = 0; i < g_pe.sets; i++) {
+            const float *const o = g_pe.set[i].pos, x = o[0] - a->eye[0], y = o[1] - a->eye[1], z = o[2] - a->eye[2], d = x * x + y * y + z * z;
+            near_ = d < near_ ? d : near_;
+        }
+        const float from = g_pe.sets ? __builtin_sqrtf(near_) * 0.7f : 250.0f, apart = from < 250.0f ? 250.0f : from > 1200.0f ? 1200.0f : from;
+        const float most = (wide > high ? wide : high) / apart * (float)(n - 1u) / (float)n;
+        if (most > (float)(o2n_pm_walks() ? g_o2n_field[0] : g_o2n_cam_rim[0]) * 0.01f) {
+            g_o2n_cam_rim[1]++;
+            g_o2n_ah_n[AHN_OTHER]++;
+            return;
+        }
+    }
+    if (g_ah.next) { /* (7.32) */
+        g_nx_due = 1;
+        g_nx.geometry = g_nx.velocity = false;
+        g_nx.colour.tex = 0;
+        g_nx.frame = g_presents_seen;
+        g_nx.c = c;
+        g_nx.n = n;
+        g_o2n_nx_n[0]++;
+        g_nx_look = armGetSystemTick();
+        if (!g_nx_mem) {
+            DkMemBlockMaker mm;
+            dkMemBlockMakerDefaults(&mm, g_nvn.dev, DK_MEMBLOCK_ALIGNMENT);
+            mm.flags = DkMemBlockFlags_CpuUncached | DkMemBlockFlags_GpuCached;
+            g_nx_mem = memblock_create(&mm);
+            g_nx_ts = g_nx_mem ? (volatile uint64_t *)dkMemBlockGetCpuAddr(g_nx_mem) : NULL;
+            for (uint32_t i = 0; g_nx_ts && i < 32u; i++) {
+                g_nx_ts[i] = 0;
+            }
+        }
+        if (g_nx_ts) {
+            g_nx_at = (g_nx_at + 1u) & 7u;
+            for (uint32_t i = 0; i < 4u; i++) {
+                g_nx_ts[4u * g_nx_at + i] = 0;
+            }
+            dkCmdBufReportCounter(q->cb, DkCounter_Timestamp, dkMemBlockGetGpuAddr(g_nx_mem) + g_nx_at * 32u);
+        }
+        return;
+    }
+    (void)ah_pictures(q, &c, n, NULL);
+}
+
+/* (7.32) Whoever is drawn once more in picture i of n: between the last frame's pose and this one's. NULL: nobody is known. */
+static const O2nPeople *nx_people(uint32_t i, uint32_t n, const float ahead[16])
+{
+    if (!(g_ah.people && g_pe.frame == g_presents_seen + 1u && g_pe.n && g_pe_old.n && g_pe_old.frame == g_ah.people)) {
+        return NULL;
+    }
+    (void)i;
+    (void)n;
+    O2nPeople *const w = &g_nx.who;
+    w->keep = false;
+    w->next = true;
+    memcpy(w->jit, g_nx.c.jit, sizeof(w->jit));
+    w->near_ = g_nx.c.p[3][2];
+    w->n = g_pe.n;
+    w->shades = 0;
+    memcpy(w->on, g_nx.on, sizeof(w->on));
+    for (uint32_t r = 0; r < 4u; r++) {
+        ah_times(ahead, &g_nx.back[4u * r], &w->to[4u * r]);
+    }
+    return w;
+}
+
+/* (7.32) In the game's own list (o2n_fga_run, in.cb). The list goes out behind each picture, so that whoever shows it has its fence. */
+volatile uint32_t g_o2n_nx_in = 1u, g_o2n_nx_ins; /* a test's switch; pictures made so */
+static bool g_nx_in;
+static void nx_out(NvnQueueHost *q)
+{
+    const uint32_t qi = (uint32_t)(q - g_nvn.queues);
+    const bool marked = g_split[qi].timed && fp_split_end(q);
+    ring_submit(q);
+    ring_begin(q);
+    if (marked) {
+        g_split[qi].timed = fp_mark(q, O2N_PT_SUBMIT_START);
+        if (g_split[qi].timed) {
+            fp_mark_from(O2N_PT_FROM_RESUME);
+        }
+    }
+}
+
+/* The pictures up to the next frame's own. behind: NULL: at that frame's first draw; else what the game's queue signals behind its velocity pass (7.32). The last one's end, if any was made. */
+extern volatile uint32_t g_o2n_nx_side[2];
+static void nx_side(bool behind) /* (7.32) what the picture's side is made of */
+{
+    O2nNext n;
+    const NvnTexHost *const h = behind && g_o2n_nx_side[0] && g_nx.geometry && g_nx.colour.tex && g_nx.depth.tex ? nvn_tex_host(g_nx.colour.tex) : NULL;
+    if (!h || !h->width || !h->height || !target_view(&g_nx.colour, &n.colour) || !target_view(&g_nx.depth, &n.depth) || !target_view(&g_nx.lit, &n.lit)) {
+        o2n_fga_next(NULL);
+        return;
+    }
+    n.tex[0] = 1.0f / (float)h->width;
+    n.tex[1] = 1.0f / (float)h->height;
+    n.view[0] = g_nx.c.rect[4];
+    n.view[1] = g_nx.c.rect[5];
+    n.view[2] = g_nx.c.jit[0] * g_nx.c.rect[4] * 0.5f; /* the engine has it in clip space: two of it are the view, and up is more */
+    n.view[3] = g_nx.c.jit[1] * g_nx.c.rect[5] * -0.5f;
+    memcpy(n.back, g_nx.back, sizeof(n.back));
+    tone_give(&n);
+    o2n_fga_next(&n);
+}
+
+static DkFence *ah_pictures(NvnQueueHost *q, const AhCam *c, uint32_t n, DkFence *behind)
+{
+    DkFence *end = NULL;
     NvnWinHost *w = &g_nvn.wins[g_ah.win];
     uint32_t made = 0;
     for (uint32_t i = 1; i < n && i <= NVN_FG_MADE && w->nimg >= (i > 1u ? 7u : 4u); i++) {
@@ -39618,7 +40687,7 @@ static __attribute__((noinline)) void ah_look(NvnQueueHost *q)
         DkFence got, done;
         bool wait = true;
         memset(&in, 0, sizeof(in));
-        if (!ah_way(&g_ah.cam, &c, (double)i / (double)n, g_o2n_ah_bend & 2u ? (double)n : 0.0, in.ahead)) {
+        if (!ah_way(&g_ah.cam, c, (double)i / (double)n, g_o2n_ah_bend & 2u ? (double)n : 0.0, in.ahead)) {
             break;
         }
         g_o2n_ah_bent[(g_o2n_ah_bend & 2u) && g_ah_came.known && g_ah.step ? 2 : 3]++;
@@ -39627,23 +40696,32 @@ static __attribute__((noinline)) void ah_look(NvnQueueHost *q)
             g_o2n_ah_n[AHN_IMAGE]++;
             break;
         }
-        in.wait[in.waits++] = &g_ah.done;
+        if (!g_nx_in) {
+            in.wait[in.waits++] = behind ? behind : &g_ah.done; /* (7.32) what the game's queue has done by then is behind the last frame's end */
+        }
         if (wait && dkFenceWait(&got, 0) != DkResult_Success) {
             in.wait[in.waits++] = &got; /* the display has not given it back yet */
             g_fg_waits++;
         }
-        dkImageViewDefaults(&in.whole, &w->images[g_ah.img]);
         dkImageViewDefaults(&in.out, &w->images[img]);
-        in.whole.format = in.out.format = g_ah.fmt;
+        in.out.format = g_ah.fmt;
         /* (sf352) what is left of the way, evenly, whatever number of refreshes the own picture was made for: with the last one people have arrived */
         in.own = g_ah.late > 0.0f ? -g_ah.late * (float)(n - 1u - i) / (float)(n - 1u) : (float)i / (float)(g_ah.covers ? g_ah.covers : 2u);
         in.body = g_ah.late > 0.0f ? ah_body(i, in.own) : 0.0f; /* (sf353) */
-        in.covered = c.rect[4] >= g_ah.cam.rect[4] && c.rect[5] >= g_ah.cam.rect[5]; /* (sf346) */
+        in.covered = c->rect[4] >= g_ah.cam.rect[4] && c->rect[5] >= g_ah.cam.rect[5]; /* (sf346) */
         in.who = g_ah.late > 0.0f && g_ah.people && g_pe.frame == g_ah.people ? &g_ah.who : NULL; /* (sf368) */
-        in.moved = (const float(*)[4])g_uie.moved[1]; /* (sf528) */
-        in.moved_n = g_uie.moved_n[1];
+        if (behind) { /* (7.32) */
+            in.who = nx_people(i, n, in.ahead);
+            in.own = in.who ? -(float)(n - i) / (float)n : 0.0f;
+            in.body = 0.0f;
+            g_o2n_nx_n[in.who ? 5 : 6]++;
+            if (!in.who && g_ah.people && g_pe.frame == g_ah.people) { /* nobody moves in this frame: they stand where the last one has them */
+                g_ah.who.keep = false;
+                in.who = &g_ah.who;
+            }
+        }
         g_o2n_pe_n[PEN_MADE] += in.who != NULL;
-        if (in.who && i <= 2u && g_path_set >= 0 && g_o2n_path_n) { /* (sf460) */
+        if (in.who && !behind && i <= 2u && g_path_set >= 0 && g_o2n_path_n) { /* (sf460) */
             volatile float *const w = g_o2n_path[(g_o2n_path_n - 1u) % 256u];
             float at[3];
             path_at(&g_pe.set[g_path_set], in.own, in.body, in.ahead, at);
@@ -39651,8 +40729,20 @@ static __attribute__((noinline)) void ah_look(NvnQueueHost *q)
             w[18u + 2u * i] = at[1];
             w[23] = (float)n;
         }
-        if (!o2n_fga_run(&in, &done)) {
-            if (in.waits == 2u) {
+        static DkFence inside[8]; /* (7.32) */
+        static uint32_t in_at;
+        DkFence *const own = &inside[in_at & 7u];
+        in.cb = g_nx_in ? q->cb : NULL;
+        nx_side(behind != NULL);
+        bool ran = o2n_fga_run(&in, g_nx_in ? own : &done);
+        if (ran && g_nx_in) {
+            nx_out(q);
+            done = *own;
+            in_at++;
+            g_o2n_nx_ins++;
+        }
+        if (!ran) {
+            if (in.waits == (g_nx_in ? 1u : 2u)) {
                 dkFenceWait(&got, -1); /* (sf289) an image put by is taken as one that is free */
             }
             w->spare[w->spare_n++] = img;
@@ -39664,13 +40754,20 @@ static __attribute__((noinline)) void ah_look(NvnQueueHost *q)
         static uint32_t at;
         DkFence *const f = &first[at++ & 7u];
         *f = done;
-        if (in.waits == 1u && g_o2n_ah_first) {
+        if (in.waits == 1u && g_o2n_ah_first && !behind) {
             dkCmdBufWaitFence(q->cb, f);
         }
+        end = in.waits == 1u && g_o2n_ah_first && !g_nx_in ? f : end;
         g_ah.last = done;
         g_ah.busy = true;
         o2n_show_put(w->nwin, img, 1u | O2N_SHOW_MORE, g_ah.no, g_ah.x + i, &done);
-        seq_ahead(q, w, img, i - 1u, n, f);
+        if (behind) { /* (the game's list is out: a film takes it in the next one) */
+            g_nx.film[g_nx.films].img = img;
+            g_nx.film[g_nx.films].which = i - 1u;
+            g_nx.film[g_nx.films++].done = f;
+        } else {
+            seq_ahead(q, w, img, i - 1u, n, f);
+        }
         made++;
         g_fg_shown++;
         o2n_saltynx_made(); /* (sf574) */
@@ -39683,6 +40780,122 @@ static __attribute__((noinline)) void ah_look(NvnQueueHost *q)
         o2n_st_more(made);
         g_o2n_ah_n[AHN_JOBS]++;
         g_o2n_ah_n[AHN_PICTURES] += made;
+    }
+    return end;
+}
+
+/* (7.32) The pictures that wait for this frame's velocity pass: it has gone by. */
+static __attribute__((noinline)) void nx_go(NvnQueueHost *q)
+{
+    g_nx_due = 0;
+    if (g_nx.frame != g_presents_seen) {
+        g_o2n_nx_n[3]++;
+        return;
+    }
+    if (g_pe.frame == g_presents_seen + 1u) {
+        pe_settle(g_nx.c.eye);
+    }
+    if (g_o2n_pe_fast && g_pe_fast_at == g_presents_seen + 1u) { /* somebody close went farther than can be shown half way: he would not go on and the camera would */
+        g_o2n_nx_n[4]++;
+        g_o2n_ah_n[AHN_OTHER]++;
+        return;
+    }
+    double m[4][4], o[4][4];
+    if (!ah_way(&g_ah.cam, &g_nx.c, 1.0, 0.0, g_nx.on)) {
+        g_o2n_nx_n[3]++;
+        return;
+    }
+    for (uint32_t i = 0; i < 16u; i++) {
+        m[i / 4u][i % 4u] = g_nx.on[i];
+    }
+    if (!ah_inverse(m, o)) {
+        g_o2n_nx_n[3]++;
+        return;
+    }
+    for (uint32_t i = 0; i < 16u; i++) {
+        g_nx.back[i] = (float)o[i / 4u][i % 4u];
+    }
+    if (g_ah.people && g_pe.frame == g_presents_seen + 1u && g_pe.n && g_pe_old.frame == g_ah.people) { /* the list's numbers are of the new camera */
+        g_pe_view = (const float(*)[4])g_nx.c.r;
+        g_pe_clip = (const float(*)[4])g_nx.c.p;
+        g_pe_eye = g_nx.c.eye;
+        pe_jitter(g_nx.c.jit);
+    }
+    static DkFence before[4];
+    static uint32_t at;
+    DkFence *const b = &before[at++ & 3u];
+    const uint32_t qi = (uint32_t)(q - g_nvn.queues);
+    const bool marked = g_split[qi].timed && fp_split_end(q);
+    tc_flush(q->cb, &q->rs);
+    dkCmdBufBarrier(q->cb, DkBarrier_Primitives, 0);
+    if (g_nx_ts) {
+        dkCmdBufReportCounter(q->cb, DkCounter_Timestamp, dkMemBlockGetGpuAddr(g_nx_mem) + g_nx_at * 32u + 16u);
+        for (uint32_t i = 1; i < 7u; i++) { /* the newest whole pair */
+            const volatile uint64_t *const t = &g_nx_ts[4u * ((g_nx_at + 8u - i) & 7u)];
+            if (t[1] && t[3] > t[1]) {
+                const uint64_t us = o2n_gpu_ticks_to_ns(t[3] - t[1]) / 1000u;
+                g_o2n_nx_us = us < 30000u ? (uint32_t)us + 1u : 30000u;
+                o2n_pace_behind(g_nx_look, g_o2n_nx_us);
+                break;
+            }
+        }
+    }
+    if (g_o2n_nx_in && !(g_o2n_own_comp & OWN_COMP_WINDOW) && !t3_inline_state(&q->rs)) { /* (7.32) */
+        if (marked) {
+            g_split[qi].timed = fp_mark(q, O2N_PT_SUBMIT_START);
+        }
+        g_o2n_nx_n[g_nx.velocity ? 1 : 2]++;
+        g_nx.films = 0;
+        own_begin(q);
+        g_nx_in = true;
+        (void)ah_pictures(q, &g_nx.c, g_nx.n, b);
+        g_nx_in = false;
+        own_end(q);
+        for (uint32_t i = 0; i < g_nx.films; i++) {
+            seq_ahead(q, &g_nvn.wins[g_ah.win], g_nx.film[i].img, g_nx.film[i].which, g_nx.n, g_nx.film[i].done);
+        }
+        return;
+    }
+    dkCmdBufSignalFence(q->cb, b, true);
+    ring_submit(q);
+    g_o2n_nx_n[g_nx.velocity ? 1 : 2]++;
+    g_nx.films = 0;
+    DkFence *const f = ah_pictures(q, &g_nx.c, g_nx.n, b);
+    ring_begin(q);
+    if (marked) { /* (before the wait: the pictures' time counts as this frame's, as where they are made at its first draw) */
+        g_split[qi].timed = fp_mark(q, O2N_PT_SUBMIT_START);
+        if (g_split[qi].timed) {
+            fp_mark_from(O2N_PT_FROM_RESUME);
+        }
+    }
+    if (f) {
+        dkCmdBufWaitFence(q->cb, f);
+    }
+    for (uint32_t i = 0; i < g_nx.films; i++) {
+        seq_ahead(q, &g_nvn.wins[g_ah.win], g_nx.film[i].img, g_nx.film[i].which, g_nx.n, g_nx.film[i].done);
+    }
+}
+
+volatile uint32_t g_o2n_nx_side[2] = {1u, 3u}, g_o2n_nx_geo[8]; /* (7.32) a made picture's side out of the next frame's materials: a test's switch, which of their targets is the base colour; the formats of all of them, the depth's the last */
+/* (7.32) Where the next frame's velocity pass has gone by: at the first targets behind it; where it has none, at the first picture drawn behind the materials. */
+static __attribute__((noinline)) void nx_bind(NvnQueueHost *q, const RecRenderTargets *r)
+{
+    const NvnTexHost *const t = r->ncolor ? nvn_tex_host(r->color[0].tex) : NULL;
+    if (r->ncolor == 1u && t && t->format == 0x2Au && t->width >= 640u) {
+        g_nx.velocity = true;
+    } else if (r->ncolor >= 3u && t && t->width >= 640u) {
+        g_nx.geometry = true;
+        if (r->ncolor > g_o2n_nx_side[1] && r->depth.tex) {
+            g_nx.colour = r->color[g_o2n_nx_side[1]];
+            g_nx.depth = r->depth;
+            g_nx.lit = r->color[0];
+            for (uint32_t i = 0; i < 8u; i++) {
+                const NvnTexHost *const h = i < r->ncolor ? nvn_tex_host(r->color[i].tex) : i == 7u ? nvn_tex_host(r->depth.tex) : NULL;
+                g_o2n_nx_geo[i] = h ? h->format : 0u;
+            }
+        }
+    } else if ((r->ncolor || r->depth.tex) && (g_nx.velocity || (g_nx.geometry && r->ncolor))) {
+        nx_go(q);
     }
 }
 
@@ -39876,6 +41089,33 @@ static void pd_restore(NvnQueueHost *q, NvnWinHost *w, uint32_t tex)
    the frame (0.43 ms of GPU, exp278) before it moves to the copy engine. Never in play. */
 volatile uint32_t g_o2n_present_skip;
 
+/* (sf589) A test's switch: MB taken away from the process, to see how the rest gets by. */
+volatile uint32_t g_o2n_ballast;
+static void ballast_tick(void)
+{
+    static DkMemBlock at[64];
+    static uint32_t have;
+    const uint32_t want = g_o2n_ballast / 16u < 64u ? g_o2n_ballast / 16u : 64u;
+    if (have > want) {
+        dkMemBlockDestroy(at[--have]);
+    } else if (have < want) {
+        NvnGuard g;
+        if (GUARD_TRY(&g)) {
+            g_o2n_ballast = have * 16u; /* there is no more */
+            return;
+        }
+        DkMemBlockMaker m;
+        dkMemBlockMakerDefaults(&m, g_nvn.dev, 16u << 20);
+        m.flags = DkMemBlockFlags_CpuUncached | DkMemBlockFlags_GpuCached;
+        at[have] = dkMemBlockCreate(&m);
+        GUARD_END(&g);
+        if (at[have]) {
+            memset(dkMemBlockGetCpuAddr(at[have]), 1, 16u << 20);
+            have++;
+        }
+    }
+}
+
 /* Acquires a swapchain image, copies window texture idx into it (or dark
    grey), adds the probe (game presents only) and the strip, and presents.
    hold: the gated frames this present ends (present gate; 0: none). */
@@ -40064,6 +41304,7 @@ static void present_frame(NvnQueueHost *q, NvnWinHost *w, uint32_t idx, uint64_t
         burst_tick(q, w, t, tslot, w->presents + 1); /* P3R fork (sf80): gpu_burst */
         rc_tick();                                   /* P3R fork (sf84): gpu_rawcap */
         o2n_suncache_tick((uint32_t)w->presents + 1u); /* P3R fork (sf164): gpu_sun_cache */
+        ballast_tick(); /* (sf589) */
         o2n_sun_tick();                                /* (sf165) */
         /* The game's crop of its window: logged when it changes (8 times). */
         static int32_t last_crop[4];
@@ -41221,7 +42462,13 @@ static void fp_mark_from(uint8_t from)
    from the PC: the last frame's interface, its whole time, whether it had made pictures, whether they rest, how often they went to rest. */
 #define UI_MANY 12u
 #define UI_FEW 4u
-volatile uint32_t g_o2n_ui_us[5] = {34500u, 7000u, 3000u, 31000u, 6000u}, g_o2n_ui_now[5];
+/* (7.32) That room was never there: the picture's size grows until the frame is full again, so it stayed at rest in whatever came behind the heavy page (the choice of a target in a battle). Under the sixth
+   number it is tried; where it has to rest again within UI_SOON frames, the next try waits UI_WAIT, and twice as long each time. */
+#define UI_TRY 8u
+#define UI_SOON 90u
+#define UI_WAIT 300u
+#define UI_CALM 16u /* frames after the rest has begun: so much the interface of this page takes; an eighth less, and it is another page: the pause is over */
+volatile uint32_t g_o2n_ui_us[6] = {34500u, 7000u, 3000u, 31000u, 6000u, 4500u}, g_o2n_ui_now[6];
 
 extern volatile uint32_t g_o2n_view_now[2]; /* nvn_taau.c */
 static void ui_begins(NvnQueueHost *q, bool made)
@@ -41235,24 +42482,103 @@ static void ui_begins(NvnQueueHost *q, bool made)
     }
 }
 
-/* A frame's timestamps are back. */
-static void ui_time(uint64_t ui_ticks, uint64_t busy, bool made)
+/* (7.32) The same for a scene that is too much for it: on the move through the train the frames with made pictures took 43 ms, so each was shown for three refreshes and had two made ones in it, of things that had gone 300 pixels;
+   the players saw 20 frames a second and flicker. Without them it holds 30. In us: the mean of the frames with made pictures, over which it rests; what a frame without them may take at the least size for the rest to end at once (the
+   picture grows until the frame is full, so its own time says nothing). In frames: how many in a row over the first; under the second; over the first at a try; the first ones in a place, which are heavier than the place and do not
+   count; moving, until the next try (twice as many each time it fails). Then, for reads from the PC: resting, rests so far, that mean, that time, tries, frames to the next one. */
+volatile uint32_t g_o2n_deep_us[7] = {38500u, 24500u, 45u, 16u, 10u, 90u, 300u}, g_o2n_deep_now[6];
+#define DEEP_LEAST 278784u /* pixels of the least size (704x396), and how many the work that does not hang on the size is worth (resrule.c, BASE) */
+#define DEEP_BASE 376000u
+#define DEEP_GAP 20u /* presents without a word from the scene's frames (a load shows black and draws no world): a place begins behind it */
+
+static void deep_time(uint32_t all, bool made, uint32_t px)
 {
-    static uint32_t many, few;
+    static uint32_t mean, over, under, young, wait, times = 1u, held, seen;
+    static bool trying;
+    const uint32_t now = (uint32_t)g_presents_seen;
+    const bool begins = now - seen > DEEP_GAP;
+    seen = now;
+    if (begins) {
+        young = g_o2n_deep_us[5];
+        mean = over = 0;
+        times = 1u;
+    }
+    young -= young != 0;
+    if (made) {
+        mean = mean ? mean + (all >> 4) - (mean >> 4) : all;
+        over = !young && mean > g_o2n_deep_us[0] && all + 2500u > g_o2n_deep_us[0] ? over + 1u : over > 4u ? over - 4u : 0u; /* (the mean runs behind: a blast that is over does not count on) */
+        held = trying ? held + 1u : 0u;
+        if (trying && held >= g_o2n_deep_us[6]) { /* it does go well */
+            trying = false;
+            times = 1u;
+        }
+        if (!g_fg_deep && over >= g_o2n_deep_us[trying ? 4 : 2]) {
+            g_fg_deep = true;
+            g_o2n_deep_now[1]++;
+            times = trying && times < 16u ? times * 2u : times;
+            wait = g_o2n_deep_us[6] * times;
+            trying = false;
+            mean = over = under = 0;
+        }
+    } else if (g_fg_deep && px) {
+        const uint32_t least = (uint32_t)((uint64_t)all * (DEEP_LEAST + DEEP_BASE) / (px + DEEP_BASE));
+        under = least < g_o2n_deep_us[1] ? under + 1u : 0u;
+        g_o2n_deep_now[3] = least;
+        wait -= wait != 0 && __atomic_load_n(&g_o2n_cam_still, __ATOMIC_RELAXED) < 4u; /* a camera that stands makes them cheap: that says nothing */
+        if (under >= g_o2n_deep_us[3] || !wait) {
+            g_fg_deep = false;
+            trying = !wait;
+            held = mean = 0;
+            g_o2n_deep_now[4] += trying;
+        }
+    }
+    g_o2n_deep_now[0] = g_fg_deep;
+    g_o2n_deep_now[2] = mean;
+    g_o2n_deep_now[5] = wait;
+}
+
+/* A frame's timestamps are back. */
+static void ui_time(uint64_t ui_ticks, uint64_t busy, bool made, uint32_t px)
+{
+    static uint32_t many, few, some, since = UI_SOON, shut, wait = UI_WAIT, calm, heavy, less; /* (7.32) frames for a try; since the last one; until the next; how long that waits; at rest so long, what the interface took then, less than that so long */
     const uint32_t ui = ui_ticks < (1ull << 32) ? (uint32_t)(ui_ticks * 10u / 6144u) : 0u;
     const uint32_t all = busy < (1ull << 32) ? (uint32_t)(busy * 10u / 6144u) : 0u;
     many = made && all > g_o2n_ui_us[0] && ui > g_o2n_ui_us[1] ? many + 1u : 0u;
     few = !made && (ui < g_o2n_ui_us[2] || all + ui + g_o2n_ui_us[4] < g_o2n_ui_us[3]) ? few + 1u : 0u;
+    some = !made && !shut && ui < g_o2n_ui_us[5] ? some + 1u : 0u;
+    shut -= shut != 0;
+    if (shut && !made) {
+        calm++;
+        heavy = calm <= UI_CALM ? ui : heavy;
+        less = calm > UI_CALM && ui * 8u < heavy * 7u ? less + 1u : 0u;
+        if (less >= UI_FEW) {
+            shut = 0;
+            wait = UI_WAIT;
+        }
+    }
+    since += since < UI_SOON;
     if (!g_fg_rest && many >= UI_MANY) {
         g_fg_rest = true;
         g_o2n_ui_now[4]++;
+        if (since < UI_SOON) {
+            shut = wait;
+            calm = less = 0;
+            wait = wait < 4u * UI_WAIT ? wait * 2u : wait;
+        }
+        since = UI_SOON;
     } else if (g_fg_rest && few >= UI_FEW) {
         g_fg_rest = false;
+        wait = UI_WAIT;
+    } else if (g_fg_rest && some >= UI_TRY) {
+        g_fg_rest = false;
+        since = 0;
+        g_o2n_ui_now[5]++;
     }
     g_o2n_ui_now[0] = ui;
     g_o2n_ui_now[1] = all;
     g_o2n_ui_now[2] = made;
     g_o2n_ui_now[3] = g_fg_rest;
+    deep_time(all, made, px);
 }
 
 /* An early list (list_split): the end of the timed submit's part so far,
@@ -43967,6 +45293,8 @@ static void fp_window_log(void)
         o2n_zc_log(nf);     /* (sf180) gpu_zcull_keep */
         lod_window_log(nf); /* (sf173) gpu_lod */
         lkp_window_log(nf); /* gpu_lamp_keep */
+        part_window_log(nf);
+        cf_window_log(nf);
         if (g_sg.cpu) {
             /* P3R fork (sf124): gpu_sun_gate's counts this window (the GPU time between a pair: ticks to us 625 / 12000) */
             O2N_INFO_LONG("frame pacing: the sun counted in %lu frames (%lu at 0, %lu.%lu %% of them; 1-15 px %lu, 16-255 "
@@ -44922,7 +46250,7 @@ static void fp_read(uint64_t r)
         if (b->up) { /* (sf264) */
             const uint32_t k_up = (b->up & 0x7fffffffu) - 1u;
             if (k_up < b->marks && ts[k_up] && end > ts[k_up]) {
-                ui_time(end - ts[k_up], busy, b->up >> 31 != 0u);
+                ui_time(end - ts[k_up], busy, b->up >> 31 != 0u, b->px);
             }
         }
         if (nvn_ft_active()) {
@@ -46427,6 +47755,7 @@ static uint32_t service_call(NvnCall *c)
         }
         r = dkFenceWait(&rg->finish, (int64_t)NVN_WAIT_SLICE_NS) == DkResult_Success ? 0 : 1;
         if (r == 0) {
+            o2n_fga_settle(); /* (sf584) */
             ts_poll(); /* the game may read its reports next */
         }
         break;

@@ -93,6 +93,19 @@ static void own_way(const int32_t raw[2], float out[2])
     out[1] = y * k;
 }
 
+/* (sf587) The camera's: whoever turns it to the side with a thumb that is not quite level does not mean up or down. The game cuts 32 to 40 per cent off each axis alone; here the lesser way gives up so
+   much of the greater one (some 10 degrees round straight on are straight on), and what is left begins at nothing. */
+#define OWN_LEVEL 0.18f
+static void cam_way(const int32_t raw[2], float out[2])
+{
+    float v[2];
+    own_way(raw, v);
+    for (uint32_t i = 0; i < 2u; i++) {
+        const float m = size(v[i]), less = (m - OWN_LEVEL * size(v[1u - i])) / (1.0f - OWN_LEVEL), w = size(v[1u - i]) > m ? (less > 0.0f ? less : 0.0f) : m;
+        out[i] = v[i] < 0.0f ? -w : w;
+    }
+}
+
 /* (sf289) The hero walks at his whole walking speed from the least push on, so a stick that does not come back quite to its middle would keep him walking: he starts at a fifth of the way and stops under 15 %. The camera is slow there
    (3 degrees a second at 15 %) and starts at 8 %. The state is decided once a frame, in stick_read. */
 #define WALK_FROM 0.2f
@@ -104,11 +117,17 @@ static bool walks(const int32_t raw[2])
     return x * x + y * y > way * way;
 }
 
-/* Whether the game's two axes are what it makes of this pad's stick, with either dead zone. */
-static bool goes_by(const volatile float *had, const int32_t was[2])
+/* Whether the game's two axes are what it makes of this pad's stick, with either dead zone. (sf587) The engine has the right stick's up and down the other way round, and the game turns them back when it
+   has read them: until sf586 a small tilt went out as it was and came back upside down, and one past the game's dead zone was taken for another pad's (GitHub, issue 7). Seen as the stick is pushed. */
+static float g_round[2] = {1.0f, -1.0f}; /* the left one, the right one */
+static bool goes_by(uint32_t which, const volatile float *had, const int32_t was[2])
 {
-    for (uint32_t k = 0; k < 2u; k++) {
-        if (size(had[0] - axis_of(was[0], k_dead[k])) <= 0.02f && size(had[1] - axis_of(was[1], k_dead[k])) <= 0.02f) {
+    for (uint32_t k = 0; k < 4u; k++) {
+        const float way = k & 1u ? -g_round[which] : g_round[which], x = axis_of(was[0], k_dead[k >> 1]), y = axis_of(was[1], k_dead[k >> 1]);
+        if (size(had[0] - x) <= 0.02f && size(had[1] - way * y) <= 0.02f) {
+            if (size(y) > 0.05f) {
+                g_round[which] = way;
+            }
             return true;
         }
     }
@@ -131,16 +150,16 @@ static void stick_read(void *op, uint8_t *input, float *left, float *right)
         if (g_o2n_cam_direct != 1u || !g_o2n_stick_own || *(const volatile float *)(input + OP_BLOCKED) > 0.0f || !o2n_pm_stick(i, was, now)) {
             continue;
         }
-        if (!goes_by(had, was)) { /* it does not go by this pad, or holds it back */
+        if (!goes_by(i, had, was)) { /* it does not go by this pad, or holds it back */
             g_o2n_stick_n[3]++;
             continue;
         }
-        own_way(now, g_out[i]);
+        (i ? cam_way : own_way)(now, g_out[i]);
         if (i == 0u && !(g_walks = walks(now))) {
             g_out[0][0] = g_out[0][1] = 0.0f;
         }
         to[i][0] = g_out[i][0];
-        to[i][1] = g_out[i][1];
+        to[i][1] = g_round[i] * g_out[i][1];
         g_given[i] = true;
         g_o2n_stick_n[1u + i]++;
     }
@@ -157,7 +176,7 @@ static void newest(uint8_t *cam)
         if (!g_o2n_cam_late || !o2n_pm_stick(1u, was, now)) {
             return;
         }
-        own_way(now, v);
+        cam_way(now, v);
         for (uint32_t i = 0; i < 2u; i++) {
             if (size(size(at[i]) - size(g_out[1][i])) > 0.001f) { /* somebody else moves the camera */
                 g_o2n_cam_late_n[1]++;

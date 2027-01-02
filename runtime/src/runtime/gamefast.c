@@ -873,6 +873,8 @@ INLINE const uint8_t *entry(const uint8_t *list, int32_t n, uint32_t step, const
     return NULL;
 }
 
+#include "matfeed.h"
+
 typedef uint32_t (*GetValue)(uint8_t *p, const uint8_t *info, float *v, uint8_t *const *ctx);
 #define VT(p, off) ((uintptr_t)rd64(ptr(p) + (off)))
 
@@ -892,7 +894,11 @@ INLINE bool value_of(uint8_t *p, const uint8_t *info, float *v, uint8_t *const *
         }
         const uint8_t *const e = entry(ptr(p + (vector ? 0xa8 : 0xb8)), (int32_t)rd32(p + (vector ? 0xb0 : 0xc0)), vector ? 0x24u : 0x18u, info);
         if (e) {
-            __builtin_memcpy(v, e + 0x14, vector ? 16 : 4);
+            const float *const own = UNLIKELY(g_o2n_feeds) ? fed(ptr(p + 0x98), info, vector) : NULL; /* (7.32) the instance */
+            __builtin_memcpy(v, own ? (const uint8_t *)own : e + 0x14, vector ? 16 : 4);
+            if (vector && UNLIKELY(g_o2n_tints) && !own && by_code(ptr(p + 0x98)) && of_interface(ptr(p + 0x90))) {
+                o2n_tint(v); /* (7.32) what the game's code has given to a material of the interface */
+            }
             return true;
         }
         uint8_t *const up = ptr(p + 0x90);
@@ -916,7 +922,11 @@ INLINE void parameter(const uint8_t *info, float *v, uint8_t *const *ctx, bool v
             return;
         }
     }
-    __builtin_memcpy(v, info + 0x14, vector ? 16 : 4);
+    const float *own = NULL;
+    if (UNLIKELY(g_o2n_feeds) && VT(m, 0x3b0) == (uintptr_t)GAME(uint8_t *, 0x37fdc58) && !ptr(m + 0x40)) { /* (7.32) the material's own, no instance's */
+        own = fed(ptr(m + 0x38), info, vector);
+    }
+    __builtin_memcpy(v, own ? (const uint8_t *)own : info + 0x14, vector ? 16 : 4);
 }
 
 /* A list in memory that was written as an image: its address, or how far it is from here, twice that and one more. */

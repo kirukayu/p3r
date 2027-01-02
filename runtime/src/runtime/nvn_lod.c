@@ -54,7 +54,7 @@ typedef struct {
 typedef struct {
     uint32_t v, nlevels, data, bytes; /* vertices; levels of all parts; where the lists start behind the record's start; their bytes */
     uint16_t nranges, nparts;
-    uint8_t wide, posed, pad[2]; /* 32-bit indices; bit 0: the crowd (o2n_lod_posed) */
+    uint8_t wide, posed, pad[2]; /* 32-bit indices; bit 0: the crowd (o2n_lod_posed), bit 1: bones, and all of it goes with one (o2n_lod_stiff) */
     float c[3], r;               /* a sphere around it */
     uint32_t more[6];
 } LodMeshFile;
@@ -885,6 +885,27 @@ uint32_t o2n_lod_bone(const O2nLodUse *u)
     return m->p[m->r[u->range].part0].bone;
 }
 
+bool o2n_lod_stiff(const O2nLodUse *u)
+{
+    return g.mesh[u->mesh]->f->posed & 2u;
+}
+
+void o2n_lod_box(const O2nLodUse *u, float c[3], float h[3])
+{
+    const LodMesh *m = g.mesh[u->mesh];
+    const LodRange *r = &m->r[u->range];
+    for (uint32_t k = 0; k < 3; k++) {
+        float l = INFINITY, t = -INFINITY;
+        for (uint32_t i = r->part0; i < (uint32_t)r->part0 + r->nparts; i++) {
+            const float a = m->p[i].c[k] - m->p[i].h[k], b = m->p[i].c[k] + m->p[i].h[k];
+            l = a < l ? a : l;
+            t = b > t ? b : t;
+        }
+        c[k] = l * 0.5f + t * 0.5f;
+        h[k] = (t - l) * 0.5f * (1.0f + 0x1p-20f) + 1e-3f;
+    }
+}
+
 bool o2n_lod_posed(const O2nLodUse *u)
 {
     return g.mesh[u->mesh]->f->posed & 1u;
@@ -1334,6 +1355,11 @@ void o2n_lod_stats(O2nLodStats *s)
     s->lists = g.lists;
     s->list_bytes = g.list_bytes;
     s->pool = g.pool;
+}
+
+uint32_t o2n_lod_meshes(void)
+{
+    return g.open ? g.n : 0u;
 }
 
 bool o2n_lod_open(const char *path)

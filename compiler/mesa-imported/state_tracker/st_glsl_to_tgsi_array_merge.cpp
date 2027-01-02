@@ -127,7 +127,7 @@
 #include "program/prog_instruction.h"
 #include "util/u_math.h"
 #include <cassert>
-#include <algorithm>
+#include "util/same_sort.h"
 
 #ifndef NDEBUG
 #include <ostream>
@@ -550,7 +550,7 @@ bool get_array_remapping(int narrays, array_live_range *ranges,
    /* Sort by "begin of live range" so that we don't have to restart searching
     * after every merge.
     */
-   std::sort(ranges, ranges + narrays, sort_by_begin);
+   same_sort(ranges, ranges + narrays, sort_by_begin);
    merge_live_range_equal_swizzle merge_evaluator_es(narrays, ranges);
    interleave_live_range interleave_lr(narrays, ranges);
    do {

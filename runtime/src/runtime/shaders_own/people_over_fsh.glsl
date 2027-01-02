@@ -8,7 +8,7 @@ layout (binding = 5) uniform sampler2D BEHIND;   // the world behind people in t
 #ifdef MADE
 layout (binding = 3) uniform sampler2D UI;       // what the interface adds; point
 layout (binding = 4) uniform sampler2D THROUGH;  // ... and lets through
-layout (binding = 7) uniform sampler2D SHOWN;    // (sf528) the frame's own picture, the interface over it; point
+layout (binding = 7) uniform sampler2D KNOWN;   // (7.32) the tiles in which UI began as CLEAN, not black: 40 x 30 of the picture; point
 #endif
 layout (binding = 6) uniform sampler2D WHO_L;    // WHO, bilinear
 layout (binding = 2, std140) uniform Ours
@@ -34,6 +34,46 @@ uint drawn(vec4 z) { uvec2 k = uvec2(packHalf2x16(z.xy), packHalf2x16(z.zw)); k 
 float least(vec4 v) { return min(min(v.x, v.y), min(v.z, v.w)); }
 // (sf519) The place of the made picture's world that its pixel p shows: the rim gives way (people_out.glsl).
 vec2 here(vec2 p) { vec4 d = max(vec4(PULL0_.xy - p, p - PULL0_.zw), vec4(0.0)), k = d * d * max(fma(PULL2_, p.yxyx, PULL1_), vec4(0.0)); return p + k.xy - k.zw; }
+// (7.32) What the game lays over its whole picture and that hangs on the place on the screen, not on what is shown there: the darkening towards the rim in its last pass (the light times (1 + k r^2)^-2), the dark hour's own circle of darkness with its haze, a gradient of three colours on top (the last two are materials behind that pass,
+// 3b743df6 and 9e8fa74e, 41e4d744, 6b6c1d19). A made picture is the last one moved on, and all that went with it: while the camera turned both sides of every made picture were lighter or darker than the own ones round it, thirty times a second: by 1.3 of 255 by day (films bs1, rk1), by 4 in the dark hour (film
+// st1.F204_101). So it is taken off where a colour lay in the newest picture, and laid on where it is shown. How strong each of them is the runtime reads out of the constants the game draws them with (nvn_dk.c, rims_seen).
+layout (binding = 4, std140) uniform Rims
+{
+    vec4 RIMS_;     // x: 1: the darkening towards the rim; 2: the dark hour; y: a test's; z: 1: there is a gradient; w: k of the darkening
+    vec4 HOUR_;     // the dark hour: x: how much is taken of the light at the very edge; y: 1 over how far its haze reaches; z: how sharply that begins; w: how often the clouds' picture stands across the screen
+    vec4 CLOUD_;    // ... what the clouds do to a colour; w: how far they have gone by
+    vec4 LEFT_;     // the gradient: LEFT_ + ACROSS_ u (1 - v) + DOWN_ v
+    vec4 ACROSS_;
+    vec4 DOWN_;
+    vec4 GLOW_;     // the dark hour: the haze's own light
+};
+layout (binding = 20) uniform sampler2D RIMS;    // people_rims.glsl's; bilinear. By day x: 2.2 times the logarithm of what the light is taken times towards the rim. In the dark hour x: the clouds, y: how much of the haze, a: the darkness, times the colour
+vec4 rims_at(vec2 u) { return textureLod(RIMS, fma(u, vec2(62.0 / 64.0, 34.0 / 36.0), vec2(1.0 / 64.0, 1.0 / 36.0)), 0.0); }
+vec3 rims_over(vec2 u) { return fma(ACROSS_.rgb, vec3(fma(u.x, -u.y, u.x)), fma(DOWN_.rgb, vec3(u.y), LEFT_.rgb)); }
+vec3 hour_on(vec3 c, vec4 m) { return fma(CLOUD_.rgb * m.x, min(c, 1.0 - c), fma(GLOW_.rgb, vec3(m.y), c)) * m.a; }      // (an overlay, as painters' programs have it: a dark colour times so much, a light one's distance to white)
+// From one place to another. Where the clouds are thick a colour times so much is less than nothing, the picture has black there, and what was under it nobody knows: it stays black. (Taken back and laid on anew it was divided by next to nothing along the clouds' edge: a string of red and blue dots, film rt3.F206_101.)
+vec3 hour(vec3 c, vec4 m, vec4 n)
+{
+    vec3 s = CLOUD_.rgb * m.x, t = CLOUD_.rgb * n.x, f = 1.0 + s; c = fma(GLOW_.rgb, vec3(-m.y), c / m.a);
+    vec3 i = c * (max(1.0 + t, vec3(0.15)) / max(f, vec3(0.15))), j = fma((c - s) / max(1.0 - s, vec3(0.15)), 1.0 - t, t);
+    return fma(GLOW_.rgb, vec3(n.y), mix(i, j, step(max(f * 0.5, vec3(0.02)), c))) * n.a;
+}
+// c: a colour of the newest picture; at: where it lies there, to: where it is shown; output pixels.
+// (A hundredth more light is 0.022 c c (1 - c) more on the screen: measured on films of the lounge, next/vig2.py. The game's own curve and its grading are a table.)
+vec3 rim(vec3 c, vec2 at, vec2 to)
+{
+    vec2 a = at * SIZE.zw, b = to * SIZE.zw;
+    if (RIMS_.z > 0.5) c -= rims_over(a);
+    if (RIMS_.x > 0.5)
+    {
+        vec4 m = rims_at(a), n = rims_at(b);
+        if (RIMS_.x > 1.5) c = hour(c, m, n);
+        else c *= fma(fma(-c, c, c), vec3(n.x - m.x), vec3(1.0));
+    }
+    if (RIMS_.z > 0.5) c += rims_over(b);
+    return c;
+}
+
 
 layout (location = 0) out vec4 o;
 // (sf481) LAYER2: the second layer, whoever fades, behind and before those who are all there. WHO still has the first layer in it: they are not drawn again, but they count: where he passes behind somebody his edge is not the edge of anything one looks past, and nothing of the ground shines between the two
@@ -71,19 +111,13 @@ vec2 place(vec4 w, vec2 at) { return fma(fract(at * 0.5) * 2.0 - 1.0, SIZE.zw * 
 // A part of them that neither picture shows: the colour of the rest of them round there, as people_fsh.glsl has worked it out.
 vec3 kept(vec4 w) { uint q = uint(fma(w.x, 65535.0, 0.5)); return vec3(vec2(float(q >> 8), float(q & 255u)) * (1.0 / 255.0), w.y); }
 #ifdef MADE
-// (sf528) What stands on the screen is here exactly what it is in the frame's own picture. The two layers know nothing of a colour that went over 1 there and was cut before the next draw (a dialogue's window: what shines under its dark pane came out 4 of 255 bluer here, thirty times a second).
-// So: the frame's own picture is taken at its word, up to 48 steps of 255; where the interface moves it has it half way (gpu_ui_even), and there up to 6.
-layout (binding = 3, std140) uniform Moved { vec4 MOVED[8]; };     // the draws that go out twice: left, top, right, bottom; output pixels
-vec3 stands(vec3 u_, vec3 t_, vec2 at_)
+// (7.32) What the interface adds. A colour that goes over 1 in the frame's own picture is cut there before the next draw; over black nothing goes over 1, and a dialogue's window, what shines under its dark pane, came out 4 to 15 of 255 bluer here, thirty times a second.
+// So the first layer does not begin black where the interface was in the last frame (KNOWN): there it begins as this very picture and is drawn over, and cut, as the frame's own is. What was added is that, less what was let through of the picture: where the world under
+// the interface stands still, this picture has to the bit what the frame's own has.
+vec3 adds(vec3 u_, vec3 t_, vec2 at_)
 {
     if (t_.r + t_.g + t_.b > 2.999 && u_.r + u_.g + u_.b < 0.001) return u_;
-    vec3 e_ = textureLod(SHOWN, at_, 0.0).rgb - fma(textureLod(CLEAN, at_, 0.0).rgb, t_, u_);
-    float far_ = max(max(abs(e_.r), abs(e_.g)), abs(e_.b)); vec2 p_ = gl_FragCoord.xy;
-    if (far_ > FOUR_.w * 8.0) return u_;
-    if (far_ > FOUR_.w)
-        for (int i = 0; i < 8; i++)
-            if (p_.x > MOVED[i].x && p_.y > MOVED[i].y && p_.x < MOVED[i].z && p_.y < MOVED[i].w) return u_;
-    return u_ + e_;
+    return fma(textureLod(CLEAN, at_, 0.0).rgb * (textureLod(KNOWN, at_, 0.0).x * FOUR_.w), -t_, u_);
 }
 #endif
 void main()
@@ -146,8 +180,9 @@ void main()
         }
     }
 #ifdef MADE
+    if (RIMS_.x + RIMS_.z > 0.5 && w.z >= 0.125) c = rim(c, p * SIZE.xy, gl_FragCoord.xy);      // (7.32)
     vec3 t_ = textureLod(THROUGH, u, 0.0).rgb;
-    c = fma(c, t_, stands(textureLod(UI, u, 0.0).rgb, t_, u) * s);
+    c = fma(c, t_, adds(textureLod(UI, u, 0.0).rgb, t_, u) * s);
 #endif
 #ifdef TELL
     // A test's: the last three bits of blue: 1 the newest picture, 2 the same, farther in, 3 the last one, 4 the same, farther in, 5 the newest one though it does not show him, 6 a colour of the tiles round there; 7 his outline.

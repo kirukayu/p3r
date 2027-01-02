@@ -3,6 +3,8 @@
 #   .\build.ps1          the window and the command line
 #   .\build.ps1 -All     the shader translator before them (.NET 10), and the shader compiler with the port's own shaders (MSYS2 in C:\msys64)
 #
+# nasm 3.01 (nasm.us) has to be there, in the path or as NASM: the quick ways of the two codecs that pack the game's films smaller are written for it.
+#
 # The runtime for the console is built with devkitPro's tools: make -C runtime/app FRONT=game, then runtime/npdm.sh.
 param([switch]$All)
 $ErrorActionPreference = 'Continue' # what a program says on its second output is no failure; its exit code tells
@@ -16,6 +18,9 @@ if ($All) {
     & C:\msys64\usr\bin\bash.exe -lc "cd '$unix' && bash compiler/build.sh && bash compiler/own.sh"
     if ($LASTEXITCODE) { exit $LASTEXITCODE }
 }
+
+if (-not $env:NASM) { $env:NASM = (Get-Command nasm -ErrorAction SilentlyContinue).Source }
+if (-not $env:NASM) { 'nasm is missing (nasm.us, 3.01): put it into the path, or its place into $env:NASM'; exit 1 }
 
 $cargo = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
 $rust = (& rustc --print sysroot).Trim()

@@ -13,6 +13,8 @@
 #include <string.h>
 
 #include "o2n/chainprio.h"
+#include "o2n/cheats.h"
+#include "o2n/own.h"
 #include "o2n/gfx.h"
 #include "o2n/loadfast.h"
 #include "o2n/log.h"
@@ -65,6 +67,7 @@ static struct {
     int64_t fell; /* the most a frame lately fell short of what it was to be left with (PU_LEARN) */
     int64_t cam;  /* (sf351) pictures ahead of time: from a frame's start to when the picture made with its camera is at the GPU, the most lately; 0: none was made */
     int64_t job;  /* ... and what the GPU has with it */
+    int64_t look, behind; /* (7.32) from a frame's start to its first draw of the scene, the most lately; what the GPU has to do for it before it comes to that picture, 0: nothing */
 } g = {.per = 320000ull << 8, .gpu = TICKS(30000), .cpu = TICKS(30000), .every = TICKS(30000), .alone = TICKS(70000), .span = TICKS(30000), .miss = TICKS(3000)};
 static O2nSpin g_lock = O2N_SPIN_INIT;
 
@@ -98,8 +101,9 @@ volatile uint32_t g_o2n_pace_on;
 /* (sf421) MADE: a frame that covers n refreshes draws the n - 1 pictures that come before its own (nvn_dk.c ah_look), so each refresh more costs one of them more. Everything here is reckoned as if a frame had one, and what each has on top (its own number is
    known) is added where it falls: MADE thousandths of a made picture's time. Until then a frame of three refreshes, with two pictures in it, passed for what frames cost here now: the next one was given three as well, and so on. School corridor, the camera turning: 30 to
    60 % of the frames went that way at 32 ms a frame with one picture (exp502). 0: as before. */
-enum { PU_BASE, PU_MISS, PU_LIGHT, PU_HEAVY, PU_EARLY, PU_LAST, PU_SPAN, PU_LEARN, PU_LBASE, PU_KEEP, PU_TIMES, PU_FADE, PU_LSPAN, PU_FMOST, PU_CAMERA, PU_MADE, PU_LOOK, PU_SIXTY, PU_N };
-volatile uint32_t g_o2n_pace_us[PU_N] = {7000, 700, 6000, 17000, 7000, 3000, 0, 1, 3500, 5000, 1200, 9985, 600, 28000, 2500, 1200, 1500, 8000}, g_o2n_pace_most = 4;
+/* (7.32) BEHIND: where that picture waits for the next frame's velocity pass, so much is to be left between its end and its refresh: the frame before it gets as much more in hand as that takes. */
+enum { PU_BASE, PU_MISS, PU_LIGHT, PU_HEAVY, PU_EARLY, PU_LAST, PU_SPAN, PU_LEARN, PU_LBASE, PU_KEEP, PU_TIMES, PU_FADE, PU_LSPAN, PU_FMOST, PU_CAMERA, PU_MADE, PU_LOOK, PU_SIXTY, PU_BEHIND, PU_SPARE, PU_N };
+volatile uint32_t g_o2n_pace_us[PU_N] = {7000, 700, 6000, 17000, 7000, 3000, 0, 1, 3500, 5000, 1200, 9985, 600, 28000, 2500, 1200, 1500, 8000, 3000, 0}, g_o2n_pace_most = 4;
 #define LEFT_MOST TICKS(28000) /* LEARN: never more in hand than this */
 #define NEAR_LIMIT 3000    /* us: a frame that takes this little less than it is shown for cannot make up for a late one soon: the corridor without frame
                               generation, 31.8 of 33.3 on the processor, missed a refresh every 15 to 25 s with LIGHT, none with HEAVY (sf234) */
@@ -288,6 +292,8 @@ static void frame_begins(void *engine)
     o2n_chain_here(O2N_CHAIN_GAME); /* (sf444) */
     static uint64_t last; /* the frame before began */
     o2n_fp_fresh(); /* (sf362) */
+    o2n_cheats_tick(); /* (7.32) */
+    o2n_own_tick();
     const bool freed = o2n_lf_frame(); /* (sf555) a place is being loaded behind a filled screen: nobody sees this frame. (sf572) Before the time is read: it takes some */
     uint64_t now = armGetSystemTick();
     /* What the engine would have measured. */
@@ -329,7 +335,8 @@ static void frame_begins(void *engine)
         const int64_t kept = TICKS(g_o2n_pace_us[PU_KEEP] + (least == 1u ? g_o2n_pace_us[PU_SIXTY] : 0u)) + g.fell * (int64_t)g_o2n_pace_us[PU_TIMES] / 1000;
         /* (sf528) At a refresh a frame always the same in hand, SIXTY and KEEP: with more of it (28 ms after one hitch) every one of the window's images was drawn into, waiting or shown, the next frame waited a whole refresh for one, its end came late by
            that, and so the time in hand never went down again (exp573: every fourth frame 25 to 28 ms on the game's thread instead of 7, the menu back at 30 after seconds; no picture had been late). */
-        const int64_t need = least64(most64(kept, low), least == 1u ? TICKS(g_o2n_pace_us[PU_KEEP] + g_o2n_pace_us[PU_SIXTY]) : LEFT_MOST), over = pace - (int64_t)least * per; /* over: what a frame takes longer than it is shown for: then the time in hand is used up on purpose, see HEAVY */
+        const int64_t wait = g.behind && __atomic_load_n(&g_ahead, __ATOMIC_RELAXED) ? g.behind + g.job + TICKS(g_o2n_pace_us[PU_BEHIND]) + g.miss * (int64_t)g_o2n_pace_us[PU_MISS] / 1000 - per : 0; /* (7.32) (the ends come later than expected by up to miss) */
+        const int64_t need = least64(most64(most64(kept, low), wait), least == 1u ? TICKS(g_o2n_pace_us[PU_KEEP] + g_o2n_pace_us[PU_SIXTY]) : LEFT_MOST), over = pace - (int64_t)least * per; /* over: what a frame takes longer than it is shown for: then the time in hand is used up on purpose, see HEAVY */
         const int64_t most_left = learn ? need + (LEFT_MOST - need) * (over <= 0 ? 0 : least64(over, TICKS(1000))) / TICKS(1000)
                                         : low + TICKS(g_o2n_pace_us[pace > (int64_t)least * per - TICKS(NEAR_LIMIT) ? PU_HEAVY : PU_LIGHT]);
         left = most_left;
@@ -368,7 +375,7 @@ static void frame_begins(void *engine)
         const int64_t queued = e + t;                                              /* the GPU through with it if nothing waits */
         int64_t go = most64(refresh_at(due) - MARGIN - most_left, eq + tq - TICKS(g_o2n_pace_us[PU_EARLY])) - g.alone;
         if (g_o2n_pace_us[PU_CAMERA] && g.cam && __atomic_load_n(&g_ahead, __ATOMIC_RELAXED)) { /* (sf351) the made picture for the refresh after the last frame's own */
-            go = least64(go, refresh_at(own + 1u > first ? own + 1u : first) - MARGIN - g.job - g.cam - TICKS(g_o2n_pace_us[PU_CAMERA]));
+            go = least64(go, refresh_at(own + 1u > first ? own + 1u : first) - MARGIN - g.job - (g.behind ? most64(g.cam, g.look + g.behind) : g.cam) - TICKS(g_o2n_pace_us[PU_CAMERA]));
         }
         sleep = most64(0, least64(go - (int64_t)now, SECOND / 25));
         const int64_t end = most64(queued, (int64_t)now + sleep + g.alone);
@@ -380,8 +387,8 @@ static void frame_begins(void *engine)
         const uint32_t most = g_o2n_pace_most < n ? n : g_o2n_pace_most > 4u ? 4u : g_o2n_pace_most;
         /* One picture is there for two refreshes as the game means it, more for one each. */
         const uint32_t pics = __atomic_load_n(&g_pictures, __ATOMIC_RELAXED), full = pics > 2u ? pics : 2u;
-        const int64_t last = least64(low, TICKS(g_o2n_pace_us[PU_LAST]));
-        while (n < most && spare + (int64_t)n * per - pace - (more_pictures ? extra_of(n) - extra_of(least) : 0) < (n < full && least != 1u ? low : last)) { /* (sf528) one refresh goes by what is left, not by what was missed */
+        const int64_t last = least64(low, TICKS(g_o2n_pace_us[PU_LAST])), next = most64(low, wait ? wait + TICKS(g_o2n_pace_us[PU_SPARE]) : 0); /* (7.32) next: and so much is to be left of this one that the picture behind it is there at its refresh, SPARE more than it is meant to have */
+        while (n < most && spare + (int64_t)n * per - pace - (more_pictures ? extra_of(n) - extra_of(least) : 0) < (n < full && least != 1u ? next : last)) { /* (sf528) one refresh goes by what is left, not by what was missed */
             n++;
         }
         if (more_pictures) { /* its own end moves by the pictures it draws, and the refresh it is meant for by those it covers */
@@ -564,6 +571,21 @@ void o2n_pace_camera(uint64_t tick, uint32_t job_us, uint32_t made)
         const int64_t way = least64((int64_t)(tick - f->start), SECOND / 10);
         g.cam += way > g.cam ? (way - g.cam) / 2 : (way - g.cam) / 32;
         g.job = TICKS(least64(job_us, 10000));
+    }
+    o2n_spin_unlock(&g_lock);
+}
+
+void o2n_pace_behind(uint64_t tick, uint32_t us)
+{
+    o2n_spin_lock(&g_lock);
+    const Frame *const f = &g.f[g.shown % FLY];
+    if (!us) {
+        g.behind = g.look = 0;
+    } else if (g.begun != g.shown && f->paced && tick > f->start) {
+        const int64_t way = least64((int64_t)(tick - f->start), SECOND / 10), b = TICKS(least64(us, 30000));
+        g.look += way > g.look ? (way - g.look) / 2 : (way - g.look) / 32;
+        g.behind += b > g.behind ? (b - g.behind) / 2 : (b - g.behind) / 32;
+        g.behind = g.behind ? g.behind : 1;
     }
     o2n_spin_unlock(&g_lock);
 }

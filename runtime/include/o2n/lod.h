@@ -81,6 +81,7 @@ typedef struct {
 
 /* The pack's head and key table; the reader thread. false: no pack or an unsound one (said in the log). */
 bool o2n_lod_open(const char *path);
+uint32_t o2n_lod_meshes(void); /* how many meshes the pack knows, 0: none is open */
 /* The pool: made by the caller at the first need; o2n_lod_pool(NULL, 0, 0) drops everything in it (the device is gone). */
 bool o2n_lod_wants_pool(void);
 void o2n_lod_pool(void *cpu, uint64_t gpu, uint32_t bytes);
@@ -103,6 +104,10 @@ uint32_t o2n_lod_parts(const O2nLodUse *u);
 uint32_t o2n_lod_bone(const O2nLodUse *u);
 /* Its material moves it by pictures (the crowd's animations): the lists were judged in those poses, the boxes hold them all. */
 bool o2n_lod_posed(const O2nLodUse *u);
+/* (7.32) A mesh with bones all of which goes with one of them (but for parts whose boxes say they are everywhere): its parts may be left out for where they are. */
+bool o2n_lod_stiff(const O2nLodUse *u);
+/* The box round all of a draw's parts, in the mesh: middle and half sizes. */
+void o2n_lod_box(const O2nLodUse *u, float c[3], float h[3]);
 /* This draw goes out as the game's though its mesh is known: so must the mesh's other draws of the view. false: that was known. */
 bool o2n_lod_ban(O2nLodUse *u);
 /* A list counts as thinner only if it saves so many triangles of its part (a draw cut in pieces for less costs more than it saves). */

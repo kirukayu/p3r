@@ -42,6 +42,10 @@
 #include "o2n/nvn_cmd.h"
 #include "o2n/nvn_fmt.h"
 #include "o2n/log.h"
+#include "o2n/cheats.h"
+#include "o2n/own.h"
+#include "o2n/objects.h"
+#include "o2n/mods.h"
 #include "o2n/movie.h"
 #include "o2n/vdec.h"
 #include "o2n/npdm.h"
@@ -63,8 +67,14 @@
 #include "o2n/posefix.h"  /* (sf223) */
 #include "o2n/gccalm.h"   /* (sf245) */
 #include "o2n/camstep.h"  /* (sf261) */
+#include "o2n/puts.h"
+#include "o2n/soundpack.h"
+#include "o2n/stubs.h"
 #include "o2n/unpack.h"
 #include "o2n/loadfast.h"
+#include "o2n/films.h"
+#include "o2n/sounds.h"
+#include "o2n/tint.h"
 #include "o2n/rtpool.h" /* (sf271) */
 #include "o2n/navwork.h"  /* (sf252) */
 #include "o2n/screentime.h"
@@ -142,6 +152,7 @@ typedef struct {
     const O2nPatch *nro_patches;
     uint32_t nro_patch_count;
     bool heap, code_mapped, stack_mapped;
+    bool sounds; /* (7.32) mods may play theirs */
 } Boot;
 
 static Boot g_b;
@@ -836,6 +847,35 @@ static void o2n_save_user_tick(void); /* P3R fork, below */
 /* (sf204) for reads from the PC: the supervisor's rounds, what they took in us, the longest, those over 1 ms. */
 volatile uint32_t g_o2n_sup_us[4];
 
+/* (7.32) What the last fixes saw, a line in the log after three minutes and then every ten: the log of a player holds errors only otherwise. */
+extern volatile uint32_t g_o2n_uie_masks[3], g_o2n_idle_n[6]; /* nvn_dk.c, idle.h */
+extern volatile uint32_t g_o2n_free_least; /* gate.c */
+static void tally_tick(void)
+{
+    static u64 next;
+    static uint32_t least = ~0u;
+    const uint32_t frames = __atomic_load_n(&g_o2n_gfx.frames, __ATOMIC_RELAXED), room = g_o2n_texpool_now[2];
+    if (!frames) {
+        return;
+    }
+    if (frames > 300u && room && room < least) {
+        least = room;
+    }
+    const u64 now = armTicksToNs(armGetSystemTick()) / 1000000000ull;
+    if (!next) {
+        next = now + 180u;
+    }
+    if (now < next) {
+        return;
+    }
+    next = now + 600u;
+    O2N_HEAD("so far: %u frames, frame generation %s; masks of the interface: %u torn, %u stayed for what shows, %u the other way round; poses: %u looked at, %u seen before (order %u to %u), %u not read, %u other", frames,
+             g_o2n_fg_on ? "on" : "off", g_o2n_uie_masks[0], g_o2n_uie_masks[1], g_o2n_uie_masks[2], g_o2n_idle_n[0], g_o2n_idle_n[1], g_o2n_idle_n[2], g_o2n_idle_n[3], g_o2n_idle_n[4], g_o2n_idle_n[5]);
+    O2N_HEAD("memory so far: textures %u MB of %u, room %u MB, the least %u, the least left %u; targets %ux%u: %u changes, emptied %u, left alone %u + %u, let go of first %u (%u us)", g_o2n_texpool_now[1],
+             g_o2n_texpool_now[0], room, least == ~0u ? 0u : least, g_o2n_free_least == ~0u ? 0u : g_o2n_free_least, g_o2n_rt_size_n[3] & 0xFFFFu, g_o2n_rt_size_n[3] >> 16, g_o2n_rt_size_n[2], g_o2n_rt_n[1],
+             g_o2n_rt_n[0], g_o2n_rt_hold_n[1], g_o2n_rt_hold_n[2], g_o2n_rt_hold_n[3]);
+}
+
 static void supervise(Handle game_thread)
 {
     svcSetThreadPriority(CUR_THREAD_HANDLE, SUPERVISOR_PRIORITY);
@@ -870,6 +910,10 @@ static void supervise(Handle game_thread)
         o2n_stall_gap_tick();
         o2n_save_user_tick();
         o2n_saves_tick(); /* (sf581) */
+        o2n_mods_tick(__atomic_load_n(&g_o2n_gfx.frames, __ATOMIC_RELAXED)); /* (7.32) */
+        o2n_objects_tick(); /* (7.32) */
+        o2n_films_rest(); /* (7.32) */
+        tally_tick();
         o2n_diagfile_tick(); /* one write of a diagnostic file, if one is queued */
         /* (sf204) the lines below only when the log takes them: at this priority they hold up whatever runs on this core */
         if (o2n_log_get_level() < O2N_LOG_INFO && armTicksToNs(armGetSystemTick() - last) >= STATUS_EVERY_NS) {
@@ -976,6 +1020,9 @@ static void supervise(Handle game_thread)
     O2N_INFO("game stopped: %s%s%s (code 0x%lx, 0x%lx, 0x%lx) at %s on thread %lu", rname,
              s->what[0] ? ": " : "", s->what, (unsigned long)s->code, (unsigned long)s->arg0,
              (unsigned long)s->arg1, site, (unsigned long)s->thread_id);
+    if (reason != O2N_STOP_EXIT) {
+        o2n_mods_fell(); /* (7.32) */
+    }
 
     O2N_INFO("svc counts:");
     char line[200];
@@ -1066,9 +1113,13 @@ static const char *clocks_label(u32 conf)
 /* P3R fork: the game's save data and the SD card, at boot while sm is open. Each user's
    account save of this title that exists is copied to <game>/save-backup/<uid>/ (a backup,
    and the way to read what the game writes). Root files only (P3R keeps /SaveData001..015
-   there). (sf581) What comes from the card into them is the menu's to ask for: saves.c. */
+   there). (sf581) What comes from the card into them is the menu's to ask for: saves.c.
+   The copy of the start before goes only once the new one lies beside it whole: a card that is full or a console
+   that goes off half way would otherwise leave neither. An empty file is nothing to keep, and takes no copy's place. */
 static bool save_copy(const char *from, const char *to)
 {
+    char part[528];
+    snprintf(part, sizeof(part), "%s.new", to);
     FILE *f = fopen(from, "rb");
     if (!f) {
         return false;
@@ -1076,13 +1127,20 @@ static bool save_copy(const char *from, const char *to)
     bool ok = false;
     if (fseek(f, 0, SEEK_END) == 0) {
         long n = ftell(f);
-        if (n >= 0 && fseek(f, 0, SEEK_SET) == 0) {
-            uint8_t *b = malloc(n ? (size_t)n : 1);
+        ok = n == 0;
+        if (n > 0 && fseek(f, 0, SEEK_SET) == 0) {
+            uint8_t *b = malloc((size_t)n);
             if (b && fread(b, 1, (size_t)n, f) == (size_t)n) {
-                FILE *o = fopen(to, "wb");
+                FILE *o = fopen(part, "wb");
                 if (o) {
                     ok = fwrite(b, 1, (size_t)n, o) == (size_t)n;
                     ok = fclose(o) == 0 && ok;
+                    if (ok) {
+                        remove(to); /* a rename does not take the place of a file here */
+                        ok = rename(part, to) == 0;
+                    } else {
+                        remove(part);
+                    }
                 }
             }
             free(b);
@@ -1251,6 +1309,10 @@ static void save_transfer(const O2nConfig *cfg)
             closedir(d);
         }
         unsigned removed = 0;
+        if (removal && failed) { /* nothing goes that has no copy: at the next start, perhaps */
+            O2N_ERR("saves: user %s: %u file(s) could not be backed up: nothing named in save-remove is deleted", uid, failed);
+            removal = false;
+        }
         if (removal) {
             DIR *rd = opendir(rem);
             if (rd) {
@@ -1280,7 +1342,10 @@ static void save_transfer(const O2nConfig *cfg)
         snprintf(to, sizeof(to), "%s/save-remove.done", dir);
         save_drop_dir(to);
         if (rename(rem, to) != 0) {
-            O2N_ERR("saves: save-remove could not be renamed to save-remove.done");
+            /* A folder inside the old one keeps it where it is. The names must not stay all the same, or every start from now on would
+               empty those slots again, whatever has been saved in them since. */
+            save_drop_dir(rem);
+            O2N_ERR("saves: save-remove could not be renamed to save-remove.done: its files are deleted instead");
         }
     }
 }
@@ -1373,6 +1438,132 @@ static void focus_changed(int focus)
 }
 
 uint32_t g_o2n_once_files;
+
+/* P3R fork (7.32), the menu's row Quick start. The title knows two ways to begin: with the notices, the network's question, the logos and the opening, or, when one comes back to it out of the game, at "press any button". A byte of the
+   game's says which, and the branch on it is left out. Found by the two words, which stand together once in the program; 1: changed, 2: it could be. */
+extern volatile uint32_t g_o2n_quick;
+static void quick_put(const O2nModuleLayout *ml, bool on)
+{
+    uint8_t *const img = (uint8_t *)(uintptr_t)(g_b.src + ml->offset);
+    uint32_t at = 0, n = 0;
+    for (uint32_t i = 0; i + 8u <= ml->hdr.seg[0].size; i += 4u) {
+        if (o2n_rd32(img + i) == 0x39474408u /* ldrb w8, [x0, #0x1d1] */ && o2n_rd32(img + i + 4u) == 0x34000308u /* cbz w8 */) {
+            at = i + 4u;
+            n++;
+        }
+    }
+    if (n != 1u) {
+        O2N_ERR("%-8s quick start: the title's first step is not where it was (%u places)", ml->name, n);
+        return;
+    }
+    g_o2n_quick = on ? 1u : 2u;
+    if (on) {
+        o2n_wr32(img + at, 0xd503201fu);
+        O2N_INFO("%-8s the title begins at once (Quick start, +0x%x)", ml->name, at);
+    }
+}
+
+/* P3R fork (7.32): a title that was built with one language of voices holds a file that says so beside its archives, and the other one is not in them: the game is not to ask for it, whatever its settings
+   say. One function sets the language (w0: the English ones). It keeps w0 on its stack, and has jumps to the very next instruction: that is room enough to say it ourselves. */
+static void voices_put(const O2nModuleLayout *ml)
+{
+    uint32_t files = 0, at = 0, n = 0;
+    const O2nTitleFile *const f = o2n_title_files(true, &files);
+    int want = -1;
+    for (uint32_t i = 0; f && i < files; i++) {
+        want = strcmp(f[i].path, "voices-en") == 0 ? 1 : strcmp(f[i].path, "voices-ja") == 0 ? 0 : want;
+    }
+    if (want < 0) {
+        return;
+    }
+    enum { KEEP = 0x381fe3a0, TAKE = 0x385fe3a9, ON = 0x14000001 }; /* sturb w0, [x29, #-2]; ldurb w9, [x29, #-2]; b to the next */
+    uint8_t *const img = (uint8_t *)(uintptr_t)(g_b.src + ml->offset);
+    for (uint32_t i = 0; i + 76u <= ml->hdr.seg[0].size; i += 4u) {
+        if (o2n_rd32(img + i) == (uint32_t)KEEP && o2n_rd32(img + i + 12u) == 0x370000c8u /* tbnz w8, #0 */ && o2n_rd32(img + i + 16u) == (uint32_t)ON &&
+            o2n_rd32(img + i + 44u) == (uint32_t)TAKE && o2n_rd32(img + i + 72u) == (uint32_t)ON) {
+            at = i;
+            n++;
+        }
+    }
+    if (n != 1u) {
+        O2N_ERR("%-8s voices: the function that sets their language is not where it was (%u places)", ml->name, n);
+        return;
+    }
+    if (want) {
+        o2n_wr32(img + at, 0x52800020u);       /* mov w0, #1 */
+        o2n_wr32(img + at + 16u, (uint32_t)KEEP);
+        o2n_wr32(img + at + 44u, 0x2a0003e9u); /* mov w9, w0 */
+        o2n_wr32(img + at + 72u, (uint32_t)KEEP);
+    } else {
+        o2n_wr32(img + at, 0x381fe3bfu);       /* sturb wzr, [x29, #-2] */
+    }
+    O2N_INFO("%-8s the title has only the %s voices (+0x%x)", ml->name, want ? "English" : "Japanese", at);
+}
+
+/* P3R fork (7.32): what sounds.c wraps and calls, all by the names the game's program has for it. Nothing is touched unless all of it is there. */
+static void sounds_put(const O2nModuleLayout *ml, O2nRewriteTarget *t)
+{
+    uint8_t *const img = (uint8_t *)(uintptr_t)(g_b.src + ml->offset);
+    static uint64_t off[40];
+    uint32_t n;
+    const O2nSoundSym *const s = o2n_sounds_syms(&n);
+    for (uint32_t i = 0; i < n && i < sizeof(off) / sizeof(off[0]); i++) {
+        off[i] = s[i].object ? o2n_hook_find_object(img, ml->size, &ml->hdr, s[i].name) : o2n_hook_find(img, ml->size, &ml->hdr, s[i].name);
+        if (!off[i]) {
+            O2N_ERR("%-8s sounds of mods: the game has no %s; they are not played", ml->name, s[i].name);
+            return;
+        }
+    }
+    const char *const other = o2n_sounds_look(img, ml->hdr.seg[0].size, off);
+    if (other) {
+        O2N_ERR("%-8s sounds of mods: %s is not where it was; they are not played", ml->name, other);
+        return;
+    }
+    for (uint32_t i = 0; i < n; i++) {
+        if (s[i].at && !s[i].target) {
+            *s[i].at = g_b.dst + ml->offset + off[i];
+        }
+    }
+    for (uint32_t i = 0; i < n; i++) {
+        char why[96] = "";
+        const uint32_t first = o2n_rd32(img + off[i]);
+        bool ok = true;
+        if (s[i].target && (first & 0xFC000000u) == 0x14000000u) { /* nothing but a jump to where it lies */
+            *s[i].at = g_b.dst + ml->offset + off[i] + (uint64_t)((int64_t)((uint64_t)first << 38) >> 36);
+            ok = o2n_hook_install_at(img, ml->hdr.seg[0].size, g_b.dst + ml->offset, t, off[i], 0, s[i].target, why, sizeof(why));
+        } else if (s[i].target) {
+            ok = o2n_hook_install_wrap_at(img, ml->hdr.seg[0].size, g_b.dst + ml->offset, t, off[i], s[i].target, s[i].at, why, sizeof(why));
+        }
+        if (!ok) {
+            O2N_ERR("%-8s sounds of mods: %s: %s; they are not played", ml->name, s[i].name, why);
+            return; /* those before it only hand on what they are asked */
+        }
+    }
+    g_b.sounds = true;
+    char why[96] = "it is not where it was";
+    uint64_t own = 0;
+    const uint64_t battle = o2n_sounds_battle(img, ml->hdr.seg[0].size);
+    if (battle && o2n_hook_install_wrap_at(img, ml->hdr.seg[0].size, g_b.dst + ml->offset, t, battle, o2n_sounds_battle_target(), &own, why, sizeof(why))) {
+        o2n_sounds_battle_ready(img, g_b.dst + ml->offset, battle, own);
+    } else {
+        O2N_ERR("%-8s sounds of mods: the call for a battle's song: %s; battles keep the game's songs", ml->name, why);
+    }
+    O2N_INFO("%-8s mods may play sounds of their own", ml->name);
+}
+
+/* P3R fork (7.32): films of mods in the library's own old kind get their colours in the order the game goes by (films.c). */
+static void films_put(const O2nModuleLayout *ml, O2nRewriteTarget *t)
+{
+    uint8_t *const img = (uint8_t *)(uintptr_t)(g_b.src + ml->offset);
+    const uint64_t off = o2n_hook_find(img, ml->size, &ml->hdr, O2N_FILMS_REFER);
+    char why[96] = "the game has none";
+    uint64_t own = 0;
+    if (off && o2n_hook_install_wrap_at(img, ml->hdr.seg[0].size, g_b.dst + ml->offset, t, off, o2n_films_target(), &own, why, sizeof(why))) {
+        o2n_films_ready(own);
+    } else {
+        O2N_ERR("%-8s films of mods: %s: %s; some may come out violet", ml->name, O2N_FILMS_REFER, why);
+    }
+}
 
 int o2n_boot(const O2nConfig *cfg, const O2nGameInfo *gi, const char *game,
              const O2nBootHooks *hooks, char *err, size_t errsz)
@@ -1713,6 +1904,9 @@ int o2n_boot(const O2nConfig *cfg, const O2nGameInfo *gi, const char *game,
         FAIL("%s line %u: texture_boost must be a hex offset in main (a multiple of 8) and 100 to 1600 per cent, beside texture_pool", O2N_GAME_INFO_NAME,
              gi->texture_boost_bad_line);
     }
+    if (gi->stubs_bad_line) { /* (7.32) */
+        FAIL("%s line %u: shader_stubs must be <module>+0x<offset> 0x<word there> and two offsets in the same module", O2N_GAME_INFO_NAME, gi->stubs_bad_line);
+    }
     if (gi->unpack_bad_line) { /* (sf544) */
         FAIL("%s line %u: fast_unlock and fast_unpack must be <module>+0x<offset> 0x<word there>", O2N_GAME_INFO_NAME, gi->unpack_bad_line);
     }
@@ -1800,6 +1994,12 @@ int o2n_boot(const O2nConfig *cfg, const O2nGameInfo *gi, const char *game,
     }
     if (gi->targets_floor_bad_line) {
         FAIL("%s line %u: targets_floor must be <module>+0x<offset> 0x<word there>", O2N_GAME_INFO_NAME, gi->targets_floor_bad_line);
+    }
+    if (gi->objects_bad_line) {
+        FAIL("%s line %u: objects must be <module>+0x<offset> 0x<word there>", O2N_GAME_INFO_NAME, gi->objects_bad_line);
+    }
+    if (gi->cheats_bad_line) {
+        FAIL("%s line %u: cheats must be <module>+0x<offset> 0x<word there>", O2N_GAME_INFO_NAME, gi->cheats_bad_line);
     }
     if (gi->keep_targets_bad_line) {
         FAIL("%s line %u: keep_targets must be <module>+0x<offset> 0x<word there>", O2N_GAME_INFO_NAME, gi->keep_targets_bad_line);
@@ -2243,6 +2443,7 @@ int o2n_boot(const O2nConfig *cfg, const O2nGameInfo *gi, const char *game,
     }
     patch_words += o2n_hook_reserve_words(g_o2n_gfx_hook_count);
     patch_words += o2n_hook_reserve_words(6u); /* (sf364) addon */
+    patch_words += 2u * o2n_hook_reserve_words(1); /* (7.32) films */
     patch_words += o2n_hook_reserve_words(g_o2n_movie_hook_count);
     patch_words += o2n_hook_reserve_words(g_o2n_vdec_hook_count);
     patch_words += o2n_hook_reserve_words(O2N_GAME_LOG_MAX);
@@ -2258,7 +2459,12 @@ int o2n_boot(const O2nConfig *cfg, const O2nGameInfo *gi, const char *game,
     patch_words += 2u * o2n_hook_reserve_words(1);           /* (sf252) nav_behind's */
     patch_words += 6u * o2n_hook_reserve_words(1);           /* (sf261, sf262, sf273) camera_step's three */
     patch_words += 4u * o2n_hook_reserve_words(1);           /* (sf271) keep_targets', (sf440) targets_floor's */
+    patch_words += 2u * (1u + O2N_CH_ALSO) * o2n_hook_reserve_words(1); /* (7.32) cheats' */
+    patch_words += 2u * O2N_OWN_N * o2n_hook_reserve_words(1); /* (7.32) own.c's */
+    patch_words += 6u * o2n_hook_reserve_words(1);           /* (7.32) objects' three */
+    patch_words += 8u * (o2n_hook_reserve_words(1) + O2N_WRAP_FAR_WORDS); /* (7.32) the sounds' of mods */
     patch_words += 4u * o2n_hook_reserve_words(1);           /* (sf544) fast_unlock's, fast_unpack's */
+    patch_words += 2u * o2n_hook_reserve_words(1);           /* (7.32) shader_stubs' */
     patch_words += o2n_anim_reserve_words();                 /* (sf182) anim_fast */
     patch_words += o2n_bind_reserve_words();                 /* (sf184) bind_fast */
     patch_words += o2n_work_reserve_words();                 /* (sf328) anim_work */
@@ -2291,7 +2497,9 @@ int o2n_boot(const O2nConfig *cfg, const O2nGameInfo *gi, const char *game,
        graphics service hands it to am on the game's own am session, after
        game entry (gfx_service.c record_start), when no cleanup() can shrink
        the heap over it any more. */
-    if (cfg->video_capture) {
+    char pm_dir[O2N_PATH_MAX];
+    snprintf(pm_dir, sizeof(pm_dir), "%s/%s", O2N_GAMES_DIR, game);
+    if (cfg->video_capture || (gi->port_menu && o2n_pm_saved(pm_dir, "video", 0) == 1u)) { /* (7.32) the menu's row Video recording */
         uint64_t with = g_b.extra + O2N_VIDEO_CAPTURE_BYTES;
         rc = o2n_heap_set_extra(with, NULL);
         if (R_FAILED(rc)) {
@@ -2831,8 +3039,121 @@ int o2n_boot(const O2nConfig *cfg, const O2nGameInfo *gi, const char *game,
             if (orig) {
                 o2n_rt_ready(orig);
                 O2N_INFO("%-8s the scene's targets stay in the engine's pool while the pause menu is open (keep_targets +0x%x)", ml->name, g->offset);
+                /* (sf584) pacibsp; sub sp, sp, #0x80; stp x29, x30, [sp, #0x20]; ...; str w0, [sp, #0xc]: its one argument */
+                const uint32_t f = g->offset - O2N_RT_FLUSH_FROM_EMPTY;
+                if (o2n_rd32(img + f) == 0xd503237fu && o2n_rd32(img + f + 4u) == 0xd10203ffu && o2n_rd32(img + f + 8u) == 0xa9027bfdu && o2n_rd32(img + f + 0x28u) == 0xb9000fe0u &&
+                    o2n_rd32(img + f + 0x108u) == 0xf9478100u /* ldr x0, [x8, #0xf00]: GDynamicRHI */ && o2n_rd32(img + f + O2N_RT_RELEASE) == 0x39421008u /* ldrb w8, [x0, #0x84] */) {
+                    o2n_rt_flush_ready(g_b.dst + ml->offset + f);
+                } else {
+                    O2N_ERR("%-8s what deletes the engine's old targets is not at +0x%x: they go when the engine lets them", ml->name, f);
+                }
             } else {
                 O2N_ERR("%-8s keep_targets +0x%x: %s; the pool is emptied as the engine has it", ml->name, g->offset, why);
+            }
+        }
+        /* P3R fork (7.32), sounds of mods */
+        char snd_dir[O2N_PATH_MAX];
+        snprintf(snd_dir, sizeof(snd_dir), "%s/%s", O2N_GAMES_DIR, game);
+        if (o2n_title()) {
+            o2n_mods_start(snd_dir); /* here already: a mod may want words of the program to be others */
+        }
+        for (uint32_t m = 0; m < g_b.lay.count && wrc == 0; m++) {
+            if (strcmp(g_b.lay.mod[m].name, "main") == 0 && o2n_title()) {
+                o2n_mods_words((uint8_t *)(uintptr_t)(g_b.src + g_b.lay.mod[m].offset), g_b.lay.mod[m].hdr.seg[0].size);
+            }
+            if (strcmp(g_b.lay.mod[m].name, "main") == 0 && o2n_title() && o2n_sounds_there(snd_dir)) {
+                sounds_put(&g_b.lay.mod[m], &t);
+            }
+            if (strcmp(g_b.lay.mod[m].name, "main") == 0) {
+                films_put(&g_b.lay.mod[m], &t);
+            }
+            if (strcmp(g_b.lay.mod[m].name, "main") == 0 && o2n_title()) {
+                voices_put(&g_b.lay.mod[m]);
+            }
+            if (strcmp(g_b.lay.mod[m].name, "main") == 0 && o2n_title() && gi->port_menu) {
+                quick_put(&g_b.lay.mod[m], o2n_pm_saved(snd_dir, "quick", 0) == 1u);
+            }
+        }
+        /* P3R fork (7.32), what mods change in the game's own things: nothing is wrapped when no mod asks for it */
+        char obj_dir[O2N_PATH_MAX];
+        snprintf(obj_dir, sizeof(obj_dir), "%s/%s", O2N_GAMES_DIR, game);
+        for (uint32_t m = 0; m < g_b.lay.count && wrc == 0 && gi->objects && o2n_title() && o2n_objects_there(obj_dir); m++) {
+            const O2nModuleLayout *ml = &g_b.lay.mod[m];
+            const O2nPatch *g = &gi->objects_at;
+            if (strcmp(ml->name, g->module) != 0) {
+                continue;
+            }
+            uint8_t *img = (uint8_t *)(uintptr_t)(g_b.src + ml->offset);
+            char why[96] = "";
+            uint64_t orig = 0;
+            const char *const other = o2n_objects_look(img, ml->hdr.seg[0].size, g->offset);
+            if (!other) {
+                (void)o2n_hook_install_wrap_at(img, ml->hdr.seg[0].size, g_b.dst + ml->offset, &t, g->offset, o2n_objects_target(), &orig, why, sizeof(why));
+            }
+            if (orig) {
+                o2n_objects_ready(orig, g_b.dst + ml->offset + g->offset);
+                int64_t from;
+                uint64_t to, own;
+                for (uint32_t k = 0; o2n_objects_also(k, &from, &to); k++) {
+                    if (o2n_hook_install_wrap_at(img, ml->hdr.seg[0].size, g_b.dst + ml->offset, &t, (uint32_t)((int64_t)g->offset + from), to, &own, why, sizeof(why))) {
+                        o2n_objects_also_ready(k, own);
+                    } else {
+                        O2N_ERR("%-8s objects, %u: %s", ml->name, k, why);
+                    }
+                }
+                O2N_INFO("%-8s mods can change the game's own things (objects +0x%x)", ml->name, g->offset);
+            } else {
+                O2N_ERR("%-8s objects +0x%x: %s%s; mods change nothing", ml->name, g->offset, other ? "another function for " : "", other ? other : why);
+            }
+        }
+        /* P3R fork (7.32), cheats */
+        for (uint32_t m = 0; m < g_b.lay.count && wrc == 0 && gi->cheats; m++) {
+            const O2nModuleLayout *ml = &g_b.lay.mod[m];
+            const O2nPatch *g = &gi->cheats_at;
+            if (strcmp(ml->name, g->module) != 0) {
+                continue;
+            }
+            uint8_t *img = (uint8_t *)(uintptr_t)(g_b.src + ml->offset);
+            char why[96] = "";
+            uint64_t orig = 0;
+            const char *const other = o2n_cheats_look(img, ml->hdr.seg[0].size, g->offset);
+            if (!other) {
+                (void)o2n_hook_install_wrap_at(img, ml->hdr.seg[0].size, g_b.dst + ml->offset, &t, g->offset, o2n_cheats_target(), &orig, why, sizeof(why));
+            }
+            if (orig) {
+                o2n_cheats_ready(orig, g_b.dst + ml->offset + g->offset);
+                int64_t from;
+                uint64_t to, own;
+                for (uint32_t k = 0; o2n_cheats_also(k, &from, &to); k++) {
+                    if (o2n_hook_install_wrap_at(img, ml->hdr.seg[0].size, g_b.dst + ml->offset, &t, (uint32_t)((int64_t)g->offset + from), to, &own, why, sizeof(why))) {
+                        o2n_cheats_also_ready(k, own);
+                    } else {
+                        O2N_ERR("%-8s cheats, %u: %s", ml->name, k, why);
+                    }
+                }
+                O2N_INFO("%-8s the port menu has a page Cheats (cheats +0x%x)", ml->name, g->offset);
+            } else {
+                O2N_ERR("%-8s cheats +0x%x: %s%s; no page Cheats", ml->name, g->offset, other ? "another function for " : "", other ? other : why);
+            }
+        }
+        /* P3R fork (7.32), what some mods' own programs do */
+        for (uint32_t m = 0; m < g_b.lay.count && wrc == 0 && o2n_title(); m++) {
+            const O2nModuleLayout *ml = &g_b.lay.mod[m];
+            uint8_t *img = (uint8_t *)(uintptr_t)(g_b.src + ml->offset);
+            for (uint32_t k = 0; k < O2N_OWN_N && strcmp(ml->name, "main") == 0; k++) {
+                char why[96] = "";
+                uint64_t orig = 0;
+                const char *other = NULL;
+                const uint32_t at = o2n_own_look(k, img, ml->hdr.seg[0].size, &other);
+                if (at && !other) {
+                    (void)o2n_hook_install_wrap_at(img, ml->hdr.seg[0].size, g_b.dst + ml->offset, &t, at, o2n_own_target(k), &orig, why, sizeof(why));
+                }
+                if (orig) {
+                    o2n_own_ready(k, orig, g_b.dst + ml->offset);
+                    O2N_INFO("%-8s a mod's wish %u: +0x%x", ml->name, k, at);
+                } else if (at) {
+                    O2N_ERR("%-8s a mod's wish %u, +0x%x: %s%s", ml->name, k, at, other ? "another function for " : "", other ? other : why);
+                }
             }
         }
         /* P3R fork (sf440), targets_floor */
@@ -2858,7 +3179,9 @@ int o2n_boot(const O2nConfig *cfg, const O2nGameInfo *gi, const char *game,
                 O2N_ERR("%-8s targets_floor +0x%x: %s; the targets' size is the engine's", ml->name, g->offset, why);
             }
         }
+        (void)o2n_soundpack_start(); /* (7.32) the engine may ask for a packed sound as soon as fast_unpack is in */
         /* P3R fork (sf544), fast_unlock, fast_unpack; each works alone. */
+        bool unpacks = false;
         for (uint32_t i = 0; i < g_b.lay.count * 2u && wrc == 0; i++) {
             const O2nModuleLayout *ml = &g_b.lay.mod[i % g_b.lay.count];
             const uint32_t k = i / g_b.lay.count;
@@ -2880,6 +3203,34 @@ int o2n_boot(const O2nConfig *cfg, const O2nGameInfo *gi, const char *game,
                 O2N_INFO("%-8s the game's files are %s (%s +0x%x)", ml->name, k ? "unpacked by libdeflate" : "unlocked by the processor's own instructions", k ? "fast_unpack" : "fast_unlock", g->offset);
             } else {
                 O2N_ERR("%-8s %s +0x%x: %s; the engine does it as ever", ml->name, k ? "fast_unpack" : "fast_unlock", g->offset, why);
+            }
+            unpacks |= k && orig;
+        }
+        /* P3R fork (7.32), shader_stubs: only behind a fast_unpack that is in, which hands the records out */
+        if (gi->stubs && unpacks && wrc == 0) {
+            (void)(o2n_stubs_read(o2n_nvn_game_dir()) || o2n_stubs_read(obj_dir)); /* the title's own; a test's on the card where the title has none */
+        }
+        for (uint32_t m = 0; m < g_b.lay.count && wrc == 0 && gi->stubs && unpacks && o2n_stubs_target(); m++) {
+            const O2nModuleLayout *ml = &g_b.lay.mod[m];
+            const O2nPatch *g = &gi->stubs_at;
+            if (strcmp(ml->name, g->module) != 0) {
+                continue;
+            }
+            uint8_t *img = (uint8_t *)(uintptr_t)(g_b.src + ml->offset);
+            char why[96] = "not in its text";
+            uint64_t orig = 0;
+            const uint32_t size = ml->hdr.seg[0].size;
+            const uint32_t have = g->offset + 4u < size && gi->stubs_memory[0] + 4u < size && gi->stubs_memory[1] + 4u < size ? o2n_rd32(img + g->offset) : 0u;
+            if (have && have != g->old_word) {
+                o2n_snprintf(why, sizeof(why), "the word there is 0x%08x, not 0x%08x", have, g->old_word);
+            } else if (have) {
+                (void)o2n_hook_install_wrap_at(img, size, g_b.dst + ml->offset, &t, g->offset, o2n_stubs_target(), &orig, why, sizeof(why));
+            }
+            if (orig) {
+                o2n_stubs_ready(orig, g_b.dst + ml->offset + gi->stubs_memory[0], g_b.dst + ml->offset + gi->stubs_memory[1]);
+                O2N_INFO("%-8s the Switch 2's shader code does not stay in memory (shader_stubs +0x%x)", ml->name, g->offset);
+            } else {
+                O2N_ERR("%-8s shader_stubs +0x%x: %s; the Switch 2's shader code stays in memory", ml->name, g->offset, why);
             }
         }
         /* P3R fork (sf261, sf262, sf273), camera_step: the camera's, the hero's, the sticks'; each works alone. */
@@ -3904,7 +4255,34 @@ int o2n_boot(const O2nConfig *cfg, const O2nGameInfo *gi, const char *game,
     if (o2n_title()) {
         o2n_strlcpy(g_b.dump.romfs, o2n_title_loose() ? o2n_title_loose() : O2N_TITLE_GAME, sizeof(g_b.dump.romfs));
     }
-    if (o2n_romfs_start(g_b.dump.romfs, hide, gi->romfs_hide_count)) {
+    if (o2n_title()) { /* (7.32) */
+        char dir[O2N_PATH_MAX];
+        snprintf(dir, sizeof(dir), "%s/%s", O2N_GAMES_DIR, game);
+        (void)o2n_objects_read(dir); /* (7.32) */
+    }
+    const bool romfs = o2n_romfs_start(g_b.dump.romfs, hide, gi->romfs_hide_count);
+    if (romfs && o2n_romfs_io_find("xrd777/Content/Paks/pakchunk0-SageB.utoc") >= 0) { /* (7.32) the builder has packed the game's newer archives anew: without the Switch 2's shader code in them */
+        char dir[O2N_PATH_MAX];
+        snprintf(dir, sizeof(dir), "%s/%s", O2N_GAMES_DIR, game);
+        if (!o2n_stubs_on()) {
+            FAIL("the game's files are packed by a newer builder than this port's: install the port out of the same build (%s)", O2N_STUB_FILE);
+        }
+        if (!o2n_puts_read(o2n_nvn_game_dir()) && !o2n_puts_read(dir)) {
+            O2N_ERR("puts: there is no sound %s: the game's packages stay as they are", O2N_PUTS_FILE);
+        }
+        O2N_INFO("romfs: the game's newer archives are packed anew (%u choices of changes)", o2n_puts_sets());
+    }
+    if (o2n_title()) { /* (7.32) */
+        char dir[O2N_PATH_MAX];
+        snprintf(dir, sizeof(dir), "%s/%s", O2N_GAMES_DIR, game);
+        o2n_tint_start(dir);
+    }
+    if (o2n_title() && g_b.sounds) { /* (7.32) */
+        char dir[O2N_PATH_MAX];
+        snprintf(dir, sizeof(dir), "%s/%s", O2N_GAMES_DIR, game);
+        o2n_sounds_start(dir);
+    }
+    if (romfs) {
         /* Ranges of RomFS files served from movies.pack (o2n/romfs.h). */
         char ovl[O2N_PATH_MAX];
         if (snprintf(ovl, sizeof(ovl), "%s/%s", o2n_nvn_game_dir(), O2N_ROVL_NAME) <

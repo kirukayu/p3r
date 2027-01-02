@@ -73,6 +73,16 @@ pub fn given(paths: &[PathBuf]) -> Vec<Save> {
     all
 }
 
+/// Are there saves among these names of files?
+pub fn among_names(names: &[&str]) -> bool {
+    names.iter().any(|n| named(Path::new(n.rsplit(['/', '\\']).next().unwrap_or(n))).is_some() && n.to_ascii_lowercase().ends_with(".sav"))
+}
+
+/// The saves in an archive, or anywhere below a folder; `to`: where they lie until they are wanted.
+pub fn inside(p: &Path, to: &Path) -> Vec<Save> {
+    given(&crate::mods::pulled(p, ".sav", to))
+}
+
 fn newest(s: &Save) -> Option<std::time::SystemTime> {
     s.path.metadata().and_then(|m| m.modified()).ok()
 }
@@ -81,8 +91,22 @@ fn newest(s: &Save) -> Option<std::time::SystemTime> {
 pub fn find() -> Vec<Save> {
     let env = |v: &str| std::env::var_os(v).map(PathBuf::from);
     let (roaming, local) = (env("APPDATA"), env("LOCALAPPDATA"));
-    let steam: Vec<_> = [&roaming, &local].into_iter().flatten().map(|d| d.join("SEGA/P3R")).collect();
+    let mut steam: Vec<_> = [&roaming, &local].into_iter().flatten().map(|d| d.join("SEGA/P3R")).collect();
+    if !cfg!(windows) {
+        steam.extend(env("HOME").iter().flat_map(|h| proton(h)));
+    }
     among(&steam, &local.map(|d| d.join("Packages")).unwrap_or_default())
+}
+
+/// On Linux, the Steam Deck among it, Steam gives the game a small Windows of its own, in whichever of its libraries the game lies.
+fn proton(home: &Path) -> Vec<PathBuf> {
+    let own = [".local/share/Steam", ".steam/steam", ".var/app/com.valvesoftware.Steam/.local/share/Steam"].map(|d| home.join(d));
+    let mut all = own.to_vec();
+    for s in &own {
+        let list = std::fs::read_to_string(s.join("steamapps/libraryfolders.vdf")).unwrap_or_default();
+        all.extend(list.lines().filter_map(|l| l.trim().strip_prefix("\"path\"")?.trim().strip_prefix('"')?.strip_suffix('"').map(PathBuf::from)));
+    }
+    all.iter().map(|s| s.join("steamapps/compatdata/2161700/pfx/drive_c/users/steamuser/AppData/Roaming/SEGA/P3R")).collect()
 }
 
 fn among(steam: &[PathBuf], packages: &Path) -> Vec<Save> {
@@ -275,6 +299,20 @@ mod tests {
         }
         let all = among(&[dir.join("none")], &dir.join("Packages"));
         assert_eq!(all.iter().map(|s| s.slot).collect::<Vec<_>>(), [1, 2, 3]);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn steams_own_windows_on_linux() {
+        let dir = std::env::temp_dir().join(format!("p3r-proton-{}", std::process::id()));
+        let card = dir.join("card");
+        let apps = dir.join(".local/share/Steam/steamapps");
+        std::fs::create_dir_all(&apps).unwrap();
+        std::fs::write(apps.join("libraryfolders.vdf"), format!("\"libraryfolders\"\n{{\n\t\"1\"\n\t{{\n\t\t\"path\"\t\t\"{}\"\n\t}}\n}}\n", card.display())).unwrap();
+        let player = card.join("steamapps/compatdata/2161700/pfx/drive_c/users/steamuser/AppData/Roaming/SEGA/P3R/Steam/765");
+        std::fs::create_dir_all(&player).unwrap();
+        std::fs::write(player.join("SaveData007.sav"), steam()).unwrap();
+        assert_eq!(among(&proton(&dir), &dir.join("none")).iter().map(|s| s.slot).collect::<Vec<_>>(), [7]);
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

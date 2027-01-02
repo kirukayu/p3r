@@ -6,11 +6,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <sys/stat.h>
 
 #include "o2n/config.h"
 #include "o2n/ipc.h"
 #include "o2n/log.h"
+#include "o2n/mods.h"
 #include "o2n/romfs_io.h"
 #include "o2n/title.h"
 
@@ -45,6 +47,7 @@ typedef struct {
     const char *const *hide; /* paths left out (game.ini romfs_hide) */
     uint32_t nhide;
     bool hit[O2N_ROMFS_HIDE_MAX];
+    const O2nModFile **mod; /* (7.32) per entry: the mod's file it is, NULL for the others; NULL without mods */
 } Walk;
 
 /* Index of the romfs_hide path equal to rel, or -1. Called for every file and
@@ -183,6 +186,45 @@ static bool walk(Walk *w, const char *root, const char *rel)
     return ok;
 }
 
+/* (7.32) The mods' files (o2n/mods.h), after the port's own and before the game's: the first file of a path stays. */
+static bool walk_mods(Walk *w)
+{
+    uint32_t n, ng;
+    const O2nModFile *const f = o2n_mods_files(&n);
+    const O2nTitleFile *const g = o2n_title_files(true, &ng);
+    if (!n) {
+        return true;
+    }
+    if (!w->mod && !(w->mod = (const O2nModFile **)calloc(ROMFS_MAX_ENTRIES, sizeof(*w->mod)))) {
+        return false;
+    }
+    for (uint32_t i = 0; i < n; i++) {
+        const char *p = f[i].path;
+        for (uint32_t k = 0; k < ng; k++) { /* the game asks for its files letter by letter, the card does not */
+            if (strcasecmp(g[k].path, p) == 0) {
+                p = g[k].path;
+                break;
+            }
+        }
+        bool have = false;
+        for (uint32_t k = 0; k < w->n && !have; k++) {
+            have = strcasecmp(w->e[k].path, p) == 0;
+        }
+        if (have) {
+            O2N_INFO("romfs: %s of a mod is there already (the port's, or of a mod above it)", p);
+            continue;
+        }
+        if (w->n >= ROMFS_MAX_ENTRIES || !(w->e[w->n].path = strdup(p))) {
+            w->full = w->n >= ROMFS_MAX_ENTRIES;
+            return false;
+        }
+        w->e[w->n].size = f[i].size;
+        w->e[w->n].dir = false;
+        w->mod[w->n++] = &f[i];
+    }
+    return true;
+}
+
 /* P3R fork (sf349x): the files of the title's two contents. The game's come from its own; what lies under romfs/ in the port's stands
    for a file of the same path or beside them (the engine's settings: pakchunk0-Sage_P.pak). at[i] is where entry i's bytes are. */
 static bool walk_title(Walk *w, const O2nTitleFile **at)
@@ -218,6 +260,9 @@ static bool walk_title(Walk *w, const O2nTitleFile **at)
             w->e[w->n].dir = false;
             at[w->n++] = &f[i];
         }
+        if (port && !walk_mods(w)) {
+            return false;
+        }
     }
     if (o2n_title_loose()) { /* (sf349y) the game's files on the card; one the port brings itself is passed over */
         const uint32_t own = w->n;
@@ -229,6 +274,12 @@ static bool walk_title(Walk *w, const O2nTitleFile **at)
             bool have = false;
             for (uint32_t k = 0; k < own && !have; k++) {
                 have = strcmp(w->e[k].path, w->e[i].path) == 0;
+                if (!have && w->mod && w->mod[k] && strcasecmp(w->e[k].path, w->e[i].path) == 0) { /* (7.32) a mod's: under the game's spelling */
+                    const char *const own_name = w->e[k].path;
+                    w->e[k].path = w->e[i].path;
+                    w->e[i].path = own_name;
+                    have = true;
+                }
             }
             if (have) {
                 free((void *)w->e[i].path);
@@ -253,7 +304,7 @@ static bool self_check(const char *root, const Walk *w, const O2nTitleFile **at)
 {
     for (uint32_t i = 0; i < w->n; i++) {
         if (w->e[i].dir || w->nparts[i] || w->e[i].size < CHECK_BYTES ||
-            (g_lazy && g_lazy[i].lazy)) {
+            (g_lazy && g_lazy[i].lazy) || (w->mod && w->mod[i])) {
             continue;
         }
         if (at && at[i] && o2n_title_loose()) { /* the port's own; the card's folder may hold an older one of that name */
@@ -367,6 +418,7 @@ static void free_walk(Walk *w)
     }
     free(w->e);
     free(w->nparts);
+    free(w->mod);
 }
 
 /* Opens the parts of entry i (path is the card path of the file they stand
@@ -409,7 +461,7 @@ static bool open_parts(FsFileSystem *sd, const char *path, const Walk *w, uint32
     return true;
 }
 
-bool o2n_romfs_start(const char *dir, const char *const *hide, uint32_t nhide)
+static bool romfs_start(const char *dir, const char *const *hide, uint32_t nhide)
 {
     if (!dir || !dir[0]) {
         O2N_INFO("romfs: the dump has no romfs folder; fsp-srv 200 goes to the service");
@@ -510,6 +562,12 @@ bool o2n_romfs_start(const char *dir, const char *const *hide, uint32_t nhide)
             opened++;
             continue;
         }
+        if (w.mod && w.mod[i]) { /* (7.32) open since it was looked over */
+            g_handles[i].session = w.mod[i]->session;
+            g_handles[i].object = w.mod[i]->object;
+            opened++;
+            continue;
+        }
         char path[FS_MAX_PATH];
         snprintf(path, sizeof(path), "%s/%s", dir + strlen(dev), w.e[i].path);
         if (w.nparts[i]) {
@@ -581,6 +639,19 @@ bool o2n_romfs_start(const char *dir, const char *const *hide, uint32_t nhide)
         free_walk(&w);
         return false;
     }
+    /* (7.32) what the mods' files are zero in, by entry (o2n/mods.h) */
+    uint32_t nz, nf, zn = 0;
+    const O2nModZero *const z = o2n_mods_zeros(&nz);
+    const O2nModFile *const mf = o2n_mods_files(&nf);
+    O2nRomfsZero *const rz = w.mod && nz ? (O2nRomfsZero *)malloc(nz * sizeof(*rz)) : NULL;
+    for (uint32_t i = 0; rz && i < w.n; i++) {
+        for (uint32_t k = 0; w.mod[i] && k < nz && zn < nz; k++) {
+            if (z[k].file == (uint32_t)(w.mod[i] - mf)) {
+                rz[zn++] = (O2nRomfsZero){i, z[k].n, z[k].at};
+            }
+        }
+    }
+    o2n_romfs_io_set_zeros(rz, zn);
     /* The names take the walk's paths over. */
     for (uint32_t i = 0; g_names && i < w.n; i++) {
         w.e[i].path = NULL;
@@ -601,6 +672,20 @@ bool o2n_romfs_start(const char *dir, const char *const *hide, uint32_t nhide)
              (unsigned long)g_img.meta_offset, opened, more,
              (unsigned long)(armTicksToNs(armGetSystemTick() - t0) / 1000000));
     return true;
+}
+
+bool o2n_romfs_start(const char *dir, const char *const *hide, uint32_t nhide)
+{
+    if (romfs_start(dir, hide, nhide)) {
+        return true;
+    }
+    uint32_t n;
+    o2n_mods_files(&n);
+    if (!n) {
+        return false;
+    }
+    o2n_mods_drop("the game's files could not be served with them"); /* (7.32) */
+    return romfs_start(dir, hide, nhide);
 }
 
 /* The image file of entry e (its size), or NULL. */

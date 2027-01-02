@@ -1,0 +1,293 @@
+# What a mod's own program does with the folders beside it, for mods whose program is known. On a PC the program hands them to the game by the player's
+# settings; here the mod's page asks the same. A mod is known by its program's name. Folders are counted from where the program lies.
+#
+#   with   a folder that goes along always, over what came before it
+#   more   something to have or not: its group (may be empty), its name, on or off at first, its folders; of one group only one is taken
+#   any    the same, where several of one group go together
+#   one    a folder that holds several of a kind, of which one counts: its group, and the one that counts at first
+#   of     the same, each named: its group, its name, on for the one that counts at first, its folders
+#   scripts  a folder of scripts and texts of the game, and for which of its two stories: main, astrea or both
+#   words  a folder that holds what is to be changed in the game's own words, one folder for each language
+#   not    a folder nobody uses
+#   instead  a material whose shaders are only made for a PC, and the one of the game's own that comes nearest to it
+#   leave  a thing that is nothing without such a material: the game's own stays
+#   colours  the program paints the game's interface; what in which colour stands in the program itself (clr.rs)
+#   name   a name in its packages that only its program knows (a flag), and one of the game's that nobody uses
+#   line   a line for the list of changes, as it is
+#   code   words of the game's program: where, what stands there, what comes there. "mod <its id>" heads what stands for a mod that is nothing but changes to the
+#          PC's program: the same said of this one, found in it and written by us
+#   own    something the port does itself, with its numbers (own.h of the runtime)
+#
+# A later line goes over an earlier one, as it does on the PC.
+
+# whether the eyes are shown at a blow that hits a weakness is left to chance, half and half (main+0xe635e0): it is not any more
+mod P3R.AlwaysCutin
+code | main+0xe63860 | 0x0a290114 | 0x2a1f03f4
+
+# who is not the one in use looks for a skill of growth among its eight (main+0xe98640): the first stands for "growth 3", the others for none
+mod p3re.Growth3ForAll
+code | main+0xe9888c | 0x78746b08 | 0xb40005b4
+code | main+0xe98890 | 0x710d3d1f | 0x17fffffc
+
+# what these programs do on the PC, the port does itself
+mod P3R.GuardRegen
+own | guard 75 30 50 8
+
+mod P3R.PlayLevelUpBGM
+own | level 1101
+
+mod P3R.MainMenuMusic
+own | menu 1102
+
+mod p3rpc.socialStatTracker
+own | points
+
+mod p3rpc.socialStatTrackerPlus
+own | points
+
+p3rpc.kotone.cutscenes.dll
+with | General
+more | | Opening | on | Opening
+of | Velvet Room attendant | Theodore | on | Theodore
+of | Velvet Room attendant | Elizabeth | off | Elizabeth
+
+p3rpc.femc.dll
+colours |
+name | FEM_FMO_FUUKA_SEL_AKIHIKO | PRG_0511
+name | FEM_YUKATA_FESTIVAL_FLAG | PRG_0510
+line | - | @hero | Program | wears | 2
+line | - | /Game/Xrd777/Blueprints/Characters/Equipments/BP_Wp0001_01.Default__BP_Wp0001_01_C | BP_Wp0001_01_C | WeaponTbl/Data/#-1/Mesh | /Game/Xrd777/Characters/Weapon/Wp0001/Models/FemcWeapons/SK_SeesNagi.SK_SeesNagi
+line | - | /Game/Xrd777/Blueprints/Characters/Equipments/BP_Wp0001_01.Default__BP_Wp0001_01_C | BP_Wp0001_01_C | WeaponTbl/Data/#0/Mesh | /Game/Xrd777/Characters/Weapon/Wp0001/Models/FemcWeapons/SK_SeesNagi.SK_SeesNagi
+line | - | /Game/Xrd777/Blueprints/Characters/Equipments/BP_Wp0001_01.Default__BP_Wp0001_01_C | BP_Wp0001_01_C | WeaponTbl/Data/#1/Mesh | /Game/Xrd777/Characters/Weapon/Wp0001/Models/FemcWeapons/SK_SeesNagi.SK_SeesNagi
+line | - | /Game/Xrd777/Blueprints/Characters/Equipments/BP_Wp0001_01.Default__BP_Wp0001_01_C | BP_Wp0001_01_C | WeaponTbl/Data/#10/Mesh | /Game/Xrd777/Characters/Weapon/Wp0001/Models/FemcWeapons/SK_SeesNagi.SK_SeesNagi
+line | - | /Game/Xrd777/Blueprints/Characters/Equipments/BP_Wp0001_01.Default__BP_Wp0001_01_C | BP_Wp0001_01_C | WeaponTbl/Data/#11/Mesh | /Game/Xrd777/Characters/Weapon/Wp0001/Models/FemcWeapons/SK_Sonobes.SK_Sonobes
+line | - | /Game/Xrd777/Blueprints/Characters/Equipments/BP_Wp0001_01.Default__BP_Wp0001_01_C | BP_Wp0001_01_C | WeaponTbl/Data/#12/Mesh | /Game/Xrd777/Characters/Weapon/Wp0001/Models/FemcWeapons/SK_ChunQiuDaDao.SK_ChunQiuDaDao
+line | - | /Game/Xrd777/Blueprints/Characters/Equipments/BP_Wp0001_01.Default__BP_Wp0001_01_C | BP_Wp0001_01_C | WeaponTbl/Data/#19/Mesh | /Game/Xrd777/Characters/Weapon/Wp0001/Models/FemcWeapons/SK_VelVel.SK_VelVel
+line | - | /Game/Xrd777/Blueprints/Characters/Equipments/BP_Wp0001_01.Default__BP_Wp0001_01_C | BP_Wp0001_01_C | WeaponTbl/Data/#20/Mesh | /Game/Xrd777/Characters/Weapon/Wp0001/Models/FemcWeapons/SK_AmeNoNuboko.SK_AmeNoNuboko
+instead | Xrd777/Characters/Player/FemC/New_Materials/MM_Femc_Evoker | Xrd777/Characters/Player/PC0001/Models/MI_PC0001_C051_00_FuMeMk
+instead | Xrd777/Characters/Weapon/Wp0001/Models/NyaShiny_Inst | Xrd777/Characters/Weapon/Wp0001/Models/MI_Wp0001_061_00_SiMeMk
+leave | Xrd777/Field/Resource/F001/Symbol/SK_F001_Symbol
+instead | Xrd777/Field/Resource/F102/121_HeroRoom/Materials/NyaBegone | Xrd777/Characters/Common/MaterialInstance/MI_CH_Hide
+instead | Costumes/Player/Miku/NyaMikuBegone | Xrd777/Characters/Common/MaterialInstance/MI_CH_Hide
+instead | Xrd777/RayStuff/VincentTest/MM_VincentHairnya | Xrd777/Characters/Npc/NC1000/Models/MI_NC1000_H011_00_NpBaMk
+more | | Kotone's room | on | Fun Stuff/Kotone Room
+more | | House visits | on | Fun Stuff/GregoryHouseRatPoisonDeliverySystem
+more | | Arcade | on | Fun Stuff/Otome Arcade
+not | Fun Stuff/GregoryHouseRatPoisonDeliverySystemog
+not | Fun Stuff/Funny Anims
+not | Fun Stuff/Funny Animsog
+not | 3d/Anims/Original Dummy
+with | 3d/Anims/Hands Out
+one | 3d/Anims | Animations |
+one | 2d/AOA | All-out attack | esaadrien
+one | 2d/AOAText | All-out attack, words | SorryBoutThat
+one | 2d/Bustup | Portraits | Adrien
+one | 2d/Shard | Status menu | Adrien
+one | 2d/LevelUp | Level up | Adrien
+one | 2d/PartyPanel | Party panel | Esa
+one | 2d/Cutin | Cut-in | Mekki
+one | 2d/Events/Group | Group photo | Mekki
+one | 2d/Events/Kyoto | Kyoto photos | Mekki
+more | | Theodore | on | theo/TheodorefromAlvinandTheChipmunks | theo/Cutin/mekkipatman | theo/Bustup | theo/Event | theo/voice/Landon | UEToolkitAssets/theo
+not | SunsetTitle/UnrealEssentials
+more | | Portraits for more people | on | 2d/CustomBustups/SC0221 | UEToolkitAssets/CustomBustups/SC0221
+more | | More events | on | Events/Ray/Oscar Fortnite/Festival | Events/Ray/Oscar Fortnite/Storytime | Events/Ray/Oscar Fortnite/BeachEpisode | Events/Ray/Oscar Fortnite/FuukaFMO | Testing/DormRoomSwap
+with | Redirector
+with | Events/Default/AkinariSLComplete
+with | Events/Default/DormHang
+with | Events/Default/Hotsprings
+with | Events/Default/LizDates
+with | Events/Default/Theo Conflict
+with | Outfit Loader/UnrealEssentials
+with | UEToolkitAssets/AlwaysGlobal
+words | UEToolkitAssets
+not | UEToolkitAssets/Bustup
+with | Voice
+of | Voice | Mellodi | on | Voice/femc/mellodi/normal battle
+of | Voice | Lantana | off | Voice/femc/lantana/normal battle
+of | Voice | Apri | off | Voice/femc/apri/normal battle
+of | Voice | Apri, Japanese | off | Voice/femc/Apri JP/normal battle
+of | Voice | Marina Inoue | off | Voice/femc/Marina Inoue/normal battle
+of | Night | Time, Night Wanderer, Moonlight by MOSQ | on | BGM/BGM.acb/Mosq/link_97.cue | BGM/BGM.acb/Mosq/NightWanderer/link_97.cue | BGM/BGM.acb/Mosq/EsaComm/link_97.cue
+of | Night | Midnight Reverie by MineFormer | off | BGM/BGM.acb/Mineformer/link_97.cue
+of | Night | Time by GabiShy | off | BGM/BGM.acb/Gabi/link_97.cue
+of | Night | Color Your Night | off | BGM/BGM.acb/Reload/link_97.cue
+of | School, first term | Time by MOSQ | on | BGM/BGM.acb/Mosq/link_50.cue
+of | School, first term | Time by GabiShy and MOSQ | off | BGM/BGM.acb/Gabi/link_50.cue
+of | School, first term | Want To Be Close | off | BGM/BGM.acb/Reload/link_50.cue
+of | School, first term | Time, P3P | off | BGM/BGM.acb/P3P/link_50.cue
+of | School, first term | Time, ATLUS Kitajoh Remix | off | BGM/BGM.acb/P3D/link_50.cue
+of | School, second term | Sun by MOSQ | on | BGM/BGM.acb/Mosq/link_51.cue
+of | School, second term | Sun by MineFormer | off | BGM/BGM.acb/Mineformer/link_51.cue
+of | School, second term | Changing Seasons | off | BGM/BGM.acb/Reload/link_51.cue
+of | School, second term | Sun, P3P | off | BGM/BGM.acb/P3P/link_51.cue
+of | Daytime | A Way of Life, When the Moon's Reaching Out Stars | on | BGM/BGM.acb/Mosq/link_25.cue | BGM/BGM.acb/SuperMPlush/link_25.cue | BGM/BGM.acb/Reload/link_25.cue
+of | Daytime | A Way of Life by MOSQ | off | BGM/BGM.acb/Mosq/link_25.cue
+of | Daytime | A Way of Life by Super M Plush | off | BGM/BGM.acb/SuperMPlush/link_25.cue
+of | Daytime | A Way of Life by Jen | off | BGM/BGM.acb/Jen/link_25.cue
+of | Daytime | A Way of Life by Restless Artist | off | BGM/BGM.acb/RestlessArtist/link_25.cue
+of | Daytime | A Way of Life, P3P | off | BGM/BGM.acb/P3P/link_25.cue
+of | Daytime | A Way of Life, ATLUS Kitajoh Remix | off | BGM/BGM.acb/P3D/link_25.cue
+of | Daytime | When the Moon's Reaching Out Stars | off | BGM/BGM.acb/Reload/link_25.cue
+of | Last battle | Burn My Dread | on | BGM/BGM.acb/Reload/link_29.cue
+of | Last battle | Soul Phrase by Karma | off | BGM/BGM.acb/Karma/link_29.cue
+of | Friends | After School by MOSQ | on | BGM/BGM.acb/Mosq/link_38.cue | BGM/BGM.acb/Mosq/link_43.cue
+of | Friends | Joy | off | BGM/BGM.acb/Reload/link_38.cue | BGM/BGM.acb/Reload/link_43.cue
+of | Friends | After School, P3P | off | BGM/BGM.acb/P3P/link_38.cue | BGM/BGM.acb/P3P/link_43.cue
+of | Tartarus bosses | Danger Zone by MOSQ | on | BGM/BGM.acb/Mosq/link_31.cue
+of | Tartarus bosses | Danger Zone by Karma | off | BGM/BGM.acb/Karma/link_31.cue
+of | Tartarus bosses | Danger Zone by GillStudio | off | BGM/BGM.acb/Satella&GillStudio/link_31.cue
+of | Tartarus bosses | Danger Zone by EidieK87 | off | BGM/BGM.acb/EidieK87/link_31.cue
+of | Tartarus bosses | Danger Zone by Restless Artist | off | BGM/BGM.acb/RestlessArtist/link_31.cue
+of | Tartarus bosses | Danger Zone, P3P | off | BGM/BGM.acb/P3P/link_31.cue
+of | Tartarus bosses | Master of Tartarus | off | BGM/BGM.acb/Reload/link_31.cue
+of | Battles | Wiping All Out by MOSQ | on | BGM/BGM.acb/Mosq/link_26.cue
+of | Battles | Wiping All Out by Karma | off | BGM/BGM.acb/Karma/link_26.cue
+of | Battles | Wiping All Out by Satella | off | BGM/BGM.acb/Satella&GillStudio/link_26.cue
+of | Battles | Wiping All Out by EidieK87 | off | BGM/BGM.acb/EidieK87/link_26.cue
+of | Battles | Wiping All Out by Restless Artist | off | BGM/BGM.acb/RestlessArtist/link_26.cue
+of | Battles | Wiping All Out by RayisEpic1 | off | BGM/BGM.acb/RayIsEpic/link_26.cue
+of | Battles | Wiping All Out by RayisEpic1, no voice | off | BGM/BGM.acb/RayIsEpicInst/link_26.cue
+of | Battles | Wiping All Out, P3P | off | BGM/BGM.acb/P3P/link_26.cue
+of | Battles | Wiping All Out, P5X | off | BGM/BGM.acb/p5x/link_26.cue
+of | Battles | Wiping All Out, ATLUS Kozuka Remix | off | BGM/BGM.acb/P3D/link_26.cue
+of | Battles | Mass Destruction | off | BGM/BGM.acb/Reload/link_26.cue
+of | Battles, advantage | Pull the Trigger by MOSQ | on | BGM/BGM.acb/Mosq/link_128.cue
+of | Battles, advantage | Pull the Trigger by Karma | off | BGM/BGM.acb/Karma/link_128.cue
+of | Battles, advantage | Pull the Trigger by EidieK87 | off | BGM/BGM.acb/EidieK87/link_128.cue
+of | Battles, advantage | It's Going Down Now | off | BGM/BGM.acb/Reload/link_128.cue
+
+# The following were read out of the programs themselves (examples/recipe.rs), for the page of a mod to ask the same before it is fetched.
+
+ReloadedNYA.dll
+more | Player | Default | on | mcdefault
+more | Player | Darkness | off | mcdarkness
+any | Loadout | Yukari | on | yukarinya
+any | Loadout | Stupei | on | stupeionya
+any | Loadout | Akihiko | on | akihikonya
+any | Loadout | Mitsuru | on | mitsurunya
+any | Loadout | Aigis | on | aigisnya
+any | Loadout | Ken | on | kennya
+any | Loadout | Koromaru | on | koromarunya
+any | Loadout | Shinjiro | on | shinjironya
+any | Loadout | Metis | on | metisnya
+
+p3rpc.mementomoribalance.dll
+more | Overhauled Difficulty Modes | Balanced | on | config/difficulty
+more | Overhauled Difficulty Modes | Hardcore | off | config/difficultyhardcore
+any |  | Reduced Tartarus Fog | on | config/tartarusfog
+any |  | Tartarus Field Movement | on | config/fieldmovement
+any |  | Social Tweaks | on | config/sociallife
+any |  | Reduced Tutorials | on | config/reducedtutorials
+any |  | (WIP) Expanded Tartarus Floors | off | config/tartarusfloors
+
+p3rpc.ui.colorfulcutins.dll
+any | BG Colour | Yukari: Pink | on | morbius/yukari
+any | BG Colour | Junpei: Dark Blue | on | morbius/junpei
+more | Akihiko | Grey | on | morbius/grey akihiko
+more | Akihiko | Red | off | morbius/red akihiko
+more | Akihiko | Green | off | morbius/green akihiko
+any | BG Colour | Mitsuru: Magenta | on | morbius/mitsuru
+any | BG Colour | Aigis: Yellow | on | morbius/aigis
+more | Koromaru | Grey | on | morbius/grey koromaru
+more | Koromaru | Red | off | morbius/red koromaru
+any | BG Colour | Ken: Orange | on | morbius/ken
+any | BG Colour | Shinjiro: Red | on | morbius/shinjiro
+any | BG Colour | Takaya: Purple | on | morbius/takaya
+any | BG Colour | Jin: Green | on | morbius/jin
+any | BG Colour | Aigis (Episode Aigis): Yellow | on | morbius/aigis answer
+any | BG Colour | Metis: Lavender | on | morbius/metis
+any | BG Colour | Elizabeth: Velvet Blue | on | morbius/elizabeth
+
+p3r.misc.gasp.dll
+of | How Much Gasping? | Enemy Ambush | off | enemyambush | ambushcues
+of | How Much Gasping? | Reinforcements | off | reinforcements | reinforcementcues
+of | How Much Gasping? | Enemy Ambush & Reinforcements | on | enemyambushreinforcements | reinforcementcues
+of | How Much Gasping? | Fuuklear | off | fuuklear | reinforcementcues
+scripts | enemyambush | both
+scripts | enemyambushreinforcements | both
+scripts | fuuklear | both
+scripts | reinforcements | both
+
+p3rpc.ui.cerebral.awfulfinishers.dll
+with | common
+
+p3r.misc.alekssuziegrimreaper.dll
+any |  | Aleks Le voiceline | on | aleksle
+of | Gasp the compatibility | Disabled | on | reap
+of | Gasp the compatibility | Enemy Ambush | off | enemyambush
+of | Gasp the compatibility | Reinforcements | off | reinforcements
+of | Gasp the compatibility | Enemy Ambush & Reinforcements | off | enemyambushreinforcements
+of | Gasp the compatibility | Fuuklear | off | fuuklear
+scripts | aleksle | main
+scripts | enemyambush | both
+scripts | enemyambushreinforcements | both
+scripts | fuuklear | both
+scripts | reap | both
+scripts | reinforcements | both
+
+P3R.JustAPhaseOutfitMod.dll
+any | Misc | Prep Strega | on | options/strega/true
+any | Misc | Just-A-Phase Ryoji | on | options/ryoji/true
+more | All-Out-Attack Portraits | Male | off | options/aoaportraits/true | options/aoaportraits/male
+more | All-Out-Attack Portraits | FEMC | off | options/aoaportraits/true | options/aoaportraits/femc
+more | MenuSwap | Male | off | options/menu-swap/male
+more | MenuSwap | FEMC | off | options/menu-swap/femc
+any | Misc | UI Swap | on | options/ui
+
+p3npc.assholeIgorReload.dll
+of | Theurgy/Theurgia Spelling | Theurgy | on | theurgy
+of | Theurgy/Theurgia Spelling | Theurgia | off | theurgia
+
+p3rpc.colorfularmbands.dll
+with | party
+of | Together with FemC Reloaded | On | off | female
+of | Together with FemC Reloaded | Off | on | male
+
+p3rpc.skins.appa.dll
+of | Appa Version | Costume Only | off | appa/appacostume
+of | Appa Version | Costume And UI | on | appa/appacostumeandui
+of | Appa Version | Full Replacement | off | appa/appareplacement
+
+P3R.JetstreamSamJunpeiNYA.Outfitnya.dll
+any |  | Replace Junpei Weapon? | off | swordnya
+
+P3R.CostumePack.KingdomHeartsOutfitsnyaaa.dll
+any |  | Ruji Black Coat | off | nya/rujicoat
+any |  | Femc Mod compatabilety | off | nya/femcnya
+
+p3r.gameplay.arkerebalance.dll
+of | Physical skills cost SP | On | off | physicalskillscostsp
+of | Physical skills cost SP | Off | on | physicalskillscosthp
+of | Disable items | On | off | itemsdisabled | playeraiitemsdisabled
+of | Disable items | Off | on | itemsenabled | playeraiitemsenabled
+any | Gameplay tweaks | Empty theurgy before bosses | off | emptytheurgymeter
+any | Gameplay tweaks | Nerf Siegfried | off | nerfsiegfried
+any | Gameplay tweaks | Inari Shrine tweak | off | inarishrinetweak
+of | Remove damage scaling | On | off | damagescalingremoved
+of | Remove damage scaling | Off | on | damagescalingreduced
+of | Endgame grinding mode | On | off | endgamegrindingenabled
+of | Endgame grinding mode | Off | on | endgamegrindingdisabled
+of | Buff final bosses | On | off | finalbossesbuffed
+of | Buff final bosses | Off | on | finalbossesnormal
+
+HundredLine.ClassArmor.P3RNya.dll
+more | Replace Makoto's weapon | Class Weapon | off | swordsnyam/classweapon
+more | Replace Makoto's weapon | Truth Blade | off | swordsnyam/truthblade
+
+DynamicTarterousBGM.P3R.RayNyaa.dll
+any |  | Enable Caligula Music | on | uetoolkitassetsnya
+of | Caligula Vocalist | Both | on | caligulamusic/regret | caligulamusic/x
+of | Caligula Vocalist | Regret - Arisa Kouri | off | caligulamusic/regret
+of | Caligula Vocalist | χ - Mayu Mineda | off | caligulamusic/x
+
+p3rpc.koromaruwashere.dll
+of | Outlet Colors | Yellow | on | config/yellow
+of | Outlet Colors | White | off | config/white
+of | For custom closets | Disabled | on | config/border
+of | For custom closets | Enabled | off | config/noborder
+
+p3rpc.woodenfloors.dll
+of | Floor style | Style 1 | off | config/style1
+of | Floor style | Style 2 | on | config/style2
+of | Floor style | Style 3 | off | config/style3

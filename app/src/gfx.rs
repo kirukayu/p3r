@@ -13,7 +13,7 @@ use windows::Win32::Graphics::DirectWrite::*;
 use windows::Win32::Graphics::Dxgi::Common::*;
 use windows::Win32::Graphics::Dxgi::*;
 use windows::core::{Interface, Result, w};
-use windows_numerics::Vector2;
+use windows_numerics::{Matrix3x2, Vector2};
 
 static FONTS: [&[u8]; 5] = [
     include_bytes!("../../fonts/Text.ttf"),
@@ -124,6 +124,22 @@ impl Kit {
         self.with(s, face, size, |l| l.width).unwrap_or(0.0)
     }
 
+    /// A name as far as there is room for it.
+    pub fn cut(&self, s: &str, face: Face, size: f32, room: f32) -> String {
+        if self.width(s, face, size) <= room {
+            return s.to_string();
+        }
+        let c: Vec<char> = s.chars().collect();
+        // (a line laid out is kept: halving asks for few of them)
+        let fits = |n: usize| c[..n].iter().collect::<String>().trim_end().to_string() + "…";
+        let (mut low, mut high) = (0, c.len());
+        while low + 1 < high {
+            let mid = (low + high) / 2;
+            if self.width(&fits(mid), face, size) <= room { low = mid } else { high = mid }
+        }
+        fits(low)
+    }
+
     /// The text shortened in its middle until it fits: a path keeps its drive and its last folder.
     pub fn shorten(&self, s: &str, face: Face, size: f32, room: f32) -> String {
         if self.width(s, face, size) <= room {
@@ -147,6 +163,8 @@ impl Kit {
 pub struct Surface {
     dc: ID2D1DeviceContext,
     brush: ID2D1SolidColorBrush,
+    /// Pictures the graphics card has, by whose they are.
+    faces: RefCell<HashMap<u32, ID2D1BitmapBrush1>>,
     pub fog: Fog,
     pub scale: f32,
 }
@@ -162,7 +180,7 @@ impl Surface {
             dc.SetTextAntialiasMode(D2D1_TEXT_ANTIALIAS_MODE_GRAYSCALE);
             let brush = dc.CreateSolidColorBrush(&D2D1_COLOR_F::default(), None)?;
             let fog = Fog::new(d3d, soft, swap, pixels(size, scale), scale)?;
-            let s = Self { dc, brush, fog, scale };
+            let s = Self { dc, brush, faces: Default::default(), fog, scale };
             s.take_sheet()?;
             Ok(s)
         }
@@ -271,6 +289,74 @@ impl Surface {
         unsafe { self.dc.FillRoundedRectangle(&Self::round(r, 0.0, radius), self.ink(a)) };
     }
 
+    /// A picture in its place, its corners round: `a` how much of it is there, `near` how much nearer than it is, and from `lit` of its height on down only
+    /// a third of the light.
+    pub fn face(&self, id: u32, image: &fog::Image, r: Rect, radius: f32, a: f32, near: f32) {
+        let brush = match self.faces.borrow().get(&id) {
+            Some(b) => b.clone(),
+            None => {
+                let made = (|| unsafe {
+                    let props = D2D1_BITMAP_PROPERTIES1 { pixelFormat: D2D1_PIXEL_FORMAT { format: DXGI_FORMAT_B8G8R8A8_UNORM, alphaMode: D2D1_ALPHA_MODE_PREMULTIPLIED }, dpiX: 96.0, dpiY: 96.0, ..Default::default() };
+                    let size = D2D_SIZE_U { width: image.w, height: image.h };
+                    let b = self.dc.CreateBitmap(size, Some(image.bgra.as_ptr().cast()), image.w * 4, &props)?;
+                    let how = D2D1_BITMAP_BRUSH_PROPERTIES1 { extendModeX: D2D1_EXTEND_MODE_CLAMP, extendModeY: D2D1_EXTEND_MODE_CLAMP, interpolationMode: D2D1_INTERPOLATION_MODE_LINEAR };
+                    self.dc.CreateBitmapBrush(&b, Some(&how), None)
+                })();
+                let Ok(b) = made else { return };
+                b
+            }
+        };
+        self.faces.borrow_mut().entry(id).or_insert_with(|| brush.clone());
+        let k = r.w / image.w as f32 * near;
+        let (x, y) = (r.x - (near - 1.0) * r.w / 2.0, r.y - (near - 1.0) * r.h / 2.0);
+        unsafe {
+            brush.SetTransform(&Matrix3x2 { m11: k, m12: 0.0, m21: 0.0, m22: k, m31: x, m32: y });
+            brush.SetOpacity(a);
+            self.dc.FillRoundedRectangle(&Self::round(r, 0.0, radius), &brush);
+        }
+    }
+
+    /// Those that are not wanted any more.
+    pub fn keep_faces(&self, wanted: impl Fn(u32) -> bool) {
+        self.faces.borrow_mut().retain(|id, _| wanted(*id));
+    }
+
+    /// From here on until `out` only what lies in it is drawn.
+    pub fn within(&self, r: Rect) {
+        unsafe { self.dc.PushAxisAlignedClip(&D2D_RECT_F { left: r.x, top: r.y, right: r.x + r.w, bottom: r.y + r.h }, D2D1_ANTIALIAS_MODE_PER_PRIMITIVE) };
+    }
+
+    pub fn out(&self) {
+        unsafe { self.dc.PopAxisAlignedClip() };
+    }
+
+    /// From here on until `clear` what is drawn fades away towards `top`, over `soft`.
+    pub fn fading(&self, top: f32, soft: f32) -> Result<()> {
+        unsafe {
+            let c = |a: f32| D2D1_COLOR_F { r: 0.0, g: 0.0, b: 0.0, a };
+            let stops = [D2D1_GRADIENT_STOP { position: 0.0, color: c(0.0) }, D2D1_GRADIENT_STOP { position: 1.0, color: c(1.0) }];
+            let rt: &ID2D1RenderTarget = &self.dc;
+            let all = rt.CreateGradientStopCollection(&stops, D2D1_GAMMA_2_2, D2D1_EXTEND_MODE_CLAMP)?;
+            let line = D2D1_LINEAR_GRADIENT_BRUSH_PROPERTIES { startPoint: Vector2 { x: 0.0, y: top }, endPoint: Vector2 { x: 0.0, y: top + soft } };
+            let brush = self.dc.CreateLinearGradientBrush(&line, None, &all)?;
+            let mut p = D2D1_LAYER_PARAMETERS1 {
+                contentBounds: D2D_RECT_F { left: 0.0, top, right: 4000.0, bottom: 4000.0 },
+                maskAntialiasMode: D2D1_ANTIALIAS_MODE_PER_PRIMITIVE,
+                maskTransform: Matrix3x2::identity(),
+                opacity: 1.0,
+                opacityBrush: std::mem::ManuallyDrop::new(Some(brush.cast()?)),
+                ..Default::default()
+            };
+            self.dc.PushLayer(&p, None);
+            std::mem::ManuallyDrop::drop(&mut p.opacityBrush);
+        }
+        Ok(())
+    }
+
+    pub fn clear(&self) {
+        unsafe { self.dc.PopLayer() };
+    }
+
     /// Where the keyboard is.
     pub fn ring(&self, r: Rect, radius: f32) {
         let r = r.grow(3.0);
@@ -301,12 +387,23 @@ impl Surface {
 
     /// A paragraph from y down, its lines in the middle, of at most `w`; returns its height. Nothing is drawn at opacity 0: only measured.
     pub fn para(&self, kit: &Kit, s: &str, x: f32, y: f32, w: f32, size: f32, a: f32) -> f32 {
+        self.lines(kit, s, x, y, w, Face::Text, size, 1.5, DWRITE_TEXT_ALIGNMENT_CENTER, a)
+    }
+
+    /// The same, from the left; `step`: from one line to the next, in letters' heights.
+    pub fn story(&self, kit: &Kit, s: &str, x: f32, y: f32, w: f32, face: Face, size: f32, step: f32, a: f32) -> f32 {
+        self.lines(kit, s, x, y, w, face, size, step, DWRITE_TEXT_ALIGNMENT_LEADING, a)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn lines(&self, kit: &Kit, s: &str, x: f32, y: f32, w: f32, face: Face, size: f32, step: f32, side: DWRITE_TEXT_ALIGNMENT, a: f32) -> f32 {
         let wide: Vec<u16> = s.encode_utf16().collect();
         let made = (|| unsafe {
-            let l = kit.write.CreateTextLayout(&wide, &kit.format(Face::Text, size)?, w, 1000.0)?;
-            l.SetWordWrapping(DWRITE_WORD_WRAPPING_WRAP)?;
-            l.SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER)?;
-            l.SetLineSpacing(DWRITE_LINE_SPACING_METHOD_UNIFORM, size * 1.5, size * 1.13)?;
+            let l = kit.write.CreateTextLayout(&wide, &kit.format(face, size)?, w, 20000.0)?;
+            // (a word longer than the line, an address, is broken)
+            l.SetWordWrapping(DWRITE_WORD_WRAPPING_EMERGENCY_BREAK)?;
+            l.SetTextAlignment(side)?;
+            l.SetLineSpacing(DWRITE_LINE_SPACING_METHOD_UNIFORM, size * step, size * (step * 0.5 + 0.38))?;
             let mut m = DWRITE_TEXT_METRICS::default();
             l.GetMetrics(&mut m)?;
             if a > 0.0 {
@@ -315,6 +412,19 @@ impl Surface {
             Result::Ok(m.height)
         })();
         made.unwrap_or(0.0)
+    }
+
+    pub fn circle(&self, x: f32, y: f32, radius: f32, width: f32, a: f32) {
+        let e = D2D1_ELLIPSE { point: Vector2 { x, y }, radiusX: radius, radiusY: radius };
+        unsafe { self.dc.DrawEllipse(&e, self.tone(a), width, None) };
+    }
+
+    /// Dark enough for words over a picture.
+    pub fn under(&self, r: Rect, radius: f32) {
+        unsafe {
+            self.brush.SetColor(&D2D1_COLOR_F { r: 0.016, g: 0.027, b: 0.043, a: 0.86 });
+            self.dc.FillRoundedRectangle(&Self::round(r, 0.0, radius), &self.brush);
+        }
     }
 
     /// A line through points, round at its ends: the few signs the window has.

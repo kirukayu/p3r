@@ -138,7 +138,7 @@ static bool head(In *i)
     n = u32(i);
     skip(i, n < 4096u ? (size_t)n * 20u : i->n);
     const char *s = str(i, &n);
-    return !i->bad && is(s, n, "/Script/xrd777.XRD777SaveGame");
+    return !i->bad && (is(s, n, "/Script/xrd777.XRD777SaveGame") || is(s, n, "/Script/xrd777.AstreaSaveGame")); /* the second story has a class of its own */
 }
 
 /* The console's form, there to its end: a copy that broke off, or a full card, leaves a good start with nothing behind it. */

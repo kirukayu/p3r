@@ -273,6 +273,33 @@ impl Fog {
     }
 }
 
+/// A picture out of memory, so large that it fills `size`, what hangs over cut off on both sides.
+pub fn filled(b: &[u8], (tw, th): (u32, u32)) -> Result<Image> {
+    unsafe {
+        let f: IWICImagingFactory = CoCreateInstance(&CLSID_WICImagingFactory, None, CLSCTX_INPROC_SERVER)?;
+        let s = f.CreateStream()?;
+        s.InitializeFromMemory(b)?;
+        let d = f.CreateDecoderFromStream(&s, std::ptr::null(), WICDecodeMetadataCacheOnDemand)?;
+        let from = d.GetFrame(0)?;
+        let (mut w, mut h) = (0, 0);
+        from.GetSize(&mut w, &mut h)?;
+        if w == 0 || h == 0 || w > 8192 || h > 8192 {
+            return Err(windows::core::Error::empty());
+        }
+        let c = f.CreateFormatConverter()?;
+        c.Initialize(&from, &GUID_WICPixelFormat32bppPBGRA, WICBitmapDitherTypeNone, None, 0.0, WICBitmapPaletteTypeCustom)?;
+        let k = (tw as f32 / w as f32).max(th as f32 / h as f32);
+        let (sw, sh) = (((w as f32 * k).round() as u32).max(tw), ((h as f32 * k).round() as u32).max(th));
+        let small = f.CreateBitmapScaler()?;
+        small.Initialize(&c, sw, sh, WICBitmapInterpolationModeFant)?;
+        let cut = f.CreateBitmapClipper()?;
+        cut.Initialize(&small, &WICRect { X: ((sw - tw) / 2) as i32, Y: ((sh - th) / 2) as i32, Width: tw as i32, Height: th as i32 })?;
+        let mut bgra = vec![0u8; tw as usize * th as usize * 4];
+        cut.CopyPixels(std::ptr::null(), tw * 4, &mut bgra)?;
+        Ok(Image { w: tw, h: th, bgra })
+    }
+}
+
 /// The middle of a picture, square, at most `side` pixels wide, on black; whatever kind of picture Windows can read.
 pub fn square(file: &std::path::Path, side: u32) -> Result<Image> {
     unsafe {

@@ -5,6 +5,11 @@
 #include <switch.h>
 
 #include "o2n/unpack.h"
+#include "o2n/hcz.h"
+#include "o2n/hcz.h"
+#include "o2n/soundpack.h"
+#include "o2n/stubs.h"
+#include "o2n/untight.h"
 
 /* libdeflate 1.27 (MIT, third_party/libdeflate), its way out alone, in this file: the working room of one call is ours. */
 #include "../../third_party/libdeflate/lib/utils.c"
@@ -137,6 +142,15 @@ static uint64_t unpack(uint64_t format, void *out, int32_t out_bytes, const void
 {
     const uint64_t t0 = armGetSystemTick();
     const uint8_t *const p = in;
+    if (in_bytes == 16 && out_bytes > 0 && p[0] == (O2N_STUB_MARK & 255u) && p[1] == (O2N_STUB_MARK >> 8 & 255u) && p[2] == (O2N_STUB_MARK >> 16 & 255u) && p[3] == O2N_STUB_MARK >> 24) { /* (7.32) a shader without the Switch 2's code */
+        return o2n_stub_give(out, (uint32_t)out_bytes, p);
+    }
+    if (out_bytes > 0 && in_bytes > 2 && p[0] == O2N_UT_MARK) { /* (7.32) the builder's own way of packing */
+        return o2n_untight(out, (uint32_t)out_bytes, p, (uint32_t)in_bytes) ? 1u : 0u;
+    }
+    if (out_bytes > 0 && in_bytes > 16 && p[0] == HCZ_MARK) { /* (7.32) and of packing sounds */
+        return o2n_soundpack_give(out, (uint32_t)out_bytes, p, (uint32_t)in_bytes) ? 1u : 0u;
+    }
     if ((g_o2n_up_on & 2u) && out_bytes > 0 && in_bytes > 6 && (!window || window == 15) && (p[0] & 15u) == 8u && !(((uint32_t)p[0] << 8 | p[1]) % 31u)) { /* zlib's two bytes; whatever else begins so fails at the sum */
         uint32_t t = __atomic_load_n(&g_taken, __ATOMIC_RELAXED), i;
         do {

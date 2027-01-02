@@ -37,7 +37,7 @@ pub fn build(list: &str, f: &Random, p: &Paks) -> Res<Vec<u8>> {
         let b = crate::z::unpack(&b[..stored], size).filter(|b| b.len() == size).ok_or_else(|| Fail::damaged("the game's settings are not where they should be"))?;
         let text = String::from_utf8(b).map_err(|_| Fail::damaged("the game's settings are not text"))?;
         let c = changes(list, name).ok_or_else(wrong)?;
-        out.push((name, change(&text.replace("\r\n", "\n"), &c).ok_or_else(|| Fail::damaged("the game's settings lack a line the port changes"))?.replace('\n', "\r\n").into_bytes()));
+        out.push((format!("{FOLDER}{name}"), change(&text.replace("\r\n", "\n"), &c).ok_or_else(|| Fail::damaged("the game's settings lack a line the port changes"))?.replace('\n', "\r\n").into_bytes()));
     }
     Ok(archive(&out))
 }
@@ -103,42 +103,74 @@ fn string(out: &mut Vec<u8>, s: &str) {
     out.push(0);
 }
 
-/// An archive of version 11 with these files in one folder, neither packed nor locked.
-fn archive(files: &[(&str, Vec<u8>)]) -> Vec<u8> {
-    let sum = |b: &[u8]| -> [u8; 20] { Sha1::digest(b).into() };
+/// An archive of version 11 with these files, neither packed nor locked.
+pub(crate) fn archive(files: &[(String, Vec<u8>)]) -> Vec<u8> {
     let mut out = Vec::new();
     let mut places = vec![0u64; files.len()];
     for (i, (_, b)) in files.iter().enumerate().rev() {
+        // the same bytes under a second name lie there once
+        if let Some(k) = (i + 1..files.len()).find(|&k| files[k].1 == *b) {
+            places[i] = places[k];
+            continue;
+        }
         places[i] = out.len() as u64;
-        out.extend(0u64.to_le_bytes());
-        out.extend((b.len() as u64).to_le_bytes());
-        out.extend((b.len() as u64).to_le_bytes());
-        out.extend(0u32.to_le_bytes());
-        out.extend(sum(b));
-        out.extend([0; 5]);
+        out.extend(before(b.len() as u64, &Sha1::digest(b).into()));
         out.extend(b);
     }
-    let index_at = out.len() as u64;
+    let all: Vec<_> = files.iter().zip(&places).map(|((n, b), at)| (n.clone(), *at, b.len() as u64)).collect();
+    let end = behind(&all, out.len() as u64);
+    out.extend(end);
+    out
+}
+
+/// For the tests.
+#[doc(hidden)]
+pub fn archive_of(files: &[(String, Vec<u8>)]) -> Vec<u8> {
+    archive(files)
+}
+
+/// What stands before a file in such an archive.
+pub(crate) fn before(len: u64, sum: &[u8; 20]) -> Vec<u8> {
+    let mut out = 0u64.to_le_bytes().to_vec();
+    out.extend(len.to_le_bytes());
+    out.extend(len.to_le_bytes());
+    out.extend(0u32.to_le_bytes());
+    out.extend(sum);
+    out.extend([0; 5]);
+    out
+}
+
+/// What stands behind all of them: the lists, by which each is found (name, place, size). `index_at`: where the files end.
+pub(crate) fn behind(files: &[(String, u64, u64)], index_at: u64) -> Vec<u8> {
+    let sum = |b: &[u8]| -> [u8; 20] { Sha1::digest(b).into() };
     // where each file is: 32-bit numbers, no packing, no lock
-    let entries: Vec<u8> = files.iter().zip(&places).flat_map(|((_, b), at)| [0xE000_0000, *at as u32, b.len() as u32]).flat_map(u32::to_le_bytes).collect();
+    let entries: Vec<u8> = files.iter().flat_map(|(_, at, len)| [0xE000_0000, *at as u32, *len as u32]).flat_map(u32::to_le_bytes).collect();
     let mut hashes = (files.len() as u32).to_le_bytes().to_vec();
-    for (i, (n, _)) in files.iter().enumerate() {
-        let path = format!("{FOLDER}{n}").to_lowercase();
-        let h = path.encode_utf16().flat_map(u16::to_le_bytes).fold(0xCBF2_9CE4_8422_2325u64, |h, c| (h ^ c as u64).wrapping_mul(0x100_0000_01B3));
+    for (i, (n, ..)) in files.iter().enumerate() {
+        let h = n.to_lowercase().encode_utf16().flat_map(u16::to_le_bytes).fold(0xCBF2_9CE4_8422_2325u64, |h, c| (h ^ c as u64).wrapping_mul(0x100_0000_01B3));
         hashes.extend(h.to_le_bytes());
         hashes.extend((12 * i as u32).to_le_bytes());
     }
     hashes.extend(0u32.to_le_bytes());
-    let above: Vec<&str> = FOLDER.match_indices('/').map(|(i, _)| &FOLDER[..=i]).collect();
-    let mut names = (above.len() as u32 + 1).to_le_bytes().to_vec();
+    // every folder on the way to a file, the upper ones first
+    let mut folders: Vec<(&str, Vec<usize>)> = Vec::new();
+    for (k, (n, ..)) in files.iter().enumerate() {
+        for (i, _) in n.match_indices('/') {
+            if !folders.iter().any(|f| f.0 == &n[..=i]) {
+                folders.push((&n[..=i], Vec::new()));
+            }
+        }
+        let own = &n[..n.rfind('/').map_or(0, |i| i + 1)];
+        folders.iter_mut().filter(|f| f.0 == own).for_each(|f| f.1.push(k));
+    }
+    let mut names = (folders.len() as u32 + 1).to_le_bytes().to_vec();
     string(&mut names, "/");
     names.extend(0u32.to_le_bytes());
-    for (k, dir) in above.iter().enumerate() {
+    for (dir, here) in &folders {
         string(&mut names, dir);
-        let here = if k + 1 == above.len() { files } else { &[] };
         names.extend((here.len() as u32).to_le_bytes());
-        for (i, (n, _)) in here.iter().enumerate() {
-            string(&mut names, n);
+        for &i in here {
+            string(&mut names, &files[i].0[dir.len()..]);
             names.extend((12 * i as u32).to_le_bytes());
         }
     }
@@ -165,10 +197,7 @@ fn archive(files: &[(&str, Vec<u8>)]) -> Vec<u8> {
     end.extend((index.len() as u64).to_le_bytes());
     end.extend(sum(&index));
     end.extend([0; 160]);
-    for b in [index, hashes, names, end] {
-        out.extend(b);
-    }
-    out
+    [index, hashes, names, end].concat()
 }
 
 #[cfg(test)]

@@ -35,6 +35,154 @@ pub fn picture(a: &[String]) -> Result<()> {
     Ok(())
 }
 
+/// `--shelf <file.bmp> <ru|en> <scale> [tab] [rows down] [search] [more]`: the page of all mods as it really is now, out of the net, drawn into a file. More: `states`, the first of them at every point of their way;
+/// `there`, some of them on a Switch; `one=<number>`, that mod's own page; `side=1`, its other side; `at=<state>`, how far it is; `down=<steps>` of the wheel on it; `on=<n,n>` parts pressed.
+pub fn shelf(a: &[String]) -> Result<()> {
+    use crate::shop::{At, Shop, Stock};
+    let kit = Kit::new()?;
+    let get = |i: usize, d: &str| a.get(i).cloned().unwrap_or_else(|| d.to_string());
+    let more = |name: &str| a.iter().find_map(|x| x.strip_prefix(name).and_then(|r| r.strip_prefix('=')).map(str::to_string));
+    let scale: f32 = get(2, "2").parse().unwrap_or(2.0);
+    let mut scene = Scene::new(fresh(if get(1, "ru") == "en" { Lang::En } else { Lang::Ru }));
+    (scene.page, scene.tab, scene.query) = (Page::Mods, get(3, "0").parse().unwrap_or(0), get(5, ""));
+    let mut shop = Shop::open(HWND::default(), scale);
+    let mut s = Surface::memory(&kit, (W, H), scale)?;
+    let t = Instant::now();
+    let (mut now, mut quiet, mut pressed) = (0.0, Instant::now(), false);
+    let states = [At::Shop, At::Waits, At::Loads(0.62, 200), At::Stands(0.44), At::Held, At::Goes(0.4), At::There, At::Partly, At::Failed, At::Unfit];
+    while t.elapsed().as_secs() < 45 {
+        let before = scene.model.shelf.faces.len() + scene.model.shelf.all.len();
+        shop.apply(&mut scene.model.shelf);
+        let m = &mut scene.model.shelf;
+        if m.faces.len() + m.all.len() != before {
+            quiet = Instant::now();
+        }
+        if m.stock == Stock::Here
+            && m.one.is_none()
+            && let Some(id) = more("one").and_then(|v| v.parse().ok())
+        {
+            shop.visit(m, id);
+            quiet = Instant::now();
+        }
+        if a.iter().any(|x| x == "there") && m.all.len() > 12 && m.there.is_empty() {
+            let id = |n: usize| m.all[n].id;
+            let there = vec![(format!("One, Hero gb{}", id(1)), true), ("Made by hand".into(), true), (format!("Two, Aigis gb{}", id(1)), true), (format!("Three gb{}", id(4)), false), (format!("Four gb{}", id(7)), true)];
+            (m.there, m.switch) = (there, true);
+        }
+        if let Some(o) = &mut m.one
+            && o.stock == Stock::Here
+            && !pressed
+        {
+            pressed = true;
+            more("on").unwrap_or_default().split(',').filter_map(|v| v.parse().ok()).for_each(|n| o.turn(n));
+            let (id, side) = (o.id, more("side").map_or(0, |v| v.parse().unwrap_or(0)));
+            if let Some(n) = more("at").and_then(|v| v.parse::<usize>().ok())
+                && let Some(i) = m.item(id)
+            {
+                i.at = states[n];
+            }
+            scene.open(side);
+            scene.draw(&kit, &mut s, now)?;
+            scene.roll(more("down").and_then(|v| v.parse().ok()).unwrap_or(0.0));
+        }
+        if a.iter().any(|x| x == "states") && scene.model.shelf.all.len() > 12 {
+            let first = scene.wanted.clone();
+            for (i, at) in first.iter().zip(states) {
+                scene.model.shelf.all[*i].at = at;
+            }
+        }
+        (scene.stale, now) = (true, now + 0.1);
+        if now < 0.35 && scene.shelved() {
+            scene.roll(get(4, "0").parse().unwrap_or(0.0) / 0.72 / 3.0);
+        }
+        scene.draw(&kit, &mut s, now)?;
+        if scene.shelved() || scene.visited() {
+            shop.show(&mut scene.model.shelf, &scene.wanted);
+        }
+        if scene.model.shelf.stock != Stock::Asked && quiet.elapsed().as_secs() >= 4 && now > 3.0 {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(40));
+    }
+    println!("{} mods, {} pictures, {:?}, {:.1} s", scene.model.shelf.all.len(), scene.model.shelf.faces.len(), scene.model.shelf.stock, t.elapsed().as_secs_f32());
+    bmp(&get(0, "shelf.bmp"), (W * scale).round() as u32, (H * scale).round() as u32, &s.fog.pixels()?);
+    Ok(())
+}
+
+/// `--carry <number> [more] [away | stand | pages]`: these mods of the list all the way onto whatever card is there, and what is heard of them on the way. `stand`: each is laid aside for three seconds in the middle; `pages`: what each has to choose from.
+pub fn carry(a: &[String]) -> Result<()> {
+    use crate::shop::{At, Shelf, Shop, Stock};
+    let (mut s, mut shop, t) = (Shelf::default(), Shop::open(HWND::default(), 1.0), Instant::now());
+    let said = |w: &str| a.iter().any(|x| x == w);
+    while s.stock != Stock::Here && t.elapsed().as_secs() < 30 {
+        shop.apply(&mut s);
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    let ids: Vec<u32> = a.iter().filter_map(|v| v.parse().ok()).collect();
+    println!("{} mods, a card: {}, on it: {:?}", s.all.len(), s.switch, s.there);
+    if said("pages") {
+        for &id in &ids {
+            shop.visit(&mut s, id);
+            while s.one.as_ref().is_some_and(|o| o.stock == Stock::Asked) && t.elapsed().as_secs() < 60 {
+                shop.apply(&mut s);
+                std::thread::sleep(Duration::from_millis(30));
+            }
+            let Some(o) = &s.one else { continue };
+            println!("{:6.1} {id}: {:?}, {} pictures, {} paragraphs", t.elapsed().as_secs_f32(), o.stock, o.pictures(), o.text.len());
+            for p in &o.packs {
+                println!("   {} {} MB, {:?}", p.id, p.size / 1_000_000, p.parts.iter().map(|m| (m.name.as_str(), m.on)).collect::<Vec<_>>());
+            }
+        }
+        return Ok(());
+    }
+    for &id in &ids {
+        if said("away") { shop.away_one(&mut s, id) } else { shop.take(&mut s, id) }
+    }
+    let (mut last, mut stood) = (std::collections::HashMap::new(), std::collections::HashMap::new());
+    while t.elapsed().as_secs() < 400 {
+        shop.apply(&mut s);
+        let mut busy = false;
+        for &id in &ids {
+            let Some(i) = s.of(id) else { println!("{id} is not in the list"); return Ok(()) };
+            let (at, name) = (i.at, i.name.clone());
+            busy |= !matches!(at, At::There | At::Partly | At::Failed | At::Unfit | At::Shop);
+            if said("stand") {
+                match (at, stood.get(&id).copied()) {
+                    (At::Loads(v, _), None) if v > 0.3 => {
+                        shop.stand(&mut s, id);
+                        stood.insert(id, t.elapsed().as_secs_f32());
+                        println!("{:6.1} {id} is laid aside at {:.0} %", t.elapsed().as_secs_f32(), v * 100.0);
+                    }
+                    (At::Stands(v), Some(since)) if since > 0.0 && t.elapsed().as_secs_f32() > since + 3.0 => {
+                        shop.go_on(&mut s, id);
+                        stood.insert(id, 0.0);
+                        println!("{:6.1} {id} goes on from {:.0} %", t.elapsed().as_secs_f32(), v * 100.0);
+                    }
+                    _ => {}
+                }
+            }
+            let word = match at {
+                At::Loads(v, n) => format!("Loads {} %, {n} s", (v * 10.0) as u32 * 10),
+                At::Goes(_) => "Goes".into(),
+                _ => format!("{at:?}"),
+            };
+            let key = word.split(',').next().unwrap_or_default().to_string();
+            if last.get(&id) != Some(&key) {
+                println!("{:6.1} {id} {name}: {word}", t.elapsed().as_secs_f32());
+                last.insert(id, key);
+            }
+        }
+        if !busy && t.elapsed().as_secs() > 3 {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(30));
+    }
+    std::thread::sleep(Duration::from_secs(2));
+    shop.apply(&mut s);
+    println!("on it: {:?}", s.there);
+    Ok(())
+}
+
 /// `--film <ru|en> <scale> <seconds>`: a build from the empty window to the finished file, sixty raw pictures a second on the standard output.
 pub fn film(a: &[String]) -> Result<()> {
     use std::io::Write;
@@ -137,6 +285,31 @@ pub fn pose(m: &mut Model, state: &str, progress: f32) -> Page {
             _ => Moving::List,
         };
         return Page::Saves;
+    }
+    if state.starts_with("mods") {
+        let made = |(name, mb, part): (&str, f64, bool)| {
+            let mut m = engine::mods::by_names(&["P3R/Content/A.uasset"], "A").expect("one thing is a mod").remove(0);
+            (m.folder, m.name, m.bytes, m.part) = (name.into(), name.into(), (mb * 1e6) as u64, part);
+            (m, true)
+        };
+        m.mods = [("A mod", 5.4, false), ("Another one with a rather long name of its own", 121.0, state == "mods.part"), ("The third", 0.3, false)].map(made).into();
+        match state {
+            "mods.none" => m.mods.clear(),
+            "mods.wrong" => m.wrong = Some(engine::mods::Wrong::OnlyPc),
+            "mods.some" => m.mods[1].1 = false,
+            "mods.pack" => m.mods = (1..=40).map(|i| (made((&format!("Some clothes {i}, Mitsuru"), i as f64 * 1.3, false)).0, i == 1)).collect(),
+            "mods.many" => m.mods = (1..=16).map(|i| made((&format!("Mod number {i}"), i as f64 * 3.3, false))).collect(),
+            _ => {}
+        }
+        m.moving = match state {
+            "mods.looking" => Moving::Looking,
+            "mods.going" => Moving::Going,
+            "mods.there" => Moving::There,
+            "mods.nowhere" => Moving::NoSwitch,
+            _ => Moving::List,
+        };
+        m.moved = if state == "mods.going" { progress } else { 0.0 };
+        return Page::Mods;
     }
     match state {
         "how" => Page::How,

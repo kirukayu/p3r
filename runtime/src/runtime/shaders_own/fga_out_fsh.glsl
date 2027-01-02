@@ -14,7 +14,7 @@ layout (binding = 5) uniform sampler2D MOTION;   // pass 1's; point
 #ifndef NO_UI
 layout (binding = 6) uniform sampler2D UI;       // point
 layout (binding = 7) uniform sampler2D THROUGH; // how much of what is under them the same draws let through; point
-layout (binding = 12) uniform sampler2D SHOWN;   // (sf528) the frame's own picture, the interface over it; point
+layout (binding = 12) uniform sampler2D KNOWN;   // (7.32) the tiles in which UI began as CLEAN, not black: 40 x 30 of the picture; point
 #endif
 #ifdef PLATE
 layout (binding = 8) uniform sampler2D BEHIND;   // the world behind people in the newest picture; bilinear
@@ -191,19 +191,13 @@ vec3 world(vec2 fc)
 }
 #endif
 #if !defined(NO_UI) && !defined(ALONE)
-// (sf528) What stands on the screen is here exactly what it is in the frame's own picture. The two layers know nothing of a colour that went over 1 there and was cut before the next draw (a dialogue's window: what shines under its dark pane came out 4 of 255 bluer here, thirty times a second).
-// So: the frame's own picture is taken at its word, up to 48 steps of 255; where the interface moves it has it half way (gpu_ui_even), and there up to 6.
-layout (binding = 3, std140) uniform Moved { vec4 MOVED[8]; };     // the draws that go out twice: left, top, right, bottom; output pixels
-vec3 stands(vec3 u_, vec3 t_, vec2 at_)
+// (7.32) What the interface adds. A colour that goes over 1 in the frame's own picture is cut there before the next draw; over black nothing goes over 1, and a dialogue's window, what shines under its dark pane, came out 4 to 15 of 255 bluer here, thirty times a second.
+// So the first layer does not begin black where the interface was in the last frame (KNOWN): there it begins as this very picture and is drawn over, and cut, as the frame's own is. What was added is that, less what was let through of the picture: where the world under
+// the interface stands still, this picture has to the bit what the frame's own has.
+vec3 adds(vec3 u_, vec3 t_, vec2 at_)
 {
     if (t_.r + t_.g + t_.b > 2.999 && u_.r + u_.g + u_.b < 0.001) return u_;
-    vec3 e_ = textureLod(SHOWN, at_, 0.0).rgb - fma(textureLod(CLEAN, at_, 0.0).rgb, t_, u_);
-    float far_ = max(max(abs(e_.r), abs(e_.g)), abs(e_.b)); vec2 p_ = gl_FragCoord.xy;
-    if (far_ > STEP.w * 8.0) return u_;
-    if (far_ > STEP.w)
-        for (int i = 0; i < 8; i++)
-            if (p_.x > MOVED[i].x && p_.y > MOVED[i].y && p_.x < MOVED[i].z && p_.y < MOVED[i].w) return u_;
-    return u_ + e_;
+    return fma(textureLod(CLEAN, at_, 0.0).rgb * (textureLod(KNOWN, at_, 0.0).x * STEP.w), -t_, u_);
 }
 #endif
 void main()
@@ -214,7 +208,7 @@ void main()
     // What the interface adds, and how much of the world it lets through: a pane, a glow, a colour multiplied, whatever the draws did.
     vec2 uv = fc * SIZE.zw;
     vec3 t_ = textureLod(THROUGH, uv, 0.0).rgb;
-    c = fma(c, t_, stands(textureLod(UI, uv, 0.0).rgb, t_, uv));
+    c = fma(c, t_, adds(textureLod(UI, uv, 0.0).rgb, t_, uv));
 #endif
     o = vec4(c, 1.0);
 }

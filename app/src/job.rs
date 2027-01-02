@@ -8,7 +8,9 @@ use std::time::{Duration, Instant};
 
 use crate::WM_NEWS;
 use crate::scene::{Model, Moving, State};
+use crate::switch::Way;
 use crate::text::Lang;
+use engine::mods::{Mod, Wrong};
 use sha2::{Digest, Sha256};
 use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
 use windows::Win32::Storage::FileSystem::{GetDiskFreeSpaceExW, GetDriveTypeW, GetLogicalDrives};
@@ -28,8 +30,14 @@ pub enum News {
     Step { at: usize, progress: f32, left: Option<f64> },
     Done { file: String, size: u64, matched: bool },
     Trouble(engine::Fail),
-    /// The saves are where the port looks for them, or there was no such place.
+    /// What was given on the page of mods.
+    Mods(Vec<Result<Vec<Mod>, Wrong>>),
+    /// So much of what goes to the Switch is there, 0 to 1.
+    Moved(f32),
+    /// The saves or the mods are where the port looks for them, or there was no such place.
     Sent(bool),
+    /// A mod could not be made ready after all.
+    Unfit(Wrong),
 }
 
 pub struct Job {
@@ -66,8 +74,23 @@ impl Job {
                     (m.result, m.size, m.state, m.progress, m.matched) = (file, size, State::Done, 1.0, matched);
                     over = true;
                 }
+                News::Mods(all) => {
+                    (m.moving, m.wrong) = (Moving::List, None);
+                    for new in all {
+                        match new {
+                            Ok(new) => new.into_iter().for_each(|n| m.add_mod(n)),
+                            Err(w) => m.wrong = Some(w),
+                        }
+                    }
+                    over = true;
+                }
+                News::Moved(v) => m.moved = v,
                 News::Sent(there) => {
                     m.moving = if there { Moving::There } else { Moving::NoSwitch };
+                    over = true;
+                }
+                News::Unfit(w) => {
+                    (m.moving, m.wrong) = (Moving::List, Some(w));
                     over = true;
                 }
                 News::Trouble(f) => {
@@ -123,6 +146,18 @@ impl Model {
         }
     }
 
+    /// The same mod again takes the place of the one before. Of several clothes for one person the first are meant to go, until the player says otherwise.
+    fn add_mod(&mut self, new: Mod) {
+        let who = |m: &Mod| m.clothes.as_ref().map(|c| c.0);
+        let on = who(&new).is_none_or(|w| !self.mods.iter().any(|o| o.1 && who(&o.0) == Some(w)));
+        match self.mods.iter().position(|o| o.0.folder.eq_ignore_ascii_case(&new.folder)) {
+            Some(i) => self.mods[i].0 = new,
+            // (a button's number is one byte)
+            None if self.mods.len() < 255 => self.mods.push((new, on)),
+            None => {}
+        }
+    }
+
     pub fn begin(&mut self) {
         (self.state, self.step, self.progress, self.left) = (State::Building, 0, 0.0, None);
     }
@@ -144,6 +179,7 @@ pub fn fresh(lang: Lang) -> Model {
         free: 0,
         leaving: false,
         whole: true,
+        small: Default::default(),
         out: PathBuf::new(),
         out_chosen: false,
         opened: false,
@@ -155,7 +191,11 @@ pub fn fresh(lang: Lang) -> Model {
         size: 0,
         trouble: Default::default(),
         saves: Vec::new(),
+        mods: Vec::new(),
+        wrong: None,
         moving: Moving::List,
+        moved: 0.0,
+        shelf: Default::default(),
     }
 }
 
@@ -242,7 +282,7 @@ pub fn look(hwnd: HWND, path: PathBuf) -> Job {
         let t = Instant::now();
         let seen = (|| {
             let d = engine::dump::Dump::open(&path)?;
-            let need = [false, true].map(|w| engine::build::room_for(&d, w));
+            let need = [false, true].map(|w| engine::build::room_for(&d, w, engine::small::Choice { films: false, loose: true, ..Default::default() }));
             let main = engine::nso::read(&d.whole("exefs/main")?)?;
             engine::paks::Paks::open(&d, &main)?;
             let sealed = engine::build::knows_game(&std::fs::read_to_string(home().join("port/seals.txt")).unwrap_or_default());
@@ -262,14 +302,82 @@ pub fn send(hwnd: HWND, m: &Model, folder: Option<PathBuf>) -> Job {
     let all: Vec<_> = m.saves.iter().filter(|s| s.1).map(|s| s.0.clone()).collect();
     start(hwnd, move |p| {
         let t = Instant::now();
-        let files: Vec<_> = all.iter().filter_map(engine::saves::console).collect();
-        let there = !files.is_empty()
-            && match folder {
-                Some(d) => crate::switch::folder(&d, &files),
-                None => crate::switch::card(&files, crate::switch::CARD) || crate::switch::cable(&files) || crate::switch::card(&files, crate::switch::DISK),
-            };
+        let files: Vec<_> = all.iter().filter_map(engine::saves::console).map(|(n, b)| (n, b.into())).collect();
+        let ways = folder.map_or_else(crate::switch::ways, |d| vec![Way::Folder(d)]);
+        let there = !files.is_empty() && ways.iter().any(|w| w.put(engine::saves::PLACE, &files, &|_| ()));
         std::thread::sleep(Duration::from_millis(700).saturating_sub(t.elapsed()));
         p.send(News::Sent(there));
+    })
+}
+
+/// Looks into what was given on the page of mods.
+pub fn look_mods(hwnd: HWND, all: Vec<PathBuf>) -> Job {
+    start(hwnd, move |p| {
+        let t = Instant::now();
+        // the three files of one archive are one mod
+        let mut seen: Vec<PathBuf> = Vec::new();
+        for a in all {
+            let one = if a.is_file() && ["pak", "utoc", "ucas"].iter().any(|e| a.extension().is_some_and(|x| x.eq_ignore_ascii_case(e))) { a.with_extension("pak") } else { a };
+            if !seen.contains(&one) {
+                seen.push(one);
+            }
+        }
+        let found = seen.iter().map(|a| crate::shop::opened(a).and_then(|p| engine::mods::look(&p))).collect();
+        std::thread::sleep(Duration::from_millis(500).saturating_sub(t.elapsed()));
+        p.send(News::Mods(found));
+    })
+}
+
+/// The chosen mods, made ready one after the other, to where the port looks for them.
+pub fn send_mods(hwnd: HWND, m: &Model, folder: Option<PathBuf>) -> Job {
+    let all: Vec<_> = m.mods.iter().filter(|s| s.1).map(|s| s.0.clone()).collect();
+    start(hwnd, move |p| {
+        let t = Instant::now();
+        let _busy = Busy::new();
+        let mut ways = folder.map_or_else(crate::switch::ways, |d| vec![Way::Folder(d)]);
+        let whole = all.iter().map(|m| m.bytes).sum::<u64>().max(1) as f32;
+        let mut before = 0.0;
+        // everything out of one and the same mod is made ready in one go: that is the first half of its way, the card the second
+        let mut each: Vec<Vec<&Mod>> = Vec::new();
+        for m in &all {
+            match each.iter_mut().find(|e| e[0].from == m.from) {
+                Some(e) => e.push(m),
+                None => each.push(vec![m]),
+            }
+        }
+        let room = crate::shop::room().join("dropped");
+        for sets in each {
+            if ways.is_empty() {
+                break;
+            }
+            let mine = sets.iter().map(|m| m.bytes).sum::<u64>() as f32 / whole;
+            let part = |v: f32| p.send(News::Moved((before + mine * v).min(1.0)));
+            let made = engine::mods::make_all(&sets, &room, &|n, of| part(n as f32 / of as f32 * 0.5));
+            let files: Vec<_> = match made {
+                Ok(all) => all.into_iter().flat_map(|m| m.files.into_iter().map(move |(n, b)| (format!("{}/{n}", m.folder), b))).collect(),
+                Err(w) => {
+                    let _ = std::fs::remove_dir_all(&room);
+                    return p.send(News::Unfit(w));
+                }
+            };
+            let size = files.iter().map(|f| f.1.size()).sum::<u64>().max(1) as f32;
+            // the way that worked for the first is the one for the rest
+            while let Some(w) = ways.first() {
+                let done = std::cell::Cell::new(0);
+                let tell = |n: u64| {
+                    done.set(done.get() + n);
+                    part(0.5 + done.get() as f32 / size * 0.5);
+                };
+                if w.put(engine::mods::PLACE, &files, &tell) {
+                    break;
+                }
+                ways.remove(0);
+            }
+            let _ = std::fs::remove_dir_all(&room);
+            before += mine;
+        }
+        std::thread::sleep(Duration::from_millis(700).saturating_sub(t.elapsed()));
+        p.send(News::Sent(!ways.is_empty()));
     })
 }
 
@@ -284,11 +392,12 @@ pub fn build(hwnd: HWND, m: &Model) -> Job {
         tools: home.join("bin"),
         icon: m.own.as_ref().map(|o| o.jpeg.clone()),
         whole: m.whole,
+        small: m.small,
         title: None,
         parts: None,
         seals: None,
     };
-    let secs = seconds(m.whole, m.packed);
+    let secs = seconds(m.whole, m.small, m.packed);
     start(hwnd, move |p| {
         struct Clock {
             at: usize,
@@ -363,12 +472,64 @@ impl Drop for Busy {
 
 /// What each step takes on a computer of the middle sort: the dump, the game's code, the shaders, the models, the packing, the final check.
 const SECONDS: [f64; 6] = [1.0, 3.0, 165.0, 36.0, 90.0, 45.0];
+/// And the films, packed anew: each is there in both voices.
+const FILMS: f64 = 520.0;
+/// The newer archives and the sounds, packed anew.
+const PACKS: f64 = 950.0;
 
-fn seconds(whole: bool, packed: u64) -> [f64; 6] {
+fn seconds(whole: bool, small: engine::small::Choice, packed: u64) -> [f64; 6] {
     let mut s = SECONDS;
     s[0] += packed as f64 / 8e8;
+    if small.films {
+        // (the films are four fifths of that step, as the engine counts it)
+        s[4] = if small.voices == engine::small::Voices::Both { FILMS } else { FILMS * 0.6 } / 0.8;
+    }
+    if !small.loose {
+        s[4] += PACKS;
+    }
     if !whole {
         (s[4], s[5]) = (3.0, 1.0);
     }
     s
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn over(mut j: Job, m: &mut Model) {
+        let t = Instant::now();
+        while !j.apply(m) {
+            assert!(t.elapsed().as_secs() < 20, "it never ends");
+            std::thread::sleep(Duration::from_millis(5));
+        }
+    }
+
+    #[test]
+    fn a_mod_goes_all_the_way() {
+        let d = std::env::temp_dir().join(format!("p3r-window-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let from = d.join("Some mod/UnrealEssentials/P3R/Content/CriData");
+        std::fs::create_dir_all(&from).unwrap();
+        std::fs::write(from.join("a.awb"), vec![5; 9_000_000]).unwrap();
+        std::fs::write(d.join("words.txt"), "no mod").unwrap();
+        let mut m = fresh(Lang::En);
+        over(look_mods(HWND::default(), vec![d.join("Some mod"), d.join("words.txt")]), &mut m);
+        assert_eq!((m.mods.len(), m.wrong, m.moving), (1, Some(Wrong::Nothing), Moving::List));
+        // what an older version of the mod has left goes, what is not a mod's stays
+        let paks = d.join("card").join(engine::mods::PLACE).join("Some mod/paks");
+        std::fs::create_dir_all(&paks).unwrap();
+        std::fs::write(paks.join("old_P.ucas"), "old").unwrap();
+        std::fs::write(paks.join("words.txt"), "mine").unwrap();
+        m.moving = Moving::Going;
+        over(send_mods(HWND::default(), &m, Some(d.join("card"))), &mut m);
+        assert_eq!((m.moving, m.moved), (Moving::There, 1.0));
+        assert!(!paks.join("old_P.ucas").exists() && paks.join("words.txt").exists());
+        assert!(paks.join("mod_P.pak").metadata().unwrap().len() > 9_000_000);
+        assert_eq!(std::fs::read_to_string(paks.join("../mod.ini")).unwrap(), "name = Some mod\n");
+        // the same mod once more takes the place of the one before
+        over(look_mods(HWND::default(), vec![d.join("Some mod")]), &mut m);
+        assert_eq!((m.mods.len(), m.wrong), (1, None));
+        let _ = std::fs::remove_dir_all(&d);
+    }
 }

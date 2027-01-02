@@ -97,10 +97,21 @@
 #include "people_who4_fsh_dksh.h" /* (sf417) */
 #include "people_made4_fsh_dksh.h"
 #include "people_fogfx_fsh_dksh.h" /* (sf419) */
+#include "people_cover_fsh_dksh.h" /* (7.32) */
+#include "people_stand_fsh_dksh.h" /* (7.32) */
+#include "people_calm1_fsh_dksh.h" /* (7.32) */
+#include "people_calm2_fsh_dksh.h" /* (7.32) */
+#include "people_still_fsh_dksh.h" /* (7.32) */
+#include "people_next_fsh_dksh.h" /* (7.32) */
+#include "people_next_vsh_dksh.h" /* (7.32) */
+#include "people_rims_fsh_dksh.h" /* (7.32) */
 #include "people_world_vsh_dksh.h"
 #include "people_edge_fsh_dksh.h"
 #include "people_pull_vsh_dksh.h" /* (sf519) */
 #include "people_pull_fsh_dksh.h"
+#include "uix_vsh_dksh.h" /* (7.32) shaders_own */
+#include "uix_begin_fsh_dksh.h"
+#include "uix_known_fsh_dksh.h"
 #include "fgld_mark_fsh_dksh.h"
 #include "fgld_cells1_fsh_dksh.h"
 #include "fgld_cells2_fsh_dksh.h"
@@ -375,10 +386,9 @@ enum { FA_MARK, FA_CELLS1, FA_CELLS2, FA_EVEN, FA_OUT, FA_P1, FA_TILES, FA_MARKL
 #define FA_O_UBO 0x400u
 #define FA_O_TS 0x600u
 #define FA_O_NUM 0x700u /* (sf352) the vertex shader's numbers: for all but the last pass, for the last one */
-#define FA_O_MOVED 0xB00u /* (sf528) where the interface moves: O2N_MOVED rectangles (people_out.glsl) */
 #define FA_O_CMD 0x1000u
-#define FA_CMD_SIZE 0xF000u /* (sf368) a list of people takes some 160 bytes a draw; 0x5000 before */
-#define FA_SLICE 0x10000u
+#define FA_CMD_SIZE 0x2F000u /* (sf584) all of PE_DRAWS four times over, some 200 bytes a draw: with 0xF000 a crowd of 90 draws and more ran out of it (GitHub, issue 5) */
+#define FA_SLICE 0x30000u
 enum { FA_AHEAD, FA_OWN, FA_STANDS };
 static struct {
     bool tried, have;
@@ -415,6 +425,27 @@ static struct {
     uint64_t runs;
 } g_fa;
 
+/* (7.32) The interface over a made picture, exact (shaders_own/fga_out_fsh.glsl, adds()). It goes into two layers, what it adds and what it lets through; a colour that goes over 1 is cut at that draw in the frame's own picture and was not over black. So the first layer
+   begins as the newest picture itself in the tiles that the interface was in in the last frame, 40 x 30 of them; the job that makes a picture ahead of time writes the map for the next frame. */
+#define UX_X 40u
+#define UX_Y 30u
+#define UX_O_SMP 0x100u /* behind the four pictures: the nearest texel; the smallest of a bilinear read's four */
+enum { UX_VS, UX_BEGIN, UX_KNOWN, UX_MODS };
+enum { UI_CLEAN, UI_THROUGH, UI_KNOWN, UI_IMAGES = UI_KNOWN + 2 };
+volatile uint32_t g_o2n_ui_exact = 1u; /* a test's switch */
+volatile uint32_t g_o2n_ui_exact_n[2]; /* frames whose first layer began so; maps */
+static struct {
+    bool tried, have;
+    bool begun;  /* the first layer of the frame in hand did, in the tiles of known[cur] */
+    bool told;   /* the other map is this frame's */
+    uint8_t cur;
+    DkMemBlock code, data, tmem;
+    DkShader sh[UX_MODS];
+    uint8_t *file[UX_MODS];
+    DkImage known[2];
+    DkImageFormat fmt; /* the newest picture's, as it is described there */
+} g_ux;
+
 /* (sf278) The world behind people (notes/upscaler/plate/README.md). The ground beside somebody who moves is new in every picture: the upscaler had one frame's samples of it, jagged, and a made picture had nothing at all and took what lay around. So what the picture last showed
    of the world where somebody stands in front of it now is kept, colour and depth, and moved on with the camera frame by frame; only the tiles of 32 x 32 pixels with somebody in them are drawn. Passes 1 and 2 (PL_P1, PL_P2) take it for the past of whatever comes out again, a
    made picture shows it. It is moved on to a frame after that frame's passes: by the job that makes the picture ahead of time, else before the next frame's. */
@@ -424,8 +455,11 @@ volatile uint32_t g_o2n_pl_scan = 3u; /* (sf471) ground the last picture showed 
 volatile uint32_t g_o2n_pl_beside = 1u; /* (sf470) a test's switch: a guess of the ground behind people goes on with what lies beside it */
 volatile uint32_t g_o2n_pl_vote = 24u; /* (sf410) what is known by itself among guesses behind people is none: the four taps' sum it needs, tenths; 0: no vote */
 volatile uint32_t g_o2n_pp_lit = 1u; /* (sf404) a test's switch: a flash's light on the ground behind people: people_plate.glsl */
+volatile uint32_t g_o2n_light_stays; /* (7.32) nvn_dk.c: somebody close to the camera has just gone: the glow that was round him goes with him */
+volatile uint32_t g_o2n_pl_all = 5u; /* (7.32) hundredths: so much of all the ground in the picture has become another one since the last frame, and nothing that is remembered behind anybody counts. 0: a test: not asked */
+volatile uint32_t g_o2n_pl_deep = 1u; /* (7.32) what is remembered behind somebody is forgotten once the nearest ground has become another one (people_plate_vsh.glsl). 0: a test: as until 7.31, light blue rags behind the common attack */
 #define PL_SLICES 6u
-#define PL_IMG_N 17u
+#define PL_IMG_N 20u
 #define PL_O_UBO 0x400u
 #define PL_O_UBO2 0x500u /* the tiles' vertex shader's */
 #define PL_O_SMP 0x580u /* (sf408) behind the numbers */
@@ -441,7 +475,8 @@ static struct {
     uint8_t *file[PL_MODS];
     bool shows; /* (sf437) the ground between the pixels of whoever fades is there (g_fx.seen) */
     DkImage any[2], colour[2], depth[2]; /* the tiles that hold something, the world in them, its depth */
-    DkImage fog[8]; /* (sf408) the last: the changing light in cells of 8 x 8 output pixels; (sf404) the last: by how much a tile's ground has changed since the last picture; (sf376) the newest picture's ground in small, without anybody, a pixel a tile, and its depth; the same four and sixteen times smaller, 16 x 6: people_fog.glsl, people_fog2.glsl; (sf378) and its people, as the first two */
+    uint32_t blast; /* (7.32) which of the last two of them is the newest frame's */
+    DkImage fog[10]; /* (7.32) the last two: whether a blast has gone off, of two frames; (sf408) the one before them: the changing light in cells of 8 x 8 output pixels; (sf404) the last: by how much a tile's ground has changed since the last picture; (sf376) the newest picture's ground in small, without anybody, a pixel a tile, and its depth; the same four and sixteen times smaller, 16 x 6: people_fog.glsl, people_fog2.glsl; (sf378) and its people, as the first two */
     uint32_t w, h, slice, cur; /* cur: the ones written last */
     bool fogged;               /* (sf376) fog is the newest picture's */
     bool there, due, cut;      /* it holds something; the upscaler's last run left a frame it has not been moved on to; nothing before that frame counts */
@@ -453,7 +488,7 @@ static struct {
  *
  * A frame's own picture: whoever is in the list is taken out of it, the ground they stand in front of is remembered (g_pl), and drawn over it half way between their last two poses. The picture ahead of time: the world goes on by the camera without them, and they are drawn over
  * it at the newest pose. Their colours are the upscaler's, each pixel from where that spot of them is in the newest picture, or in the last one where the newest hides it. */
-enum { PP_VS, PP_WHO, PP_WHO_MADE, PP_WORLD, PP_OVER, PP_OVER_UI, PP_MARK, PP_CELLS1, PP_CELLS2, PP_P1M, PP_P1P, PP_P1MF, PP_P1PF, PP_PLATE, PP_MARKL, PP_CELLS1L, PP_CELLS2L, PP_P1ML, PP_P1PL, PP_TILES, PP_WHO_T0, PP_WHO_T2, PP_WHO_T3, PP_FOG, PP_FOG2, PP_EDGE, PP_LIGHT, PP_OUT, PP_WHO4, PP_WHO4_MADE, PP_FOGFX, PP_WORLD_VS, PP_PLATE_VS, PP_LIGHT_VS, PP_OVER2, PP_OVER2_UI, PP_P1MFL, PP_P1PFL, PP_PULL_VS, PP_PULL, PP_MODS };
+enum { PP_VS, PP_WHO, PP_WHO_MADE, PP_WORLD, PP_OVER, PP_OVER_UI, PP_MARK, PP_CELLS1, PP_CELLS2, PP_P1M, PP_P1P, PP_P1MF, PP_P1PF, PP_PLATE, PP_MARKL, PP_CELLS1L, PP_CELLS2L, PP_P1ML, PP_P1PL, PP_TILES, PP_WHO_T0, PP_WHO_T2, PP_WHO_T3, PP_FOG, PP_FOG2, PP_EDGE, PP_LIGHT, PP_OUT, PP_WHO4, PP_WHO4_MADE, PP_FOGFX, PP_WORLD_VS, PP_PLATE_VS, PP_LIGHT_VS, PP_OVER2, PP_OVER2_UI, PP_P1MFL, PP_P1PFL, PP_PULL_VS, PP_PULL, PP_COVER, PP_STAND, PP_NEXT, PP_NEXT_VS, PP_CALM1, PP_CALM2, PP_STILL, PP_RIMS, PP_MODS };
 /* (sf519) The rim of a made picture gives way where the camera brings in ground that nobody has seen (notes/framegen/people/people_out.glsl, PULL). Left, top, right, bottom each time. px: where it begins; by how much for every pixel farther out, squared, where the side begins; how much more of that with every pixel along
  * the side. ndc: the same for a vertex, half the picture is 1: how far out it begins; by how much in the middle of the side; how much more along it. */
 volatile uint32_t g_o2n_pp_pull = 0u; /* (sf526) off: the side stood still in every made picture and jumped in the next one. A test's switch: 1 */
@@ -473,6 +508,9 @@ static struct {
     DkShader sh[PP_MODS];
     uint8_t *file[PP_MODS];
     DkImage who, depth, lands;
+    DkImage rims; /* (7.32) what the game lays over its whole picture, by the place: people_rims.glsl's */
+    DkImage some, goes; /* (7.32) tiles, as lands: who is in them, whether they go */
+    bool still; /* ... this made picture asks for them: the camera stands */
     DkImage who4; /* (sf417) the memory of who as it is drawn into: half the size, four samples a pixel; depth is of that kind too */
     DkMultisampleState four_ms;
     bool four;
@@ -1503,6 +1541,75 @@ static bool ta3_ok(const O2nTaau3In *in)
     return true;
 }
 
+static void ux_states(DkCmdBuf cb)
+{
+    const DkGpuAddr gpu = dkMemBlockGetGpuAddr(g_ux.data);
+    dkCmdBufBindImageDescriptorSet(cb, gpu, UI_IMAGES);
+    dkCmdBufBindSamplerDescriptorSet(cb, gpu + UX_O_SMP, 2u);
+    dkCmdBufBarrier(cb, DkBarrier_Fragments, DkInvalidateFlags_Image | DkInvalidateFlags_Descriptors);
+    dkCmdBufBindRasterizerState(cb, &g_ta.rs);
+    dkCmdBufBindColorState(cb, &g_ta.cs);
+    dkCmdBufBindColorWriteState(cb, &g_ta.cws);
+    dkCmdBufBindDepthStencilState(cb, &g_ta.ds);
+}
+
+/* (7.32) Both layers have just been wiped and the newest picture is whole: the first one begins as that picture where the interface was. */
+static void ux_begin(DkCmdBuf cb)
+{
+    g_ux.begun = false;
+    if (!g_ux.have || !g_ux.told || g_ux.fmt != g_fa.fmt || !__atomic_load_n(&g_o2n_ui_exact, __ATOMIC_RELAXED)) {
+        return;
+    }
+    g_ux.cur ^= 1u;
+    g_ux.told = false;
+    DkImageView v;
+    dkImageViewDefaults(&v, &g_fa.ui);
+    const DkImageView *const t[1] = {&v};
+    ux_states(cb);
+    dkCmdBufBindRenderTargets(cb, t, 1, NULL);
+    ta_rect(cb, 0, 0, g_fa.w, g_fa.h);
+    const DkShader *const p[2] = {&g_ux.sh[UX_VS], &g_ux.sh[UX_BEGIN]};
+    dkCmdBufBindShaders(cb, DkStageFlag_GraphicsMask, p, 2);
+    const DkResHandle map = dkMakeTextureHandle(UI_KNOWN + g_ux.cur, 0), clean = dkMakeTextureHandle(UI_CLEAN, 0);
+    dkCmdBufBindTextures(cb, DkStage_Vertex, 0, &map, 1);
+    dkCmdBufBindTextures(cb, DkStage_Fragment, 0, &clean, 1);
+    dkCmdBufDraw(cb, DkPrimitive_Triangles, UX_X * UX_Y * 6u, 1, 0, 0);
+    g_ux.begun = true;
+    g_o2n_ui_exact_n[0]++;
+}
+
+/* What of the newest picture is in the first layer from the start, where the map says so. */
+static float ux_share(void)
+{
+    return g_ux.begun ? 1.0f : 0.0f;
+}
+
+/* The interface is drawn: where is it? For the next frame. */
+static void ux_prepare(void);
+static void ux_known(DkCmdBuf cb)
+{
+    if (!g_ux.tried) { /* (by now the newest picture's format is known) */
+        g_ux.tried = true;
+        ux_prepare();
+    }
+    if (!g_ux.have || g_ux.told) {
+        return;
+    }
+    DkImageView v;
+    dkImageViewDefaults(&v, &g_ux.known[g_ux.cur ^ 1u]);
+    const DkImageView *const t[1] = {&v};
+    ux_states(cb);
+    dkCmdBufBindRenderTargets(cb, t, 1, NULL);
+    ta_rect(cb, 0, 0, UX_X, UX_Y);
+    const DkShader *const p[2] = {&g_ta.sh[SH_VS], &g_ux.sh[UX_KNOWN]};
+    dkCmdBufBindShaders(cb, DkStageFlag_GraphicsMask, p, 2);
+    const DkResHandle through = dkMakeTextureHandle(UI_THROUGH, 1);
+    dkCmdBufBindTextures(cb, DkStage_Fragment, 0, &through, 1);
+    dkCmdBufDraw(cb, DkPrimitive_Triangles, 3, 1, 0, 0);
+    g_ux.told = true;
+    g_o2n_ui_exact_n[1]++;
+}
+
 /* The passes, into cb: this module's list or (sf162) the game's own, with slice s's descriptors, uniform buffer and
    timestamps. Afterwards this frame's depth and history are the last frame's. */
 static void ta3_passes(DkCmdBuf cb, uint32_t s, const O2nTaau3In *in)
@@ -2059,6 +2166,7 @@ static void ta3_passes(DkCmdBuf cb, uint32_t s, const O2nTaau3In *in)
         ta_rect(cb, 0, 0, in->out_w, in->out_h);
         dkCmdBufClearColorFloat(cb, 0, 0xF, 0.0f, 0.0f, 0.0f, 1.0f);
         dkCmdBufClearColorFloat(cb, 1, 0xF, 1.0f, 1.0f, 1.0f, 1.0f);
+        ux_begin(cb); /* (7.32) */
     }
     if (lives) { /* (sf278) what the world behind people is moved on with */
         g_pl.due = true;
@@ -2920,6 +3028,54 @@ uint32_t o2n_taau3_fg_time(uint32_t *n)
     return k ? (uint32_t)ta_cms(t / k) : 0u;
 }
 
+/* (7.32) The modules, two maps, and what the passes read: it is the same in every frame. */
+static void ux_prepare(void)
+{
+    if (g_fa.w % UX_X || g_fa.h % UX_Y) {
+        return;
+    }
+    const OwnMod mods[UX_MODS] = {{uix_vsh_dksh, uix_vsh_dksh_size, "uix_vsh.dksh", ta4_targets_written(uix_vsh_dksh)}, {uix_begin_fsh_dksh, uix_begin_fsh_dksh_size, "uix_begin.dksh", 1}, {uix_known_fsh_dksh, uix_known_fsh_dksh_size, "uix_known.dksh", 1}};
+    DkImageLayout l;
+    if (!own_load("the interface over a made picture", mods, UX_MODS, &g_ux.code, g_ux.sh, g_ux.file) || !ta_layout(UX_X, UX_Y, DkImageFormat_R8_Unorm, &l)) {
+        return;
+    }
+    const uint32_t one = ta_align((uint32_t)dkImageLayoutGetSize(&l), dkImageLayoutGetAlignment(&l));
+    DkMemBlockMaker mm;
+    dkMemBlockMakerDefaults(&mm, g_nvn.dev, DK_MEMBLOCK_ALIGNMENT);
+    g_ux.data = o2n_nvn_memblock(&mm);
+    dkMemBlockMakerDefaults(&mm, g_nvn.dev, ta_align(2u * one, DK_MEMBLOCK_ALIGNMENT));
+    mm.flags = DkMemBlockFlags_GpuCached | DkMemBlockFlags_Image;
+    g_ux.tmem = g_ux.data ? o2n_nvn_memblock(&mm) : NULL;
+    if (!g_ux.tmem) {
+        O2N_ERR("NVN: the interface over a made picture: no memory; it goes over black, as until 7.31");
+        return;
+    }
+    dkImageInitialize(&g_ux.known[0], &l, g_ux.tmem, 0);
+    dkImageInitialize(&g_ux.known[1], &l, g_ux.tmem, one);
+    uint8_t *const cpu = dkMemBlockGetCpuAddr(g_ux.data);
+    memset(cpu, 0, DK_MEMBLOCK_ALIGNMENT);
+    const DkImage *const im[UI_IMAGES] = {&g_fa.clean, &g_fa.white, &g_ux.known[0], &g_ux.known[1]};
+    g_ux.fmt = g_fa.fmt;
+    for (uint32_t i = 0; i < UI_IMAGES; i++) {
+        DkImageView v;
+        dkImageViewDefaults(&v, im[i]);
+        if (i == UI_CLEAN) {
+            v.format = g_ux.fmt;
+        }
+        dkImageDescriptorInitialize((DkImageDescriptor *)cpu + i, &v, false, false);
+    }
+    DkSampler smp;
+    dkSamplerDefaults(&smp);
+    smp.minFilter = smp.magFilter = DkFilter_Nearest;
+    smp.wrapMode[0] = smp.wrapMode[1] = smp.wrapMode[2] = DkWrapMode_ClampToEdge;
+    dkSamplerDescriptorInitialize((DkSamplerDescriptor *)(cpu + UX_O_SMP), &smp);
+    smp.minFilter = smp.magFilter = DkFilter_Linear;
+    smp.reductionMode = DkSamplerReduction_Min;
+    dkSamplerDescriptorInitialize((DkSamplerDescriptor *)(cpu + UX_O_SMP) + 1, &smp);
+    __atomic_thread_fence(__ATOMIC_SEQ_CST);
+    g_ux.have = true;
+}
+
 /* (sf275) The modules, a queue before the game's own, and the two pictures it needs beside those of the upscaler and of frame generation. */
 static bool fa_prepare(uint32_t w, uint32_t h)
 {
@@ -3063,22 +3219,25 @@ static bool pl_prepare(uint32_t w, uint32_t h)
         O2N_ERR("NVN: the world behind people is not set up");
         return false;
     }
-    DkImageLayout lf[8]; /* (sf376) */
+    DkImageLayout lf[10]; /* (sf376) */
     lm.flags = DkImageFlags_UsageRender;
-    for (uint32_t i = 0; i < 8u; i++) {
-        lm.format = i == 1u ? DkImageFormat_RG16_Float : (i & 1u) && i < 7u ? DkImageFormat_R16_Float : DkImageFormat_RGBA16_Float; /* (sf476) 1: the nearest piece's depth as well */
+    for (uint32_t i = 0; i < 10u; i++) {
+        lm.format = DkImageFormat_RGBA16_Float; /* (7.32) 5 as well: how much of somebody is covered */ /* (sf476) 1: the nearest piece's depth as well; (7.32) and how much of it stands in another one's place */
         lm.dimensions[0] = i < 2u || i > 3u ? (w + PL_TILE - 1u) / PL_TILE : 16u;
         lm.dimensions[1] = i < 2u || i > 3u ? (h + PL_TILE - 1u) / PL_TILE : 16u; /* (sf411) six rows are drawn; a picture of eight rows or fewer has no right half: its targets and its textures do not agree how high a block is */
         if (i == 7u) {
             lm.dimensions[0] = (w + 7u) / 8u;
             lm.dimensions[1] = (h + 7u) / 8u;
         }
+        if (i >= 8u) {
+            lm.dimensions[0] = lm.dimensions[1] = 16u; /* (one pixel is drawn; sixteen: as above) */
+        }
         dkImageLayoutInitialize(&lf[i], &lm);
     }
-    const DkImageLayout *const l[14] = {&lc, &lc, &lz, &lz, &la, &la, &lf[0], &lf[1], &lf[2], &lf[3], &lf[4], &lf[5], &lf[6], &lf[7]};
-    DkImage *const m[14] = {&g_pl.colour[0], &g_pl.colour[1], &g_pl.depth[0], &g_pl.depth[1], &g_pl.any[0], &g_pl.any[1], &g_pl.fog[0], &g_pl.fog[1], &g_pl.fog[2], &g_pl.fog[3], &g_pl.fog[4], &g_pl.fog[5], &g_pl.fog[6], &g_pl.fog[7]};
-    uint32_t at[14], size = 0;
-    for (uint32_t i = 0; i < 14u; i++) {
+    const DkImageLayout *const l[16] = {&lc, &lc, &lz, &lz, &la, &la, &lf[0], &lf[1], &lf[2], &lf[3], &lf[4], &lf[5], &lf[6], &lf[7], &lf[8], &lf[9]};
+    DkImage *const m[16] = {&g_pl.colour[0], &g_pl.colour[1], &g_pl.depth[0], &g_pl.depth[1], &g_pl.any[0], &g_pl.any[1], &g_pl.fog[0], &g_pl.fog[1], &g_pl.fog[2], &g_pl.fog[3], &g_pl.fog[4], &g_pl.fog[5], &g_pl.fog[6], &g_pl.fog[7], &g_pl.fog[8], &g_pl.fog[9]};
+    uint32_t at[16], size = 0;
+    for (uint32_t i = 0; i < 16u; i++) {
         at[i] = ta_align(size, dkImageLayoutGetAlignment(l[i]));
         size = at[i] + (uint32_t)dkImageLayoutGetSize(l[i]);
     }
@@ -3093,7 +3252,7 @@ static bool pl_prepare(uint32_t w, uint32_t h)
         O2N_ERR("NVN: the world behind people: no memory");
         return false;
     }
-    for (uint32_t i = 0; i < 14u; i++) {
+    for (uint32_t i = 0; i < 16u; i++) {
         dkImageInitialize(m[i], l[i], g_pl.tmem, at[i]);
     }
     for (uint32_t s = 0; s < PL_SLICES; s++) {
@@ -3157,7 +3316,7 @@ static void pl_record(DkCmdBuf cb, bool ahead)
     const DkShader *const lean = g_pp.have && g_pp.told ? &g_pp.sh[PP_PLATE] /* (sf368) people_plate.glsl: of the same make */
                                  : ow_may(__atomic_load_n(&g_o2n_ow_on, __ATOMIC_RELAXED), OWS_PLATE, g_pl.file[PL_PUT] != NULL) ? &g_ow.sh[OWM_PLATE] : NULL; /* (sf346) */
     const DkImage *const im[PL_IMG_N] = {&g_ta.m3[g_pl.m], &g_ta.dep3[g_pl.d], &g_ta.dep3[g_pl.d ^ 1u], &g_ta.hist3[g_pl.hist], &g_ta.hist3[g_pl.hist ^ 1u], &g_pl.colour[from], &g_pl.depth[from], &g_pl.any[from], &g_pl.any[to], &g_pl.fog[0], &g_pl.fog[1], &g_pl.fog[2], &g_pl.fog[3], &g_pl.fog[6], &g_pl.fog[7],
-                                         g_pl.shows ? &g_fx.seen : &g_pl.fog[0], g_pl.shows ? &g_fx.seen_z : &g_pl.fog[1]};
+                                         g_pl.shows ? &g_fx.seen : &g_pl.fog[0], g_pl.shows ? &g_fx.seen_z : &g_pl.fog[1], &g_pl.fog[5], &g_pl.fog[8u + g_pl.blast], &g_pl.fog[8u + (g_pl.blast ^ 1u)]};
     const bool fog = lean && lean == &g_pp.sh[PP_PLATE]; /* (sf376) */
     for (uint32_t i = 0; i < PL_IMG_N; i++) {
         DkImageView v;
@@ -3170,7 +3329,7 @@ static void pl_record(DkCmdBuf cb, bool ahead)
     volatile float *const u = (volatile float *)(cpu + PL_O_UBO), *const n = (volatile float *)(cpu + PL_O_UBO2);
     const float w = (float)g_pl.w, h = (float)g_pl.h;
     const float a[16] = {w, h, 1.0f / w, 1.0f / h, g_pl.view[0] / w, g_pl.view[1] / h, g_pl.view[2], g_pl.view[3], g_pl.was[0] / w, g_pl.was[1] / h, g_pl.was[2], g_pl.was[3], 1.0f / (float)g_ta.t3w, 1.0f / (float)g_ta.t3h, 1.0f / (float)(nx * PL_TILE), 1.0f / (float)(ny * PL_TILE)};
-    const float t[12] = {(float)PL_TILE, 0.0f, 1.0f / w, 1.0f / h, (float)nx, w, h, 1.0f / (float)nx, a[14], a[15], 0.0f, 0.0f}; /* notes/menu_blur/console/veil_vsh.glsl; (sf479) people_plate_vsh.glsl */
+    const float t[12] = {(float)PL_TILE, 0.0f, 1.0f / w, 1.0f / h, (float)nx, w, h, 1.0f / (float)nx, a[14], a[15], (float)g_o2n_pl_deep * 0.01f, (float)g_o2n_pl_all * 0.01f}; /* notes/menu_blur/console/veil_vsh.glsl; (sf479), (7.32) people_plate_vsh.glsl */
     u[32] = g_pl.cut || !g_pl.there ? 1.0f : 0.0f;
     u[33] = __atomic_load_n(&g_o2n_pp_lit, __ATOMIC_RELAXED) ? 1.0f : 0.0f; /* (sf404) people_plate.glsl's WHAT.y */
     u[34] = (float)__atomic_load_n(&g_o2n_pl_vote, __ATOMIC_RELAXED) * 0.1f; /* (sf410) WHAT.z */
@@ -3212,7 +3371,7 @@ static void pl_record(DkCmdBuf cb, bool ahead)
     const DkImageView *t2[2] = {&vc, &vz};
     g_pl.fogged = fog;
     if (fog) { /* the ground in small, without anybody: what the plate takes where nobody has seen what is behind them */
-        const DkResHandle hf[2][5] = {{dkMakeTextureHandle(0, 0), dkMakeTextureHandle(1, 0), dkMakeTextureHandle(3, 1), any, dkMakeTextureHandle(4, 1)}, {dkMakeTextureHandle(9, 1), dkMakeTextureHandle(10, 1)}};
+        const DkResHandle hf[2][6] = {{dkMakeTextureHandle(0, 0), dkMakeTextureHandle(1, 0), dkMakeTextureHandle(3, 1), any, dkMakeTextureHandle(4, 1), dkMakeTextureHandle(2, 0)}, {dkMakeTextureHandle(9, 1), dkMakeTextureHandle(10, 1), dkMakeTextureHandle(17, 1)}};
         const DkResHandle hg[6] = {dkMakeTextureHandle(9, 1), dkMakeTextureHandle(10, 1), dkMakeTextureHandle(11, 1), dkMakeTextureHandle(12, 1), dkMakeTextureHandle(13, 1), dkMakeTextureHandle(14, 1)};
         for (uint32_t i = 0; i < 2u; i++) {
             if (i) { /* (sf479) behind the ground in small, which says where the light has changed; beside the smaller one, which asks nothing of it */
@@ -3231,10 +3390,22 @@ static void pl_record(DkCmdBuf cb, bool ahead)
             dkCmdBufBindRenderTargets(cb, t4, i ? 2u : fx ? 6u : 5u, NULL);
             ta_rect(cb, 0, 0, i ? 16u : nx, i ? 6u : ny);
             dkCmdBufBindShaders(cb, DkStageFlag_GraphicsMask, pf, 2);
-            dkCmdBufBindTextures(cb, DkStage_Fragment, 0, hf[i], i ? 2u : 5u);
+            dkCmdBufBindTextures(cb, DkStage_Fragment, 0, hf[i], i ? 3u : 6u);
             dkCmdBufDraw(cb, DkPrimitive_Triangles, 3, 1, 0, 0);
             dkCmdBufBarrier(cb, DkBarrier_Fragments, DkInvalidateFlags_Image);
             sub_mark(cb, 9u + i);
+        }
+        { /* (7.32) has a blast gone off (people_cover.glsl)? */
+            const DkShader *const pc[2] = {&g_ta.sh[SH_VS], &g_pp.sh[PP_COVER]};
+            const DkResHandle hc[3] = {dkMakeTextureHandle(12, 0), dkMakeTextureHandle(18, 0), dkMakeTextureHandle(17, 0)};
+            const DkImageView *const t1[1] = {&vc};
+            dkImageViewDefaults(&vc, &g_pl.fog[8u + (g_pl.blast ^ 1u)]);
+            dkCmdBufBindRenderTargets(cb, t1, 1, NULL);
+            ta_rect(cb, 0, 0, 1u, 1u);
+            dkCmdBufBindShaders(cb, DkStageFlag_GraphicsMask, pc, 2);
+            dkCmdBufBindTextures(cb, DkStage_Fragment, 0, hc, 3);
+            dkCmdBufDraw(cb, DkPrimitive_Triangles, 3, 1, 0, 0);
+            dkCmdBufBarrier(cb, DkBarrier_Fragments, DkInvalidateFlags_Image);
         }
         sub_mark(cb, 11u);
         dkCmdBufBindTextures(cb, DkStage_Fragment, 8, hg, 6);
@@ -3247,15 +3418,28 @@ static void pl_record(DkCmdBuf cb, bool ahead)
     ta_rect(cb, 0, 0, g_pl.w, g_pl.h);
     dkCmdBufBindUniformBuffer(cb, DkStage_Vertex, 0, gpu + PL_O_UBO2, 0x100);
     dkCmdBufBindTextures(cb, DkStage_Fragment, 0, h1, 8);
-    const DkResHandle hv[2] = {any, dkMakeTextureHandle(13, 1)}; /* (sf479) and by how much the light on the ground has changed */
-    dkCmdBufBindTextures(cb, DkStage_Vertex, 0, hv, fog ? 2u : 1u);
+    const DkResHandle hv[6] = {any, dkMakeTextureHandle(13, 1), dkMakeTextureHandle(10, 0), dkMakeTextureHandle(12, 0), dkMakeTextureHandle(19, 0), dkMakeTextureHandle(17, 0)}; /* (sf479) and by how much the light on the ground has changed; (7.32) and whether it is another ground */
+    dkCmdBufBindTextures(cb, DkStage_Vertex, 0, hv, fog ? 6u : 1u);
     const DkShader *const p[2] = {fog ? &g_pp.sh[PP_PLATE_VS] : &g_pl.sh[PL_VS], lean ? lean : &g_pl.sh[PL_PUT]};
     dkCmdBufBindShaders(cb, DkStageFlag_GraphicsMask, p, 2);
     dkCmdBufDraw(cb, DkPrimitive_Triangles, nx * ny * 6u, 1, 0, 0);
     dkCmdBufBarrier(cb, DkBarrier_Fragments, DkInvalidateFlags_Image);
     g_pl.cur = to;
+    g_pl.blast ^= 1u;
     g_o2n_plate_n[0]++;
     g_o2n_plate_n[1] += ahead ? 1u : 0u;
+}
+
+/* (7.32) For the ring of the last pictures (nvn_dk.c): the newest picture without the interface, the world behind people. */
+bool o2n_fga_look(uint32_t what, DkImageView *v, uint32_t *w, uint32_t *h)
+{
+    if (!g_fa.left || (what && !g_pl.have)) {
+        return false;
+    }
+    dkImageViewDefaults(v, what ? &g_pl.colour[g_pl.cur] : &g_fa.clean);
+    *w = g_fa.w;
+    *h = g_fa.h;
+    return true;
 }
 
 bool o2n_fga_ready(void)
@@ -3340,16 +3524,20 @@ static bool fa_take(uint8_t what)
 enum { A_MID, A_MARK, A_MOTION, A_DEPTH, A_CELLS, A_EVEN, A_CLEAN, A_OLDER, A_UI, A_WHITE, A_BEHIND, A_BEHIND_Z, A_TILES, A_LANDS, A_COUNT, A_WAY = A_COUNT, A_RAW, A_FX, A_HIST, A_VEL, A_SUMS, A_WHOLE, A_WASM, A_CAME, A_PUT, A_CALM, A_THEN, A_KIND, A_KIND2, A_SHOWN, A_ALL }; /* A_WAY, A_RAW (sf346): the short modules; from A_FX on (sf352): people between two poses */
 _Static_assert(A_ALL <= FA_IMG_N && FA_IMG_N * 32u <= FA_O_SMP && FA_O_NUM + 0x200u <= FA_O_CMD, "a job's slice");
 #define FA_TEX(i, smp) dkMakeTextureHandle(i, smp)
-enum { PI_WHO, PI_LANDS_PUT, PI_LANDS, PI_DEPTH, PI_BEFORE, PI_CLEAN, PI_OLDER, PI_BEHIND, PI_FX, PI_HISTORY, PI_MOTION, PI_UI, PI_THROUGH, PI_MID, PI_TILES, PI_RAW, PI_CELLS, PI_FOG, PI_FOG_Z, PI_FOG2, PI_FOG2_Z, PI_CROWD, PI_CROWD_Z, PI_BEHIND_Z, PI_CHANGE, PI_FADED, PI_LIGHT, PI_SHOWN, PI_N };
-#define PP_O_SMP 0x380u
-_Static_assert(PI_N * 0x20u <= PP_O_SMP, "the passes' textures run into the samplers");
-#define PP_O_WAY 0x400u  /* people_vsh.glsl's */
+enum { PI_WHO, PI_LANDS_PUT /* (7.32) in a made picture while the camera stands: some; PI_CHANGE: goes */, PI_LANDS, PI_DEPTH, PI_BEFORE, PI_CLEAN, PI_OLDER, PI_BEHIND, PI_FX, PI_HISTORY, PI_MOTION, PI_UI, PI_THROUGH, PI_MID, PI_TILES, PI_RAW, PI_CELLS, PI_FOG, PI_FOG_Z, PI_FOG2, PI_FOG2_Z, PI_CROWD, PI_CROWD_Z, PI_BEHIND_Z, PI_CHANGE, PI_FADED, PI_LIGHT, PI_SHOWN, PI_BLAST, PI_RIMS, PI_NEXT, PI_NEXT_Z, PI_NEXT_LIT, PI_TONE, PI_EXPO, PI_CLOUDS, PI_N };
+#define PP_O_SMP 0x800u /* (7.32) behind the numbers: a texture more than there was room for before them */
+#define PP_O_WAY 0xC00u  /* people_vsh.glsl's (until 7.31 at 0x400: there are more pictures than thirty-two) */
+#define PP_O_RIMS 0xD00u /* (7.32) rims.glsl's */
+#define PP_RIMS_W 64u    /* people_rims.glsl's picture */
+#define PP_RIMS_H 36u
 #define PP_O_OURS 0x500u /* the pixel shaders' */
 #define PP_O_NUM 0x600u  /* late_vsh.glsl's, twice */
+#define PP_O_WHOSE 0x900u /* (7.32) people_world.glsl's: whose shadows go along */
+#define PP_O_NEXT 0xB00u /* (7.32) people_next.glsl's */
 #define PP_O_SETS 0x1000u
-#define PP_SETS 64u
-#define PP_SLICE 0x5000u
-_Static_assert(PI_N * 32u <= PP_O_SMP && PP_O_SETS + PP_SETS * 256u <= PP_SLICE, "a slice of people's");
+#define PP_SETS 224u /* (7.32) the next list and what is left of the last one */
+#define PP_SLICE 0x10000u
+_Static_assert(PI_N * 32u <= PP_O_OURS && PP_O_NEXT + 0x100u <= PP_O_WAY && PP_O_WAY + 0x100u <= PP_O_RIMS && PP_O_RIMS + 0x100u <= PP_O_SETS && PP_O_NUM + 0x200u <= PP_O_SMP && PP_O_SMP + 4u * 32u <= PP_O_WHOSE && PP_O_WHOSE + 0x200u <= PP_O_NEXT && PP_O_NEXT + 0x100u <= PP_O_SETS && PP_O_SETS + PP_SETS * 256u <= PP_SLICE, "a slice of people's");
 
 void o2n_taau3_set_people(uint32_t mode)
 {
@@ -3376,7 +3564,7 @@ static bool pp_prepare(uint32_t w, uint32_t h)
                                   PP_MOD(fgad_mark_fsh, ta4_targets_written(fgad_mark_fsh_dksh)), PP_MOD(fgad_cells1_fsh, 1), PP_MOD(fgad_cells2_fsh, 1), PP_MOD(fad1m_fsh, p1), PP_MOD(fad1p_fsh, p1), PP_MOD(fad1mf_fsh, p1), PP_MOD(fad1pf_fsh, p1), PP_MOD(people_plate_fsh, 2),
                                   PP_MOD(fgld_mark_fsh, 1), PP_MOD(fgld_cells1_fsh, 1), PP_MOD(fgld_cells2_fsh, 1), PP_MOD(fald1m_fsh, p1), PP_MOD(fald1p_fsh, p1), PP_MOD(people_tiles_fsh, 1), PP_MOD(people_who0_fsh, 1), PP_MOD(people_who2_fsh, 1), PP_MOD(people_who3_fsh, 1),
                                   PP_MOD(people_fog_fsh, 5), PP_MOD(people_fog2_fsh, 2), PP_MOD(people_edge_fsh, 1), PP_MOD(people_light_fsh, 1), PP_MOD(people_out_fsh, 1), PP_MOD(people_who4_fsh, 1), PP_MOD(people_made4_fsh, 1), PP_MOD(people_fogfx_fsh, 6), PP_MOD(people_world_vsh, ta4_targets_written(people_world_vsh_dksh)),
-                                  PP_MOD(people_plate_vsh, ta4_targets_written(people_plate_vsh_dksh)), PP_MOD(people_light_vsh, ta4_targets_written(people_light_vsh_dksh)), PP_MOD(people_over2_fsh, 1), PP_MOD(people_ui2_fsh, 1), PP_MOD(fald1mf_fsh, p1), PP_MOD(fald1pf_fsh, p1), PP_MOD(people_pull_vsh, ta4_targets_written(people_pull_vsh_dksh)), PP_MOD(people_pull_fsh, 1)};
+                                  PP_MOD(people_plate_vsh, ta4_targets_written(people_plate_vsh_dksh)), PP_MOD(people_light_vsh, ta4_targets_written(people_light_vsh_dksh)), PP_MOD(people_over2_fsh, 1), PP_MOD(people_ui2_fsh, 1), PP_MOD(fald1mf_fsh, p1), PP_MOD(fald1pf_fsh, p1), PP_MOD(people_pull_vsh, ta4_targets_written(people_pull_vsh_dksh)), PP_MOD(people_pull_fsh, 1), PP_MOD(people_cover_fsh, 1), PP_MOD(people_stand_fsh, 2), PP_MOD(people_next_fsh, 1), PP_MOD(people_next_vsh, ta4_targets_written(people_next_vsh_dksh)), PP_MOD(people_calm1_fsh, 2), PP_MOD(people_calm2_fsh, 3), PP_MOD(people_still_fsh, 1), PP_MOD(people_rims_fsh, 1)};
 #undef PP_MOD
     DkImageLayoutMaker lm;
     DkImageLayout lw, lz, ll;
@@ -3413,7 +3601,16 @@ static bool pp_prepare(uint32_t w, uint32_t h)
     DkMemBlockMaker mm;
     dkMemBlockMakerDefaults(&mm, g_nvn.dev, ta_align(FA_SLICES * PP_SLICE, DK_MEMBLOCK_ALIGNMENT));
     g_pp.data = o2n_nvn_memblock(&mm);
-    dkMemBlockMakerDefaults(&mm, g_nvn.dev, ta_align(l + (uint32_t)dkImageLayoutGetSize(&ll), DK_MEMBLOCK_ALIGNMENT));
+    const uint32_t one = ta_align((uint32_t)dkImageLayoutGetSize(&ll), dkImageLayoutGetAlignment(&ll)); /* (7.32) three of them */
+    DkImageLayout lr; /* (7.32) */
+    dkImageLayoutMakerDefaults(&lm, g_nvn.dev);
+    lm.flags = DkImageFlags_UsageRender;
+    lm.format = DkImageFormat_RGBA16_Float;
+    lm.dimensions[0] = PP_RIMS_W;
+    lm.dimensions[1] = PP_RIMS_H;
+    dkImageLayoutInitialize(&lr, &lm);
+    const uint32_t rims = ta_align(l + 3u * one, dkImageLayoutGetAlignment(&lr));
+    dkMemBlockMakerDefaults(&mm, g_nvn.dev, ta_align(rims + (uint32_t)dkImageLayoutGetSize(&lr), DK_MEMBLOCK_ALIGNMENT));
     mm.flags = DkMemBlockFlags_GpuCached | DkMemBlockFlags_Image;
     g_pp.tmem = g_pp.data ? o2n_nvn_memblock(&mm) : NULL;
     if (!g_pp.tmem) {
@@ -3431,6 +3628,9 @@ static bool pp_prepare(uint32_t w, uint32_t h)
     g_pp.four = four;
     dkImageInitialize(&g_pp.depth, &lz, g_pp.tmem, z);
     dkImageInitialize(&g_pp.lands, &ll, g_pp.tmem, l);
+    dkImageInitialize(&g_pp.some, &ll, g_pp.tmem, l + one);
+    dkImageInitialize(&g_pp.goes, &ll, g_pp.tmem, l + 2u * one);
+    dkImageInitialize(&g_pp.rims, &lr, g_pp.tmem, rims);
     memset(dkMemBlockGetCpuAddr(g_pp.data), 0, FA_SLICES * PP_SLICE);
     for (uint32_t s = 0; s < FA_SLICES; s++) {
         DkSamplerDescriptor *const d = (DkSamplerDescriptor *)((uint8_t *)dkMemBlockGetCpuAddr(g_pp.data) + s * PP_SLICE + PP_O_SMP);
@@ -3470,82 +3670,135 @@ static void pp_bind(DkCmdBuf cb, DkGpuAddr gpu)
     dkCmdBufBindUniformBuffer(cb, DkStage_Fragment, 2, gpu + PP_O_OURS, 0x100u);
 }
 
-/* (sf528) The frame's own picture, the interface over it, while a picture ahead of time is written; NULL: none is at hand (the frame's own people between two poses). How far it may be off what the interface's layers make of its world to be
-   taken at its word, steps of 255 (people_out.glsl, stands()); 0: never, as until sf527. */
-static const DkImageView *g_shown;
-static const float (*g_moved)[4]; /* where the interface moves, and that picture has it half way */
-static uint32_t g_moved_n;
-volatile uint32_t g_o2n_shown = 0u; /* (sf580) off, as until sf527: with 16 the made picture took pieces of the last one wherever a faint pane lay over the world: heads, people and markers jumped back */
-static float shown_steps(void)
-{
-    return g_shown ? ((float)g_o2n_shown + 0.25f) / 255.0f * (g_o2n_shown ? 1.0f : 0.0f) : 0.0f;
-}
 volatile uint32_t g_o2n_pp_inside = 50u; /* (sf484) people_fsh.glsl, INSIDE: so much farther in their colour is taken where their outline runs in the picture it comes from; hundredths of an output pixel */
+static struct {
+    bool on;
+    O2nNext n;
+} g_next; /* (7.32) */
+volatile uint32_t g_o2n_pp_next = 1u; /* a test's switch: 0: the sides as until 7.31 */
+void o2n_fga_next(const O2nNext *n)
+{
+    g_next.on = n != NULL;
+    if (n) {
+        g_next.n = *n;
+    }
+}
+
+extern volatile uint32_t g_o2n_pp_calm;
+/* (7.32) What the game lays over its whole picture, by the place on the screen (notes/framegen/people/rims.glsl): its numbers, and for a made picture what they come to, in a small picture of 64 x 36. */
+volatile uint32_t g_o2n_rims_side = 3u; /* a test's switch: 2: people_next.glsl foretells the light as before */
+volatile uint32_t g_o2n_rims_made;      /* made pictures with any of it */
+extern volatile float g_o2n_blur;       /* port_menu.c: how much of a frame's way the game smears its pictures by */
+static void pp_rims_fill(uint32_t s)
+{
+    volatile float *const r = (volatile float *)((uint8_t *)dkMemBlockGetCpuAddr(g_pp.data) + s * PP_SLICE + PP_O_RIMS);
+    const O2nRims *const g = &g_o2n_rims;
+    const float v[28] = {g->hour ? 2.0f : g->k > 0.0f ? 1.0f : 0.0f, (float)__atomic_load_n(&g_o2n_rims_side, __ATOMIC_RELAXED), g->grad ? 1.0f : 0.0f, g->k, g->dark, g->q, g->sharp, g->scale, g->cloud[0], g->cloud[1], g->cloud[2], g->scroll,
+                         g->left[0], g->left[1], g->left[2], 0.0f, g->across[0], g->across[1], g->across[2], 0.0f, g->down[0], g->down[1], g->down[2], 0.0f, g->glow[0], g->glow[1], g->glow[2], 0.0f};
+    for (uint32_t i = 0; i < 28u; i++) {
+        r[i] = v[i];
+    }
+}
+static void pp_rims(DkCmdBuf cb, DkGpuAddr gpu) /* behind pp_begin; a made picture's */
+{
+    const O2nRims *const g = &g_o2n_rims;
+    dkCmdBufBindUniformBuffer(cb, DkStage_Fragment, 4, gpu + PP_O_RIMS, 0x100u);
+    if (!(g->k > 0.0f || g->hour)) {
+        g_o2n_rims_made += g->grad;
+        return;
+    }
+    DkImageView v;
+    dkImageViewDefaults(&v, &g_pp.rims);
+    const DkImageView *const t[1] = {&v};
+    const DkShader *const p[2] = {&g_ta.sh[SH_VS], &g_pp.sh[PP_RIMS]};
+    const DkResHandle clouds = FA_TEX(PI_CLOUDS, 1);
+    dkCmdBufBindRenderTargets(cb, t, 1, NULL);
+    ta_rect(cb, 0, 0, PP_RIMS_W, PP_RIMS_H);
+    dkCmdBufBindShaders(cb, DkStageFlag_GraphicsMask, p, 2);
+    dkCmdBufBindTextures(cb, DkStage_Fragment, 0, &clouds, 1);
+    dkCmdBufDraw(cb, DkPrimitive_Triangles, 3, 1, 0, 0);
+    dkCmdBufBarrier(cb, DkBarrier_Fragments, DkInvalidateFlags_Image);
+    g_o2n_rims_made++;
+}
+
 static DkGpuAddr pp_begin(DkCmdBuf cb, uint32_t s, const float to[16], float own, float body, const O2nPeople *who)
 {
-    o2n_people_at(g_fa.past ? own : 0.0f, body); /* (sf460) */
+    o2n_people_at(g_fa.past || who->next ? own : 0.0f, body); /* (sf460) */
+    o2n_people_next(who->next); /* (7.32) */
     uint8_t *const cpu = (uint8_t *)dkMemBlockGetCpuAddr(g_pp.data) + s * PP_SLICE;
     const DkGpuAddr gpu = dkMemBlockGetGpuAddr(g_pp.data) + s * PP_SLICE;
     const uint32_t k = g_pl.due ? g_pl.cur ^ 1u : g_pl.cur, nx = (g_fa.w + PL_TILE - 1u) / PL_TILE, ny = (g_fa.h + PL_TILE - 1u) / PL_TILE; /* where pl_record leaves it */
-    const DkImage *const im[PI_N] = {&g_pp.who, &g_pp.lands, &g_pp.lands, &g_ta.dep3[g_fa.d], &g_ta.dep3[g_fa.d ^ 1u], &g_fa.clean, &g_ta.hist3[g_fa.older], &g_pl.colour[k], &g_fa.fx, &g_ta.hist3[g_fa.older ^ 1u], &g_ta.m3[g_fa.m], &g_fa.ui, &g_fa.white, &g_fg.mid[0], &g_pl.any[k], &g_ta.dep3[g_fa.d], &g_fg.mid[1], &g_pl.fog[0], &g_pl.fog[1], &g_pl.fog[2], &g_pl.fog[3], &g_pl.fog[4], &g_pl.fog[5], &g_pl.depth[k], &g_pl.fog[6], g_pp.faded ? &g_fx.mark : &g_ta.dep3[g_fa.d], &g_pl.fog[7], &g_fa.clean};
+    const DkImage *const im[PI_N] = {&g_pp.who, &g_pp.lands, &g_pp.lands, &g_ta.dep3[g_fa.d], &g_ta.dep3[g_fa.d ^ 1u], &g_fa.clean, &g_ta.hist3[g_fa.older], &g_pl.colour[k], &g_fa.fx, &g_ta.hist3[g_fa.older ^ 1u], &g_ta.m3[g_fa.m], &g_fa.ui, &g_fa.white, &g_fg.mid[0], &g_pl.any[k], &g_ta.dep3[g_fa.d], &g_fg.mid[1], &g_pl.fog[0], &g_pl.fog[1], &g_pl.fog[2], &g_pl.fog[3], &g_pl.fog[4], &g_pl.fog[5], &g_pl.depth[k], &g_pl.fog[6], g_pp.faded ? &g_fx.mark : &g_ta.dep3[g_fa.d], &g_pl.fog[7], &g_fa.clean, &g_pl.fog[8u + (g_pl.due ? g_pl.blast ^ 1u : g_pl.blast)], &g_pp.rims, &g_pp.who, &g_pp.who, &g_pp.who, &g_pp.who, &g_pp.who, &g_pp.who};
     for (uint32_t i = 0; i < PI_N; i++) {
         DkImageView v;
-        dkImageViewDefaults(&v, im[i]);
-        if (i == PI_SHOWN && g_shown) { /* (sf528) */
-            v = *g_shown;
+        dkImageViewDefaults(&v, !g_pp.still ? im[i] : i == PI_LANDS_PUT ? &g_pp.some : i == PI_CHANGE ? &g_pp.goes : im[i]);
+        if (i == PI_SHOWN && g_ux.have) { /* (7.32) */
+            dkImageViewDefaults(&v, &g_ux.known[g_ux.cur]);
         } else if (i == PI_CLEAN || i == PI_SHOWN) {
             v.format = g_fa.fmt;
+        } else if (i >= PI_NEXT) { /* (7.32) */
+            v = i == PI_CLOUDS ? g_o2n_rims.hour && g_o2n_rims.hazed ? g_o2n_rims.clouds : v : !g_next.on ? v : i == PI_NEXT ? g_next.n.colour : i == PI_NEXT_Z ? g_next.n.depth : i == PI_NEXT_LIT ? g_next.n.lit : i == PI_TONE && g_next.n.by[3] > 0.0f ? g_next.n.tone : i == PI_EXPO && g_next.n.by[3] > 1.5f ? g_next.n.expo : v;
         } else if (i == PI_RAW) {
             v.format = DkImageFormat_R16_Uint; /* the depth as whole numbers */
         } else if (i == PI_CELLS) {
             v.format = DkImageFormat_RG16_Float; /* as fa_record has them */
         }
-        dkImageDescriptorInitialize((DkImageDescriptor *)cpu + i, &v, i == PI_LANDS_PUT, false);
+        dkImageDescriptorInitialize((DkImageDescriptor *)cpu + i, &v, i == PI_LANDS_PUT && !g_pp.still, false);
     }
     const float ow = (float)g_fa.w, oh = (float)g_fa.h, past = g_fa.past ? 1.0f : 0.0f;
     volatile float *const w = (volatile float *)(cpu + PP_O_WAY), *const u = (volatile float *)(cpu + PP_O_OURS), *const n = (volatile float *)(cpu + PP_O_NUM);
     for (uint32_t i = 0; i < 16u; i++) {
-        w[i] = to[i];
-        w[16u + i] = g_fa.past ? g_fa.on[i] : i % 5u ? 0.0f : 1.0f;
+        w[i] = who->next ? who->to[i] : to[i];
+        w[16u + i] = who->next ? who->on[i] : g_fa.past ? g_fa.on[i] : i % 5u ? 0.0f : 1.0f;
     }
     for (uint32_t i = 0; i < 4u; i++) {
         w[32u + i] = who->jit[i];
     }
-    w[36] = own * past;
+    w[36] = who->next ? own : own * past;
     w[37] = who->near_;
     { /* (sf469) people_arc_vsh.glsl's */
         float jit[4] = {0.0f, 0.0f, 0.0f, 0.0f}, step[2] = {0.0f, 0.0f};
         const float *clip = NULL;
-        const bool ere = o2n_people_ere(jit, step, &clip) && g_fa.past2;
+        const bool ere = o2n_people_ere(jit, step, &clip) && (who->next ? g_fa.past : g_fa.past2);
         w[38] = 1.0f / clip[0];
         w[39] = 1.0f / clip[5];
         for (uint32_t i = 0; i < 16u; i++) {
-            w[40u + i] = ere ? g_fa.ere[i] : 0.0f;
+            w[40u + i] = !ere ? 0.0f : !who->next ? g_fa.ere[i] /* (7.32) the last picture's clip space by way of this one's to the next frame's */
+                         : g_fa.on[i & ~3u] * who->on[i & 3u] + g_fa.on[(i & ~3u) + 1u] * who->on[4u + (i & 3u)] + g_fa.on[(i & ~3u) + 2u] * who->on[8u + (i & 3u)] + g_fa.on[(i & ~3u) + 3u] * who->on[12u + (i & 3u)];
         }
         for (uint32_t i = 0; i < 4u; i++) {
             w[56u + i] = jit[i];
         }
         w[60] = step[0];
         w[61] = ere ? step[1] : 0.0f; /* no share, no bend */
-        w[62] = w[63] = 0.0f;
+        w[62] = who->next ? 1.0f : 0.0f; /* STEP.z */
+        w[63] = 0.0f;
     }
     const float a[24] = {ow, oh, 1.0f / ow, 1.0f / oh, g_fa.view[0], g_fa.view[1], 1.0f / g_fa.view[0], 1.0f / g_fa.view[1], 1.0f / (float)g_ta.t3w, 1.0f / (float)g_ta.t3h, g_fa.view[2], g_fa.view[3], g_pl.was[0], g_pl.was[1], g_pl.was[2], g_pl.was[3], who->near_, past, 0.0f, 0.0f,
                          1.0f / (float)(nx * PL_TILE), 1.0f / (float)(ny * PL_TILE), -own, 0.0f};
     for (uint32_t i = 0; i < 24u; i++) {
         u[i] = a[i];
     }
+    if (g_pp.still) { /* (7.32) NEAR_.z: so far and farther from where he was: he goes (as in the frame's own picture, by how much of the way this one has him on); NEAR_.w: somebody fades */
+        u[18] = (float)g_o2n_pp_calm * 0.1f * (own < 0.0f && own > -1.0f ? 1.0f + own : 1.0f);
+        u[19] = g_pp.faded ? 1.0f : 0.0f;
+    }
     u[32] = g_pp.four ? 1.0f : 0.0f; /* (sf417) FOUR_.x */
     u[33] = (float)g_o2n_pp_inside * 0.01f; /* (sf484) FOUR_.y */
     u[34] = o2n_people_pale() ? 249.0f : 125.0f; /* (sf487) FOUR_.z */
-    u[35] = shown_steps(); /* (sf528) FOUR_.w */
+    u[35] = ux_share(); /* (7.32) FOUR_.w */
     for (uint32_t i = 0; i < 24u; i++) { /* (sf519) PULL0_ to PULL5_ */
         u[36u + i] = g_pull.on ? (i < 12u ? g_pull.px[i] : g_pull.ndc[i - 12u]) : i == 2u ? ow : i == 3u ? oh : i >= 12u && i < 16u ? 1.0f : 0.0f;
+    }
+    if (!g_pull.on) { /* (7.32) PULL5_.w: of whoever comes in from the side the next frame has what he is made of: his place is all that is asked for */
+        u[59] = g_next.on && who->next && __atomic_load_n(&g_o2n_pp_next, __ATOMIC_RELAXED) ? 1.0f : 0.0f;
     }
     const float num[12] = {(float)PL_TILE, 0.0f, 1.0f / ow, 1.0f / oh, (float)nx, ow, oh, 1.0f / (float)nx, 1.0f / (float)nx, 1.0f / (float)ny, 0.15f, 0.0f}; /* notes/framegen/ahead/late_vsh.glsl */
     for (uint32_t i = 0; i < 12u; i++) {
         n[i] = num[i];
         n[64u + i] = i == 1u ? 1.0f : num[i]; /* where the light has changed, too */
     }
+    pp_rims_fill(s); /* (7.32) */
     pp_bind(cb, gpu);
     (void)body;
     return gpu;
@@ -3580,7 +3833,7 @@ static void pp_who(DkCmdBuf cb, uint32_t s, DkGpuAddr gpu, float body, bool made
     const DkShader *const p[2] = {&g_pp.sh[made && g_pull.on ? PP_PULL_VS : PP_VS], &g_pp.sh[g_pp.four ? made ? PP_WHO4_MADE : PP_WHO4 : made ? PP_WHO_MADE : pick && pick <= 3u ? PP_WHO_T0 + pick - 1u : PP_WHO]};
     const DkResHandle h[4] = {FA_TEX(PI_DEPTH, 0), FA_TEX(PI_BEFORE, 0), FA_TEX(PI_MID, 0), FA_TEX(PI_RAW, 0)}, put = dkMakeImageHandle(PI_LANDS_PUT);
     dkCmdBufBindShaders(cb, DkStageFlag_GraphicsMask, p, 2);
-    const DkResHandle crowd[4] = {FA_TEX(PI_CROWD, 1), FA_TEX(PI_CROWD_Z, 1), FA_TEX(PI_CELLS, 0), FA_TEX(PI_BEHIND_Z, 0)}; /* (sf378); (sf387) and what the made picture shows of the world */
+    const DkResHandle crowd[4] = {FA_TEX(PI_CROWD, 1), FA_TEX(PI_CROWD_Z, 1), made ? FA_TEX(PI_CELLS, 0) : FA_TEX(PI_BLAST, 0), FA_TEX(PI_BEHIND_Z, 0)}; /* (7.32) whether a blast has gone off; (sf378); (sf387) and what the made picture shows of the world */
     dkCmdBufBindTextures(cb, DkStage_Fragment, 0, h, 4);
     dkCmdBufBindTextures(cb, DkStage_Fragment, 4, crowd, 4u);
     if (!made) {
@@ -3605,6 +3858,29 @@ static void pp_who(DkCmdBuf cb, uint32_t s, DkGpuAddr gpu, float body, bool made
     dkCmdBufBindDepthStencilState(cb, &g_ta.ds);
     /* (sf382) The tiles they are in, read off what was drawn (people_tiles.glsl). "Who" named them itself: a shader that writes beside its targets gets no depth test before it runs. */
     dkCmdBufBarrier(cb, DkBarrier_Fragments, DkInvalidateFlags_Image);
+    if (made && g_pp.still && (layers & 1u)) { /* (7.32) people_calm.glsl */
+        DkImageView v2[4];
+        dkImageViewDefaults(&v2[0], &g_pp.some);
+        dkImageViewDefaults(&v2[1], &g_pp.goes);
+        dkImageViewDefaults(&v2[2], &g_fa.kind[0]);
+        dkImageViewDefaults(&v2[3], &g_fa.kind[1]);
+        const DkImageView *const t1[2] = {&v2[0], &v2[1]}, *const t2[3] = {&vl, &v2[2], &v2[3]};
+        const DkResHandle h1[3] = {FA_TEX(PI_TILES, 0), FA_TEX(PI_WHO, 2), FA_TEX(PI_FADED, 0)}, h2[2] = {FA_TEX(PI_LANDS_PUT, 0), FA_TEX(PI_CHANGE, 0)};
+        const DkShader *pc[2] = {&g_ta.sh[SH_VS], &g_pp.sh[PP_CALM1]};
+        dkCmdBufBindRenderTargets(cb, t1, 2, NULL);
+        ta_rect(cb, 0, 0, (g_fa.w + PL_TILE - 1u) / PL_TILE, (g_fa.h + PL_TILE - 1u) / PL_TILE);
+        dkCmdBufBindShaders(cb, DkStageFlag_GraphicsMask, pc, 2);
+        dkCmdBufBindTextures(cb, DkStage_Fragment, 0, h1, 3);
+        dkCmdBufDraw(cb, DkPrimitive_Triangles, 3, 1, 0, 0);
+        dkCmdBufBarrier(cb, DkBarrier_Fragments, DkInvalidateFlags_Image);
+        dkCmdBufBindRenderTargets(cb, t2, 3, NULL);
+        pc[1] = &g_pp.sh[PP_CALM2];
+        dkCmdBufBindShaders(cb, DkStageFlag_GraphicsMask, pc, 2);
+        dkCmdBufBindTextures(cb, DkStage_Fragment, 0, h2, 2);
+        dkCmdBufDraw(cb, DkPrimitive_Triangles, 3, 1, 0, 0);
+        dkCmdBufBarrier(cb, DkBarrier_Primitives, DkInvalidateFlags_Image); /* the next vertices ask which tiles */
+        return;
+    }
     t[0] = &vl;
     dkCmdBufBindRenderTargets(cb, t, 1, NULL);
     ta_rect(cb, 0, 0, (g_fa.w + PL_TILE - 1u) / PL_TILE, (g_fa.h + PL_TILE - 1u) / PL_TILE);
@@ -3659,6 +3935,8 @@ static void pp_over(DkCmdBuf cb, DkGpuAddr gpu, const DkImageView *to, bool made
     if (made) { /* (sf528) */
         const DkResHandle shown = FA_TEX(PI_SHOWN, 0);
         dkCmdBufBindTextures(cb, DkStage_Fragment, 7, &shown, 1);
+        const DkResHandle rims = FA_TEX(PI_RIMS, 1); /* (7.32) */
+        dkCmdBufBindTextures(cb, DkStage_Fragment, 20, &rims, 1);
     }
     dkCmdBufDraw(cb, DkPrimitive_Triangles, ((g_fa.w + PL_TILE - 1u) / PL_TILE) * ((g_fa.h + PL_TILE - 1u) / PL_TILE) * 6u, 1, 0, 0);
     dkCmdBufBindColorState(cb, &g_ta.cs);
@@ -3817,10 +4095,10 @@ static void pp_out_pull(DkCmdBuf cb, const DkShader *const old[2], const OwRect 
     }
 }
 
-static void pp_edge(DkCmdBuf cb, uint32_t s, const DkImageView *out, const float to[16])
+static void pp_edge(DkCmdBuf cb, uint32_t s, const DkImageView *out, const float to[16], bool next)
 {
     float in[4], reach[3][4]; /* how far in from the left, the top, the right, the bottom */
-    if (!g_pl.fogged || !__atomic_load_n(&g_o2n_pp_edge, __ATOMIC_RELAXED) || !pp_reach(to, reach)) {
+    if (!g_pl.fogged || next || !__atomic_load_n(&g_o2n_pp_edge, __ATOMIC_RELAXED) || !pp_reach(to, reach)) { /* (7.32) next: pp_next does it */
         return;
     }
     const bool nigh = __atomic_load_n(&g_o2n_pp_edge, __ATOMIC_RELAXED) == 1u;
@@ -3843,7 +4121,7 @@ static void pp_edge(DkCmdBuf cb, uint32_t s, const DkImageView *out, const float
         if (!n++) {
             const DkImageView *const t[1] = {out};
             const DkShader *const p[2] = {&g_ta.sh[SH_VS], &g_pp.sh[PP_EDGE]};
-            const DkResHandle h[3] = {FA_TEX(PI_CELLS, 1), FA_TEX(PI_UI, 0), FA_TEX(PI_THROUGH, 0)}, f[4] = {FA_TEX(PI_FOG, 1), FA_TEX(PI_FOG_Z, 1), FA_TEX(PI_FOG2, 1), FA_TEX(PI_FOG2_Z, 1)};
+            const DkResHandle h[5] = {FA_TEX(PI_CELLS, 1), FA_TEX(PI_UI, 0), FA_TEX(PI_THROUGH, 0), FA_TEX(PI_CLEAN, 0), FA_TEX(PI_SHOWN, 0)}, f[4] = {FA_TEX(PI_FOG, 1), FA_TEX(PI_FOG_Z, 1), FA_TEX(PI_FOG2, 1), FA_TEX(PI_FOG2_Z, 1)};
             DkColorState c = g_ta.cs;
             c.blendEnableMask = 1u;
             DkBlendState b;
@@ -3858,8 +4136,10 @@ static void pp_edge(DkCmdBuf cb, uint32_t s, const DkImageView *out, const float
             dkCmdBufBindBlendStates(cb, 0, &b, 1);
             pp_colours(cb, true);
             dkCmdBufBindShaders(cb, DkStageFlag_GraphicsMask, p, 2);
-            dkCmdBufBindTextures(cb, DkStage_Fragment, 0, h, 3);
+            dkCmdBufBindTextures(cb, DkStage_Fragment, 0, h, 5);
             dkCmdBufBindTextures(cb, DkStage_Fragment, 8, f, 4);
+            const DkResHandle rims = FA_TEX(PI_RIMS, 1); /* (7.32) */
+            dkCmdBufBindTextures(cb, DkStage_Fragment, 20, &rims, 1);
         }
         const DkScissor sc = {i == 2u ? g_fa.w - d : 0u, i == 3u ? g_fa.h - d : 0u, i & 1u ? g_fa.w : d, i & 1u ? d : g_fa.h};
         dkCmdBufSetScissors(cb, 0, &sc, 1);
@@ -3873,6 +4153,67 @@ static void pp_edge(DkCmdBuf cb, uint32_t s, const DkImageView *out, const float
         dkCmdBufBindColorState(cb, &g_ta.cs);
         pp_colours(cb, false);
     }
+}
+
+/* (7.32) The same sides out of the next frame's own materials (people_next.glsl), over whoever is drawn once more as well: he has a place of his own there. */
+volatile uint32_t g_o2n_pp_next_n; /* pictures with such sides */
+static void pp_next(DkCmdBuf cb, uint32_t s, const DkImageView *out, const float to[16], const O2nPeople *who, float left)
+{
+    float reach[3][4];
+    if (!g_next.on || !who->next || !__atomic_load_n(&g_o2n_pp_next, __ATOMIC_RELAXED) || !pp_reach(to, reach)) {
+        return;
+    }
+    volatile float *const u = (volatile float *)((uint8_t *)dkMemBlockGetCpuAddr(g_pp.data) + s * PP_SLICE + PP_O_NEXT);
+    for (uint32_t i = 0; i < 16u; i++) {
+        u[i] = who->to[i];
+        u[16u + i] = g_next.n.back[i];
+        u[32u + i] = who->on[i];
+    }
+    for (uint32_t i = 0; i < 4u; i++) {
+        u[48u + i] = g_next.n.view[i];
+    }
+    u[52] = g_next.n.tex[0];
+    u[53] = g_next.n.tex[1];
+    u[54] = left;
+    u[55] = g_o2n_blur; /* TEX1.w */
+    for (uint32_t i = 0; i < 4u; i++) { /* TONE_ */
+        u[56u + i] = g_next.n.by[i];
+    }
+    bool any = false;
+    for (uint32_t i = 0; i < 12u; i++) {
+        any = any || reach[i >> 2][i & 3u] > 2.0f;
+    }
+    if (!any) {
+        return;
+    }
+    const DkGpuAddr gpu = dkMemBlockGetGpuAddr(g_pp.data) + s * PP_SLICE;
+    const DkImageView *const t[1] = {out};
+    const DkShader *const p[2] = {&g_pp.sh[PP_NEXT_VS], &g_pp.sh[PP_NEXT]};
+    const DkResHandle h[10] = {FA_TEX(PI_NEXT, 1), FA_TEX(PI_UI, 0), FA_TEX(PI_THROUGH, 0), FA_TEX(PI_CLEAN, 1), FA_TEX(PI_SHOWN, 0), FA_TEX(PI_NEXT_Z, 0), FA_TEX(PI_WHO, 0), FA_TEX(PI_NEXT_LIT, 1), FA_TEX(PI_TONE, 1), FA_TEX(PI_EXPO, 0)}, deep = FA_TEX(PI_NEXT_Z, 0), rims = FA_TEX(PI_RIMS, 1);
+    DkColorState c = g_ta.cs;
+    c.blendEnableMask = 1u;
+    DkBlendState b;
+    dkBlendStateDefaults(&b);
+    b.srcColorBlendFactor = DkBlendFactor_One; /* (the shader has it times how much of it there is) */
+    b.dstColorBlendFactor = DkBlendFactor_InvSrcAlpha;
+    b.srcAlphaBlendFactor = DkBlendFactor_Zero;
+    b.dstAlphaBlendFactor = DkBlendFactor_One;
+    dkCmdBufBindRenderTargets(cb, t, 1, NULL);
+    ta_rect(cb, 0, 0, g_fa.w, g_fa.h);
+    dkCmdBufBindColorState(cb, &c);
+    dkCmdBufBindBlendStates(cb, 0, &b, 1);
+    pp_colours(cb, true);
+    dkCmdBufBindShaders(cb, DkStageFlag_GraphicsMask, p, 2);
+    dkCmdBufBindTextures(cb, DkStage_Vertex, 0, &deep, 1);
+    dkCmdBufBindUniformBuffer(cb, DkStage_Vertex, 2, gpu + PP_O_OURS, 0x100u);
+    dkCmdBufBindUniformBuffer(cb, DkStage_Vertex, 3, gpu + PP_O_NEXT, 0x100u);
+    dkCmdBufBindTextures(cb, DkStage_Fragment, 0, h, 10);
+    dkCmdBufBindTextures(cb, DkStage_Fragment, 20, &rims, 1);
+    dkCmdBufBindUniformBuffer(cb, DkStage_Fragment, 3, gpu + PP_O_NEXT, 0x100u);
+    dkCmdBufDraw(cb, DkPrimitive_TriangleStrip, 2u * (((g_fa.w > g_fa.h ? g_fa.w : g_fa.h) + 63u) / 64u + 1u), 4, 0, 0); /* a ribbon along each side */
+    dkCmdBufBindColorState(cb, &g_ta.cs);
+    pp_colours(cb, false);
+    g_o2n_pp_next_n++;
 }
 
 /* (sf372) Who is all there first, and over them whoever fades before the camera: he lets through who stands behind him. */
@@ -3934,9 +4275,24 @@ static void pp_own(DkCmdBuf cb, uint32_t s, const DkImageView *to, float own, fl
     if (!side) {
         sub_mark(cb, 12u);
     }
+    { /* (7.32) */
+        volatile float *const f = (volatile float *)((uint8_t *)dkMemBlockGetCpuAddr(g_pp.data) + s * PP_SLICE + PP_O_WHOSE);
+        const uint32_t n = who->light > 0.0f ? who->shades : 0u;
+        f[0] = (float)n;
+        f[1] = n ? who->unit[0] : 1.0f;
+        f[2] = n ? who->unit[1] : 1.0f;
+        f[3] = n ? who->near_ : 1.0f;
+        for (uint32_t i = 0; i < n * 8u; i++) {
+            f[4u + i] = who->shade[i / 8u][i % 8u];
+        }
+    }
     ((volatile float *)((uint8_t *)dkMemBlockGetCpuAddr(g_pp.data) + s * PP_SLICE + PP_O_OURS))[18] = __atomic_load_n(&g_o2n_cam_still, __ATOMIC_RELAXED) ? (float)g_o2n_pp_calm * 0.1f : 0.0f; /* common.glsl's NEAR_.z */
     ((volatile float *)((uint8_t *)dkMemBlockGetCpuAddr(g_pp.data) + s * PP_SLICE + PP_O_OURS))[19] = g_pp.faded ? 1.0f : 0.0f; /* NEAR_.w (sf407) */
     ((volatile float *)((uint8_t *)dkMemBlockGetCpuAddr(g_pp.data) + s * PP_SLICE + PP_O_OURS))[23] = __atomic_load_n(&g_o2n_pp_lit, __ATOMIC_RELAXED) ? 1.0f : 0.0f; /* MAP_.w (sf404) */
+    { /* (7.32) MAP_.z: what changes on the spot is taken half way; less of it from four degrees a frame on, none from eight: only what both pictures show can be, and whoever has just gone stood there as a dark shape */
+        const float turned = (float)__atomic_load_n(&g_o2n_cam_turned, __ATOMIC_RELAXED) * 0.01f, went = (float)__atomic_load_n(&g_o2n_cam_went, __ATOMIC_RELAXED), still = went <= 30.0f ? 1.0f : went >= 60.0f ? 0.0f : (60.0f - went) * (1.0f / 30.0f), part = g_o2n_light_stays ? 0.0f : still * (turned <= 4.0f ? 1.0f : turned >= 8.0f ? 0.0f : (8.0f - turned) * 0.25f);
+        ((volatile float *)((uint8_t *)dkMemBlockGetCpuAddr(g_pp.data) + s * PP_SLICE + PP_O_OURS))[22] = who->light * part;
+    }
     /* what has changed without having moved, by tiles: late_fx.glsl */
     DkImageView vf;
     dkImageViewDefaults(&vf, &g_fa.fx);
@@ -3979,6 +4335,13 @@ static void pp_own(DkCmdBuf cb, uint32_t s, const DkImageView *to, float own, fl
     dkCmdBufDraw(cb, DkPrimitive_Triangles, 3, 1, 0, 0);
     g_fa.calmed = true;
     dkCmdBufReportCounter(cb, DkCounter_Timestamp, ts + 96u);
+    if (who->keep) { /* (7.32) the picture stays as it is: the pictures made of it need the ground behind people, and where the light has changed */
+        for (uint32_t i = 0; i < 6u; i++) {
+            static const uint32_t k_rest[6] = {112u, 128u, 48u, 64u, 80u, 16u};
+            dkCmdBufReportCounter(cb, DkCounter_Timestamp, ts + k_rest[i]);
+        }
+        return;
+    }
     const bool in = pp_in_may();
     ((volatile float *)((uint8_t *)dkMemBlockGetCpuAddr(g_pp.data) + s * PP_SLICE + PP_O_OURS))[24] = in ? 1.0f : 0.0f; /* common.glsl's SIDE_.x, here: who is where is known */
     if (in) {
@@ -3987,18 +4350,19 @@ static void pp_own(DkCmdBuf cb, uint32_t s, const DkImageView *to, float own, fl
     }
     /* the world without them */
     const DkShader *const pw[2] = {&g_pp.sh[PP_WORLD_VS], &g_pp.sh[PP_WORLD]};
-    const DkResHandle hv[2] = {FA_TEX(PI_TILES, 0), FA_TEX(PI_FX, 2)};
+    const DkResHandle hv[3] = {FA_TEX(PI_TILES, 0), FA_TEX(PI_FX, 2), FA_TEX(PI_FOG_Z, 0)}; /* (7.32) and where one ground has taken another one's place */
     const DkResHandle hw[10] = {FA_TEX(PI_CLEAN, 0), FA_TEX(PI_DEPTH, 0), FA_TEX(PI_BEHIND, 1), FA_TEX(PI_FX, 1), FA_TEX(PI_OLDER, 1), FA_TEX(PI_HISTORY, 1), FA_TEX(PI_MOTION, 0), FA_TEX(PI_CHANGE, 1), FA_TEX(PI_FADED, 0), FA_TEX(PI_LIGHT, 1)};
     t[0] = to;
     dkCmdBufBindRenderTargets(cb, t, 1, NULL);
     ta_rect(cb, 0, 0, g_fa.w, g_fa.h);
     pp_colours(cb, true);
     dkCmdBufBindShaders(cb, DkStageFlag_GraphicsMask, pw, 2);
-    dkCmdBufBindTextures(cb, DkStage_Vertex, 1, hv, 2);
+    dkCmdBufBindTextures(cb, DkStage_Vertex, 1, hv, 3);
     dkCmdBufBindUniformBuffer(cb, DkStage_Vertex, 0, gpu + PP_O_NUM + 0x100u, 0x100u);
+    dkCmdBufBindUniformBuffer(cb, DkStage_Fragment, 1, gpu + PP_O_WHOSE, 0x200u); /* (7.32) */
     dkCmdBufBindTextures(cb, DkStage_Fragment, 0, hw, 10);
-    const DkResHandle whose = FA_TEX(PI_WHO, 0);
-    dkCmdBufBindTextures(cb, DkStage_Fragment, 11, &whose, 1);
+    const DkResHandle whose[2] = {FA_TEX(PI_BLAST, 0), FA_TEX(PI_WHO, 0)}; /* (7.32) the first */
+    dkCmdBufBindTextures(cb, DkStage_Fragment, 10, whose, 2);
     dkCmdBufDraw(cb, DkPrimitive_Triangles, nx * ny * 6u, 1, 0, 0);
     pp_colours(cb, false);
     if (!in) {
@@ -4006,6 +4370,33 @@ static void pp_own(DkCmdBuf cb, uint32_t s, const DkImageView *to, float own, fl
     }
     pp_people(cb, s, gpu, body, to, false, in);
     dkCmdBufReportCounter(cb, DkCounter_Timestamp, ts + 16u);
+}
+
+/* (7.32) Where everything goes while the camera stands: nowhere. Who stands before what, and where four cells agree on that (people_stand.glsl). */
+volatile uint32_t g_o2n_pp_stand = 1u, g_o2n_pp_stood; /* a test's switch; pictures made that way */
+static void fa_stand(DkCmdBuf cb, DkGpuAddr gpu, const DkImageView *v, uint32_t w, uint32_t h, uint32_t lean)
+{
+    const DkImageView *t[2] = {&v[A_CELLS], &v[A_MID]}; /* (the marks: who stands before whom is asked of them) */
+    const DkShader *p[2] = {&g_ta.sh[SH_VS], &g_pp.sh[PP_STAND]};
+    const DkResHandle h2[3] = {FA_TEX(A_DEPTH, 0), FA_TEX(A_DEPTH, 2), FA_TEX(A_BEHIND_Z, 0)}, h3[2] = {FA_TEX(A_CELLS, lean & OWA_EVEN ? 2 : 0), FA_TEX(A_CELLS, 3)};
+    dkCmdBufBindRenderTargets(cb, t, 2, NULL);
+    ta_rect(cb, 0, 0, w < g_fg.w ? w + 1u : g_fg.w, h < g_fg.h ? h + 1u : g_fg.h); /* a texel more: they are read past the view's edge */
+    dkCmdBufReportCounter(cb, DkCounter_Timestamp, gpu + FA_O_TS + 48u);
+    dkCmdBufBindShaders(cb, DkStageFlag_GraphicsMask, p, 2);
+    dkCmdBufBindTextures(cb, DkStage_Fragment, 2, h2, 3);
+    dkCmdBufDraw(cb, DkPrimitive_Triangles, 3, 1, 0, 0);
+    dkCmdBufBarrier(cb, DkBarrier_Fragments, DkInvalidateFlags_Image);
+    dkCmdBufReportCounter(cb, DkCounter_Timestamp, gpu + FA_O_TS + 64u);
+    t[0] = &v[A_EVEN];
+    dkCmdBufBindRenderTargets(cb, t, 1, NULL);
+    ta_rect(cb, 0, 0, w, h);
+    p[1] = lean & OWA_EVEN ? &g_ow.sh[OWM_EVEN] : &g_fa.sh[FA_EVEN];
+    dkCmdBufBindShaders(cb, DkStageFlag_GraphicsMask, p, 2);
+    dkCmdBufBindTextures(cb, DkStage_Fragment, 0, h3, lean & OWA_EVEN ? 2u : 1u);
+    dkCmdBufDraw(cb, DkPrimitive_Triangles, 3, 1, 0, 0);
+    dkCmdBufBarrier(cb, DkBarrier_Fragments, DkInvalidateFlags_Image);
+    dkCmdBufReportCounter(cb, DkCounter_Timestamp, gpu + FA_O_TS + 80u);
+    g_o2n_pp_stood++;
 }
 
 /* Where everything goes: the marks, the cells' ways, where four of them agree. */
@@ -4214,6 +4605,45 @@ static void fa_search(DkCmdBuf cb, DkGpuAddr gpu, const DkImageView *v, uint32_t
 }
 
 /* The passes that make a picture of the upscaler's last one, into list cb with slice s: to: where it goes; ahead: that picture's clip space to the made one's; own: how many of its last frame's ways what moves by itself goes on (less than 0: back). */
+volatile uint32_t g_o2n_pp_calms = 1u, g_o2n_pp_calms_n; /* (7.32) a test's switch: 0: the whole of a made picture is made anew while the camera stands; pictures with tiles that were not */
+static void fa_still(DkCmdBuf cb, DkGpuAddr gpu, DkGpuAddr mine, const DkShader *const old[2], const DkShader *twin, const OwRect *r, uint32_t corners)
+{
+    const DkShader *p[2] = {&g_fa.sh[FA_TILES], twin ? twin : old[1]};
+    const DkResHandle hr[2] = {FA_TEX(A_KIND2, 0), FA_TEX(A_KIND2, 2)}, hc = FA_TEX(A_KIND, 0), h[4] = {FA_TEX(A_CLEAN, 0), FA_TEX(A_UI, 0), FA_TEX(A_WHITE, 0), FA_TEX(A_SHOWN, 0)};
+    for (uint32_t i = 0; twin && i < 4u; i++) { /* the picture's rim, by the module that asks for the view's edge */
+        ta_rect(cb, r[i].x, r[i].y, r[i].w, r[i].h);
+        dkCmdBufDraw(cb, DkPrimitive_Triangles, 3, 1, 0, 0);
+    }
+    ta_rect(cb, 0, 0, g_fa.w, g_fa.h);
+    if (twin) {
+        const DkScissor sc = {r[4].x, r[4].y, r[4].w, r[4].h};
+        dkCmdBufSetScissors(cb, 0, &sc, 1);
+    }
+    dkCmdBufBindUniformBuffer(cb, DkStage_Vertex, 0, gpu + FA_O_NUM, 0x100u);
+    dkCmdBufBindTextures(cb, DkStage_Vertex, 1, hr, 2);
+    dkCmdBufBindShaders(cb, DkStageFlag_GraphicsMask, p, 2);
+    dkCmdBufDraw(cb, DkPrimitive_Triangles, corners, 1, 0, 0);
+    ta_rect(cb, 0, 0, g_fa.w, g_fa.h);
+    p[1] = &g_pp.sh[PP_STILL];
+    dkCmdBufBindShaders(cb, DkStageFlag_GraphicsMask, p, 2);
+    dkCmdBufBindTextures(cb, DkStage_Vertex, 1, &hc, 1);
+    dkCmdBufBindTextures(cb, DkStage_Fragment, 0, h, 4);
+    dkCmdBufBindUniformBuffer(cb, DkStage_Fragment, 2, mine + PP_O_OURS, 0x100u);
+    dkCmdBufDraw(cb, DkPrimitive_Triangles, corners, 1, 0, 0);
+    g_o2n_pp_calms_n++;
+}
+
+static bool fa_same(const float to[16])
+{
+    for (uint32_t i = 0; i < 16u; i++) {
+        const float d = to[i] - (i % 5u ? 0.0f : 1.0f);
+        if (!(d < 1e-6f && d > -1e-6f)) {
+            return false;
+        }
+    }
+    return true;
+}
+
 static void fa_record(DkCmdBuf cb, uint32_t s, const DkImageView *to, const float ahead[16], float own, float body, bool covered, const O2nTaau3In *late, bool stands, const O2nPeople *who)
 {
     const float who_own = own, who_body = body;
@@ -4235,12 +4665,11 @@ static void fa_record(DkCmdBuf cb, uint32_t s, const DkImageView *to, const floa
     dkImageViewDefaults(&v[A_OLDER], &g_ta.hist3[g_fa.older]);
     dkImageViewDefaults(&v[A_UI], &g_fa.ui);
     dkImageViewDefaults(&v[A_WHITE], &g_fa.white);
-    v[A_SHOWN] = g_shown ? *g_shown : v[A_CLEAN]; /* (sf528) */
-    dkImageDescriptorInitialize((DkImageDescriptor *)cpu + A_SHOWN, &v[A_SHOWN], false, false);
-    volatile float *const mv = (volatile float *)(cpu + FA_O_MOVED);
-    for (uint32_t i = 0; i < O2N_MOVED * 4u; i++) {
-        mv[i] = i / 4u < g_moved_n ? g_moved[i / 4u][i % 4u] : (i & 2u) ? -1.0f : 1e9f;
+    v[A_SHOWN] = v[A_CLEAN];
+    if (g_ux.have) { /* (7.32) */
+        dkImageViewDefaults(&v[A_SHOWN], &g_ux.known[g_ux.cur]);
     }
+    dkImageDescriptorInitialize((DkImageDescriptor *)cpu + A_SHOWN, &v[A_SHOWN], false, false);
     const bool plate = g_pl.have && (g_pl.due || g_pl.there); /* (sf278) */
     if (plate) {
         const uint32_t k = g_pl.due ? g_pl.cur ^ 1u : g_pl.cur; /* where pl_record leaves it */
@@ -4259,7 +4688,7 @@ static void fa_record(DkCmdBuf cb, uint32_t s, const DkImageView *to, const floa
     }
     volatile float *const u = (volatile float *)(cpu + FA_O_UBO);
     const float ow = (float)g_fa.w, oh = (float)g_fa.h, iw = g_fa.view[0], ih = g_fa.view[1], tx = 1.0f / (float)g_ta.t3w, ty = 1.0f / (float)g_ta.t3h;
-    const float a[16] = {ow, oh, 1.0f / ow, 1.0f / oh, iw, ih, 1.0f / iw, 1.0f / ih, tx, ty, g_fa.view[2], g_fa.view[3], own, 1.0f, body, shown_steps()};
+    const float a[16] = {ow, oh, 1.0f / ow, 1.0f / oh, iw, ih, 1.0f / iw, 1.0f / ih, tx, ty, g_fa.view[2], g_fa.view[3], own, 1.0f, body, ux_share()};
     const float z[8] = {iw / ow * tx, ih / oh * ty, ow * 0.5f, oh * -0.5f, (iw - 0.5f) * tx, (ih - 0.5f) * ty, -0.5f * tx, -0.5f * ty};
     for (uint32_t i = 0; i < 16u; i++) {
         u[i] = a[i];
@@ -4274,13 +4703,14 @@ static void fa_record(DkCmdBuf cb, uint32_t s, const DkImageView *to, const floa
     const uint32_t lean = late || (who && !plate) ? 0u : ow_ahead(plate, covered, z, five); /* (sf346) */
     const uint32_t nx = (g_fa.w + PL_TILE - 1u) / PL_TILE, ny = (g_fa.h + PL_TILE - 1u) / PL_TILE, corners = tiles ? nx * ny * 6u : 3u;
     const bool kinds = !tiles && (stands || __atomic_load_n(&g_o2n_fa_kinds, __ATOMIC_RELAXED)); /* (sf361) */
-    if (kinds) {
+    const bool still = who && who->next && plate && !tiles && !stands && g_o2n_pp_stand && g_o2n_pp_calms && pp_in_may() && fa_same(ahead); /* (7.32) */
+    if (kinds || still) {
         for (uint32_t i = 0; i < 2u; i++) {
             dkImageViewDefaults(&v[A_KIND + i], &g_fa.kind[i]);
             dkImageDescriptorInitialize((DkImageDescriptor *)cpu + A_KIND + i, &v[A_KIND + i], false, false);
         }
     }
-    if (tiles || kinds) { /* (sf352) notes/framegen/ahead/late_vsh.glsl */
+    if (tiles || kinds || still) { /* (sf352) notes/framegen/ahead/late_vsh.glsl */
         volatile float *const n = (volatile float *)(cpu + FA_O_NUM);
         const float num[12] = {(float)PL_TILE, 0.0f, 1.0f / ow, 1.0f / oh, (float)nx, ow, oh, 1.0f / (float)nx, 1.0f / (float)nx, 1.0f / (float)ny, 0.15f, 0.0f};
         for (uint32_t i = 0; i < 12u; i++) {
@@ -4364,6 +4794,10 @@ static void fa_record(DkCmdBuf cb, uint32_t s, const DkImageView *to, const floa
     if (in) { /* (sf416) the last pass asks who hides a place */
         dkImageViewDefaults(&v[A_FX], &g_pp.who);
         dkImageDescriptorInitialize((DkImageDescriptor *)cpu + A_FX, &v[A_FX], false, false);
+        if (!tiles) { /* (7.32) in a place that only the marks by tiles need */
+            dkImageViewDefaults(&v[A_HIST], &g_pp.rims);
+            dkImageDescriptorInitialize((DkImageDescriptor *)cpu + A_HIST, &v[A_HIST], false, false);
+        }
     }
     dkCmdBufReportCounter(cb, DkCounter_Timestamp, gpu + FA_O_TS);
     dkCmdBufBarrier(cb, DkBarrier_Full, DkInvalidateFlags_Image | DkInvalidateFlags_Descriptors);
@@ -4392,6 +4826,10 @@ static void fa_record(DkCmdBuf cb, uint32_t s, const DkImageView *to, const floa
         for (uint32_t i = 3; i < 6u; i++) {
             dkCmdBufReportCounter(cb, DkCounter_Timestamp, gpu + FA_O_TS + 16u * i);
         }
+    } else if (who && who->next && plate && !tiles && g_o2n_pp_stand && fa_same(ahead)) { /* (7.32) */
+        fa_stand(cb, gpu, v, w, h, lean);
+        g_fa.body = g_fa.body && !late;
+        g_pp.still = still; /* until this picture is done */
     } else {
         fa_search(cb, gpu, v, w, h, nx, ny, corners, lean, plate, tiles, body != 0.0f, who != NULL);
         g_fa.body = tiles || (g_fa.body && !late);
@@ -4412,13 +4850,17 @@ static void fa_record(DkCmdBuf cb, uint32_t s, const DkImageView *to, const floa
     if (in) { /* (sf416) who is where, first; then this picture's own sets again */
         dkCmdBufBarrier(cb, DkBarrier_Fragments, DkInvalidateFlags_Image);
         mine = pp_begin(cb, s, ahead, who_own, who_body, who);
+        pp_rims(cb, mine); /* (7.32) */
         pp_who(cb, s, mine, who_body, true, pp_two() ? 1u : 3u, true);
         dkCmdBufBindImageDescriptorSet(cb, gpu, FA_IMG_N);
         dkCmdBufBindSamplerDescriptorSet(cb, gpu + FA_O_SMP, 5u);
         dkCmdBufBarrier(cb, DkBarrier_None, DkInvalidateFlags_Descriptors);
         dkCmdBufBindUniformBuffer(cb, DkStage_Fragment, 0, gpu + FA_O_UBO, lean || tiles || body != 0.0f ? FA_O_TS - FA_O_UBO : 0x100u);
-        const DkResHandle whose = FA_TEX(A_FX, 0);
+        const DkResHandle whose = FA_TEX(A_FX, 0), rims = FA_TEX(A_HIST, 1);
         dkCmdBufBindTextures(cb, DkStage_Fragment, 9, &whose, 1);
+        if (!tiles) { /* (7.32) */
+            dkCmdBufBindTextures(cb, DkStage_Fragment, 20, &rims, 1);
+        }
     }
     dkCmdBufReportCounter(cb, DkCounter_Timestamp, gpu + FA_O_TS + 96u);
     t[0] = to;
@@ -4435,7 +4877,6 @@ static void fa_record(DkCmdBuf cb, uint32_t s, const DkImageView *to, const floa
     dkCmdBufBindTextures(cb, DkStage_Fragment, 0, h4, plate ? 9u : 8u);
     const DkResHandle shown = FA_TEX(A_SHOWN, 0); /* (sf528) */
     dkCmdBufBindTextures(cb, DkStage_Fragment, 12, &shown, 1);
-    dkCmdBufBindUniformBuffer(cb, DkStage_Fragment, 3, gpu + FA_O_MOVED, 0x100u); /* (people drawn over it ask it, too) */
     if (kinds) { /* (sf361) a short module where all goes as one, the whole of a camera that stands included */
         const DkShader *const pp[2] = {stands ? &g_ta.sh[SH_VS] : &g_fa.sh[FA_TILES], &g_fa.sh[FA_PLAIN]};
         dkCmdBufBindShaders(cb, DkStageFlag_GraphicsMask, pp, 2);
@@ -4451,6 +4892,8 @@ static void fa_record(DkCmdBuf cb, uint32_t s, const DkImageView *to, const floa
             dkCmdBufBindTextures(cb, DkStage_Vertex, 1, &hr, 1);
             dkCmdBufDraw(cb, DkPrimitive_Triangles, nx * ny * 6u, 1, 0, 0);
         }
+    } else if (g_pp.still) { /* (7.32) */
+        fa_still(cb, gpu, mine, p, lean & OWA_OUT ? &g_pp.sh[PP_OUT] : NULL, five, nx * ny * 6u);
     } else if (lean & OWA_OUT) {
         if (g_pull.on) {
             pp_out_pull(cb, p, five);
@@ -4467,11 +4910,14 @@ static void fa_record(DkCmdBuf cb, uint32_t s, const DkImageView *to, const floa
             pp_bind(cb, mine);
         } else {
             mine = pp_begin(cb, s, ahead, who_own, who_body, who);
+            pp_rims(cb, mine); /* (7.32) */
         }
-        pp_edge(cb, s, to, ahead); /* (sf377) */
+        pp_edge(cb, s, to, ahead, g_next.on && who->next && __atomic_load_n(&g_o2n_pp_next, __ATOMIC_RELAXED)); /* (sf377) */
         pp_people(cb, s, mine, who_body, to, true, in);
+        pp_next(cb, s, to, ahead, who, who_own < 0.0f ? -who_own / (1.0f + who_own) : 1.0f); /* (7.32) own: so much of the way to the next frame is left, less than nothing */
     }
     g_pull.on = false; /* (a frame's own picture has seen all of its ground) */
+    g_pp.still = false;
     dkCmdBufReportCounter(cb, DkCounter_Timestamp, gpu + FA_O_TS + 16u);
 }
 
@@ -4545,6 +4991,17 @@ uint32_t o2n_fga_costs_still(void)
     return calm && calm < moving ? calm : moving;
 }
 
+/* (sf584) The game's queue is idle and the game is about to throw things away: the pictures ahead of time draw people with the game's own index buffers, on a queue of
+   their own, so they have to be through as well. Service thread. */
+void o2n_fga_settle(void)
+{
+    for (uint32_t s = 0; s < FA_SLICES && g_fa.q && !g_fa.stuck; s++) {
+        if (g_fa.armed[s] && g_fa.held[s] != FA_OWN) {
+            dkFenceWait(&g_fa.fence[s], 50000000);
+        }
+    }
+}
+
 bool o2n_fga_run(const O2nAheadIn *in, DkFence *done)
 {
     __atomic_store_n(&g_fa_ran, armGetSystemTick(), __ATOMIC_RELAXED);
@@ -4564,20 +5021,18 @@ bool o2n_fga_run(const O2nAheadIn *in, DkFence *done)
         return false;
     }
     g_o2n_fa_stood += stands;
-    DkCmdBuf cb = g_fa.cb;
-    dkCmdBufClear(cb);
-    dkCmdBufAddMemory(cb, g_fa.data, s * FA_SLICE + FA_O_CMD, FA_CMD_SIZE);
+    DkCmdBuf cb = in->cb ? in->cb : g_fa.cb;
+    if (!in->cb) {
+        dkCmdBufClear(cb);
+        dkCmdBufAddMemory(cb, g_fa.data, s * FA_SLICE + FA_O_CMD, FA_CMD_SIZE);
+    }
     for (uint32_t i = 0; i < in->waits; i++) {
         dkCmdBufWaitFence(cb, in->wait[i]);
     }
     dkCmdBufBindVtxAttribState(cb, NULL, 0); /* (the game's list keeps its own) */
     dkCmdBufBindVtxBufferState(cb, NULL, 0);
-    g_shown = in->whole.pImage ? &in->whole : NULL; /* (sf528) */
-    g_moved = in->moved;
-    g_moved_n = in->moved ? in->moved_n : 0u;
+    ux_known(cb); /* (7.32) */
     fa_record(cb, s, &in->out, in->ahead, in->own, body, in->covered && !stands && (body == 0.0f || who), NULL, stands, stands ? NULL : who);
-    g_shown = NULL;
-    g_moved_n = 0;
     const bool pack = (g_o2n_own_comp & OWN_COMP_WINDOW) != 0; /* (sf294) */
     if (!pack) {
         dkCmdBufSignalFence(cb, done, true);
@@ -4585,6 +5040,10 @@ bool o2n_fga_run(const O2nAheadIn *in, DkFence *done)
     dkCmdBufSignalFence(cb, &g_fa.fence[s], false);
     g_fa.armed[s] = true;
     __atomic_thread_fence(__ATOMIC_SEQ_CST);
+    if (in->cb) { /* (7.32) */
+        g_fa.runs++;
+        return true;
+    }
     dkQueueSubmitCommands(g_fa.q, dkCmdBufFinishList(cb));
     if (pack) {
         o2n_dk_unpack(g_fa.q, in->out.pImage);

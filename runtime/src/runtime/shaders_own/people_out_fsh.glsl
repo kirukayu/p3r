@@ -20,7 +20,7 @@ layout (binding = 5) uniform sampler2D MOTION;   // pass 1's; point
 #if !defined(NO_UI) && !defined(ALONE)
 layout (binding = 6) uniform sampler2D UI;       // point
 layout (binding = 7) uniform sampler2D THROUGH; // how much of what is under them the same draws let through; point
-layout (binding = 12) uniform sampler2D SHOWN;   // (sf528) the frame's own picture, the interface over it; point
+layout (binding = 12) uniform sampler2D KNOWN;   // (7.32) the tiles in which UI began as CLEAN, not black: 40 x 30 of the picture; point
 #endif
 #ifdef PLATE
 layout (binding = 8) uniform sampler2D BEHIND;   // the world behind people in the newest picture; bilinear
@@ -48,6 +48,46 @@ layout (binding = 0, std140) uniform Ours
     vec4 PULL2;     // ... and by how much more with every pixel along the side
 #endif
 };
+// (7.32) What the game lays over its whole picture and that hangs on the place on the screen, not on what is shown there: the darkening towards the rim in its last pass (the light times (1 + k r^2)^-2), the dark hour's own circle of darkness with its haze, a gradient of three colours on top (the last two are materials behind that pass,
+// 3b743df6 and 9e8fa74e, 41e4d744, 6b6c1d19). A made picture is the last one moved on, and all that went with it: while the camera turned both sides of every made picture were lighter or darker than the own ones round it, thirty times a second: by 1.3 of 255 by day (films bs1, rk1), by 4 in the dark hour (film
+// st1.F204_101). So it is taken off where a colour lay in the newest picture, and laid on where it is shown. How strong each of them is the runtime reads out of the constants the game draws them with (nvn_dk.c, rims_seen).
+layout (binding = 4, std140) uniform Rims
+{
+    vec4 RIMS_;     // x: 1: the darkening towards the rim; 2: the dark hour; y: a test's; z: 1: there is a gradient; w: k of the darkening
+    vec4 HOUR_;     // the dark hour: x: how much is taken of the light at the very edge; y: 1 over how far its haze reaches; z: how sharply that begins; w: how often the clouds' picture stands across the screen
+    vec4 CLOUD_;    // ... what the clouds do to a colour; w: how far they have gone by
+    vec4 LEFT_;     // the gradient: LEFT_ + ACROSS_ u (1 - v) + DOWN_ v
+    vec4 ACROSS_;
+    vec4 DOWN_;
+    vec4 GLOW_;     // the dark hour: the haze's own light
+};
+layout (binding = 20) uniform sampler2D RIMS;    // people_rims.glsl's; bilinear. By day x: 2.2 times the logarithm of what the light is taken times towards the rim. In the dark hour x: the clouds, y: how much of the haze, a: the darkness, times the colour
+vec4 rims_at(vec2 u) { return textureLod(RIMS, fma(u, vec2(62.0 / 64.0, 34.0 / 36.0), vec2(1.0 / 64.0, 1.0 / 36.0)), 0.0); }
+vec3 rims_over(vec2 u) { return fma(ACROSS_.rgb, vec3(fma(u.x, -u.y, u.x)), fma(DOWN_.rgb, vec3(u.y), LEFT_.rgb)); }
+vec3 hour_on(vec3 c, vec4 m) { return fma(CLOUD_.rgb * m.x, min(c, 1.0 - c), fma(GLOW_.rgb, vec3(m.y), c)) * m.a; }      // (an overlay, as painters' programs have it: a dark colour times so much, a light one's distance to white)
+// From one place to another. Where the clouds are thick a colour times so much is less than nothing, the picture has black there, and what was under it nobody knows: it stays black. (Taken back and laid on anew it was divided by next to nothing along the clouds' edge: a string of red and blue dots, film rt3.F206_101.)
+vec3 hour(vec3 c, vec4 m, vec4 n)
+{
+    vec3 s = CLOUD_.rgb * m.x, t = CLOUD_.rgb * n.x, f = 1.0 + s; c = fma(GLOW_.rgb, vec3(-m.y), c / m.a);
+    vec3 i = c * (max(1.0 + t, vec3(0.15)) / max(f, vec3(0.15))), j = fma((c - s) / max(1.0 - s, vec3(0.15)), 1.0 - t, t);
+    return fma(GLOW_.rgb, vec3(n.y), mix(i, j, step(max(f * 0.5, vec3(0.02)), c))) * n.a;
+}
+// c: a colour of the newest picture; at: where it lies there, to: where it is shown; output pixels.
+// (A hundredth more light is 0.022 c c (1 - c) more on the screen: measured on films of the lounge, next/vig2.py. The game's own curve and its grading are a table.)
+vec3 rim(vec3 c, vec2 at, vec2 to)
+{
+    vec2 a = at * SIZE.zw, b = to * SIZE.zw;
+    if (RIMS_.z > 0.5) c -= rims_over(a);
+    if (RIMS_.x > 0.5)
+    {
+        vec4 m = rims_at(a), n = rims_at(b);
+        if (RIMS_.x > 1.5) c = hour(c, m, n);
+        else c *= fma(fma(-c, c, c), vec3(n.x - m.x), vec3(1.0));
+    }
+    if (RIMS_.z > 0.5) c += rims_over(b);
+    return c;
+}
+
 // (sf519) PULL: the picture's rim, on the sides where the camera brings in ground that nobody has seen (README.md, "The edge of a turn"). It is not made up any more: over the last eight widths of such a strip the picture gives way a little, the more the farther out, so that
 // its last column is the last one the newest picture has. The place whose world is shown here:
 #ifdef PULL
@@ -106,6 +146,7 @@ vec3 together(vec2 c0)
 #else
 #define RIGHT(e) min(e, REST.xy)
 #endif
+vec2 way_ = vec2(0.0);      // (7.32) output pixels: how far what is shown here has come since the newest picture
 vec3 world(vec2 fc)
 {
     vec2 e = fc * SCALE.xy;
@@ -113,7 +154,7 @@ vec3 world(vec2 fc)
     vec2 w = textureLod(MIXED, RIGHT(e), 0.0).xy;
     if (same > 0.5)
     {
-        w *= SCALE.zw;
+        w *= SCALE.zw; way_ = w;
         return max(abs(w.x), abs(w.y)) < L0.x ? textureLod(CLEAN, fc * SIZE.zw, 0.0).rgb : sharp(fc - 0.5 - w);
     }
     vec2 uv = fc * SIZE.zw, g = fma(uv, VIEW_.xy, vec2(-0.5)), c0 = clamp(floor(g), vec2(0.0), VIEW_.xy - 2.0), f = clamp(g - c0, 0.0, 1.0), at = (c0 + 1.0) * TEXEL.xy;
@@ -134,6 +175,7 @@ vec3 world(vec2 fc)
 #endif
         rx.x = unlog(rx.x); rx.y = unlog(rx.y); rx.z = unlog(rx.z); rx.w = unlog(rx.w); ry.x = unlog(ry.x); ry.y = unlog(ry.y); ry.z = unlog(ry.z); ry.w = unlog(ry.w);
     }
+    way_ = vec2(rx.x + rx.z, ry.x + ry.z) * SCALE.zw * 0.5;      // (two of the four, across)
     rx = fma(rx, vec4(-0.5), uv.xxxx); ry = fma(ry, vec4(0.5), uv.yyyy);
 #ifdef PLATE
     if (of_ != 0u)      // colour and whether it is known: what is not adds nothing
@@ -157,30 +199,25 @@ vec3 world(vec2 fc)
     return sum.rgb * (1.0 / sum.w);
 }
 #if !defined(NO_UI) && !defined(ALONE)
-// (sf528) What stands on the screen is here exactly what it is in the frame's own picture. The two layers know nothing of a colour that went over 1 there and was cut before the next draw (a dialogue's window: what shines under its dark pane came out 4 of 255 bluer here, thirty times a second).
-// So: the frame's own picture is taken at its word, up to 48 steps of 255; where the interface moves it has it half way (gpu_ui_even), and there up to 6.
-layout (binding = 3, std140) uniform Moved { vec4 MOVED[8]; };     // the draws that go out twice: left, top, right, bottom; output pixels
-vec3 stands(vec3 u_, vec3 t_, vec2 at_)
+// (7.32) What the interface adds. A colour that goes over 1 in the frame's own picture is cut there before the next draw; over black nothing goes over 1, and a dialogue's window, what shines under its dark pane, came out 4 to 15 of 255 bluer here, thirty times a second.
+// So the first layer does not begin black where the interface was in the last frame (KNOWN): there it begins as this very picture and is drawn over, and cut, as the frame's own is. What was added is that, less what was let through of the picture: where the world under
+// the interface stands still, this picture has to the bit what the frame's own has.
+vec3 adds(vec3 u_, vec3 t_, vec2 at_)
 {
     if (t_.r + t_.g + t_.b > 2.999 && u_.r + u_.g + u_.b < 0.001) return u_;
-    vec3 e_ = textureLod(SHOWN, at_, 0.0).rgb - fma(textureLod(CLEAN, at_, 0.0).rgb, t_, u_);
-    float far_ = max(max(abs(e_.r), abs(e_.g)), abs(e_.b)); vec2 p_ = gl_FragCoord.xy;
-    if (far_ > STEP.w * 8.0) return u_;
-    if (far_ > STEP.w)
-        for (int i = 0; i < 8; i++)
-            if (p_.x > MOVED[i].x && p_.y > MOVED[i].y && p_.x < MOVED[i].z && p_.y < MOVED[i].w) return u_;
-    return u_ + e_;
+    return fma(textureLod(CLEAN, at_, 0.0).rgb * (textureLod(KNOWN, at_, 0.0).x * STEP.w), -t_, u_);
 }
 #endif
 void main()
 {
     vec2 fc = here();
     vec3 c = world(fc);
+    if (RIMS_.x + RIMS_.z > 0.5 && dot(way_, way_) > 0.0025) c = rim(c, fc - way_, fc);      // (7.32) what does not move is left as it is, to the bit
 #if !defined(NO_UI) && !defined(ALONE)
     // What the interface adds, and how much of the world it lets through: a pane, a glow, a colour multiplied, whatever the draws did.
     vec2 uv = gl_FragCoord.xy * SIZE.zw;      // (asked anew: two registers fewer through all the reads of the world)
     vec3 t_ = textureLod(THROUGH, uv, 0.0).rgb;
-    c = fma(c, t_, stands(textureLod(UI, uv, 0.0).rgb, t_, uv));
+    c = fma(c, t_, adds(textureLod(UI, uv, 0.0).rgb, t_, uv));
 #endif
     o = vec4(c, 1.0);
 }
